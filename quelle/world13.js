@@ -10,8 +10,8 @@ function add13(x,z,w,h,circle=false){
 }
 for(const b of solids)add13(b.x,b.z,b.w*.5+.7,b.d*.5+.7);
 for(const b of XA31.obstacles)add13(b.x,b.z,b.w*.5+.49,b.d*.5+.49);
-for(const t of r94bTrees)add13(t.x,t.z,.78,.78,true);
-for(const t of apWood)add13(t.x,t.z,.83,.83,true);
+for(const [i,t] of r94bTrees.entries())add13(t.x,t.z,.78,.78,true).lookout=climbs23[i];
+for(const [i,t] of apWood.entries())add13(t.x,t.z,.83,.83,true).lookout=climbs23[r94bTrees.length+i];
 for(const t of apTrees){add13(t.x,t.z,1.03,1.03,true).lookout=t;add13(t.x,t.z+.825,1.6,1.305).lookout=t}
 add13(-50,32,60.1,11.1);
 for(let i=0;i<5;i++)for(let k of [-1,1])add13(-102+25*i,32+k*15,2.6,4);
@@ -26,7 +26,8 @@ function blocked13(x,z,pad=0,over=null){
  }
  return false
 }
-function valid(x,z,pad=0){
+const valid=(x,z,pad=0)=>open23(x,z,pad)&&!prop23(x,z,pad);
+function open23(x,z,pad=0){
  if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>395-pad||Math.abs(z)>375-pad)return false;
  const b=spanAt13(x,z,.42+pad);
  if(b&&x>b.a-.04&&x<b.b+.04)return Math.abs(z-b.z)<=2.04-pad;

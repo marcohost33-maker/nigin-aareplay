@@ -61,7 +61,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
     az+=w[k]*(r[8]*x+r[9]*y+r[10]*z+r[11])
    }
    const X=Math.fround(ax)*sc,Y=(Math.fround(ay)-.43)*sc,Z=Math.fround(az)*sc,lz=Y*sp+Z*cp;
-   const level=elevated?p.y:floorAt(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs));
+   const level=elevated?p.y:sole23(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs));
    v=Math.min(v,Math.fround(p.y+.43*sc+Y*cp-Z*sp)-level)
   }
   values[i]=v;

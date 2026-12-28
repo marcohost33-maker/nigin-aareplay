@@ -6,8 +6,8 @@ const quelle = f => readFileSync(new URL('../../quelle/' + f, import.meta.url), 
 const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const src = quelle('stride.js');
-const {planPaws, pawStands, pawPhase, homeX, homeZ, GAIT18, FOX19} = new Function('PI', 'TAU', 'clamp', 'lerp', 'wrap', 'floorAt', 'logAt',
-  src.slice(src.indexOf('// Each foot has a fixed-step')) + '\nreturn {planPaws,pawStands,pawPhase,homeX,homeZ,GAIT18,FOX19}')(Math.PI, TAU, clamp, lerp, wrap, () => 0, () => undefined);
+const {planPaws, pawStands, pawPhase, homeX, homeZ, GAIT18, FOX19} = new Function('PI', 'TAU', 'clamp', 'lerp', 'wrap', 'sole23', 'deep23', 'logAt',
+  src.slice(src.indexOf('// Each foot has a fixed-step')) + '\nreturn {planPaws,pawStands,pawPhase,homeX,homeZ,GAIT18,FOX19}')(Math.PI, TAU, clamp, lerp, wrap, () => 0, () => 0, () => undefined);
 
 const neu = (h = 0, gait = GAIT18) => ({gait, x: 0, y: 0, z: 0, h, vx: 0, vz: 0, speed: 0, phase: 0, air: false, sneak: false, perch: null, climbing: false});
 // Wie move() in quelle/ap.js: Geschwindigkeit sofort, Rumpf mit begrenzter Drehrate.
@@ -31,7 +31,7 @@ for (let seed = 0; seed < 120; seed++) {
   const r = zufall(seed + 9001), p = neu(r() * 6, g); let dir = p.h, speed = 4.05, alt = null;
   for (let n = 0; n < 240; n++) {
     if (r() < .05) dir = wrap(dir + (r() - .5) * 6.28);
-    if (r() < .04) speed = [0, 1.52, 4.05, 7.6, 7.6 * r()][Math.floor(r() * 5)];
+    if (r() < .04) speed = [0, 1.52, 4.05, 7.6, 11, 11 * r()][Math.floor(r() * 6)];
     const t0 = p.paws?.map(q => q.t), stand0 = p.walkMix || 0, h0 = p.h;
     takt(p, dir, speed); takte++;
     // Beim Wechsel zwischen Schritt und Trab laeuft keine Beinuhr rueckwaerts.
@@ -55,7 +55,7 @@ bericht += `${name}: ${paare} Kontaktpaare, ${ohne} von ${takte} Takten ohne Bod
 }
 
 // 2. Halten: alle Pfoten kommen in hoechstens drei Schrittdauern (Katze 24, Fuchs 27 Takte) in die Grundstellung.
-for (const g of [GAIT18, FOX19]) for (const speed of [1.52, 4.05, 7.6]) for (let vor = 30; vor < 90; vor++) {
+for (const g of [GAIT18, FOX19]) for (const speed of [1.52, 4.05, 7.6, 11]) for (let vor = 30; vor < 90; vor++) {
   const p = neu(0, g); for (let n = 0; n < vor; n++) takt(p, 0, speed);
   for (let n = 0; n < 3 * g.settle; n++) takt(p, 0, 0);
   p.paws.forEach((f, i) => assert.ok(f.stance && Math.hypot(f.x - homeX(g, i), f.z - homeZ(g, i)) <= g.near + .0001, `Grundstellung ${speed} ${vor} ${i}`));
@@ -70,7 +70,7 @@ for (const g of [GAIT18, FOX19]) {
 }
 
 // 4. Sichtkorridor: Mitte frei, daneben und hinter dem Tier unveraendert, beide Formeln gleich aufgebaut.
-const {veil18, faded18} = new Function('clamp', 'r94bTrees', 'apWood', 'apTrees', 'r94bSurface', 'XA31', quelle('sicht18.js') + '\nreturn {veil18,faded18}')(clamp, [], [], [], () => 0, {home: {x: 0, z: 0, Y: 0}});
+const {veil18, faded18} = new Function('clamp', 'r94bTrees', 'apWood', 'apTrees', 'hides23', 'r94bSurface', 'XA31', quelle('sicht18.js') + '\nreturn {veil18,faded18}')(clamp, [], [], [], [], () => 0, {home: {x: 0, z: 0, Y: 0}});
 Object.assign(veil18, {leaves: 1, bark: 0, x: 0, y: 1, z: 0, ex: 0, ey: 3, ez: 6});
 assert.equal(faded18(0, 2, 3, false), 1); assert.equal(faded18(3, 2, 3, false), 0); assert.equal(faded18(0, 1, -1, false), 0);
 assert.equal(faded18(0, 2, 3, true), 0, 'Stamm bleibt ausserhalb der Hochsitze'); assert.equal(faded18(0, .4, .4, false), 0, 'niedrige Pflanzen bleiben');

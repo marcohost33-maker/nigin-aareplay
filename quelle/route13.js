@@ -108,7 +108,7 @@ function search13(a,b){
 }
 // On a lookout the ray starts at height `y` and climbs by `rise` per metre: above the deck it is free.
 function camHit13(x,z,dx,dz,reach,over=null,y=0,rise=0){
- const hit=m=>blocked13(x+dx*m,z+dz*m,.08,over&&y+rise*m>over.y+.3?over:null);
+ const hit=m=>blocked13(x+dx*m,z+dz*m,.08,over&&y+rise*m>(over.eye??over.y)+.3?over:null);
  let l=0,h=reach;
  for(let d=.12;d<=reach+.12;d+=.24){
   const m=Math.min(d,reach);

@@ -107,7 +107,7 @@ const level22=m=>m.latch||m.keys.concat(m.pads).some(v=>v[0]==='b')?6:m.sticks?5
 // A file is outside input: every action known, every key and button free and used once.
 function checkMapping20(m,level){
  const bad=()=>{throw Error('Ungültige Tastenbelegung.')},pairs=v=>Array.isArray(v)&&v.length<=40&&v.every(q=>Array.isArray(q)&&q.length===2);
- if(!m||!pairs(m.keys)||!pairs(m.codes)||!pairs(m.pads)||['sticks','latch'].some(k=>k in m&&m[k]!==true)||level22(m)!==level||new Set(m.keys.map(v=>v[0])).size!==m.keys.length||new Set(m.pads.map(v=>v[0])).size!==m.pads.length)bad();
+ if(!m||!pairs(m.keys)||!pairs(m.codes)||!pairs(m.pads)||['sticks','latch'].some(k=>k in m&&m[k]!==true)||(level===7?level22(m)>6:level22(m)!==level)||new Set(m.keys.map(v=>v[0])).size!==m.keys.length||new Set(m.pads.map(v=>v[0])).size!==m.pads.length)bad();
  const keys=new Map(actions18.map(([k])=>[k,k])),pads=new Map(padBase20);
  if(level<6){keys.delete('b');pads.delete('b')}
  for(const [k,v] of m.keys){if(!keys.has(k)||typeof v!=='string'||!v||v.length>20||v!==v.toLowerCase()||reserved18.includes(v))bad();keys.set(k,v)}

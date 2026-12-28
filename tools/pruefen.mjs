@@ -8,7 +8,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const GAME = 'NIGIN_Aareplay_R22.html';
+export const GAME = 'NIGIN_Aareplay_R23.html';
 const META = /<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*>/g;
 const b64 = text => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 

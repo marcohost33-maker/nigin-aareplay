@@ -6,7 +6,7 @@ precision mediump float;
 varying float vMaterial,vFog,vShade;
 varying vec3 vWorld,vColor,vSurfN;
 uniform vec3 uEye,uFog;
-uniform vec4 uApOne;
+uniform vec4 uApOne,uApTwo;
 uniform vec2 uFootXZ;
 uniform sampler2D uAtlasGravel;
 uniform float uDay,uTime,uWind,uLodMix,uLodKind;
@@ -52,6 +52,9 @@ void main(){
   vec2 q=p-uFootXZ;
   float axis=dot(q,vec2(sin(uApOne.z),-cos(uApOne.z)));
   col*=1.-.59*exp(-5.4*max(0.,dot(q,q)-.73*axis*axis))*uApOne.w;
+  // The same soft shadow under the nearest dog, which is larger.
+  q=p-uApTwo.xy;axis=dot(q,vec2(sin(uApTwo.z),-cos(uApTwo.z)));
+  col*=1.-.55*exp(-3.4*max(0.,dot(q,q)-.76*axis*axis))*uApTwo.w;
  }else if(m>1.5&&m<4.5){
   col=col*vec3(.89,1.12,.94)+vec3(.012,.019,.014)*uDay;
  }else if(m>8.5&&m<9.5){

@@ -11,7 +11,7 @@ import {GAME, ROOT, inline} from '../tools/pruefen.mjs';
 // [Name, Zeuge, Stelle im Spiel, Ersatz]
 const FEHLER = [
   ['Standpfote gleitet mit', 'Pfoten am Boden \\(katze\\)', '}else{foot.x=ox;foot.z=oz}', '}else{pawPlace(p,foot,foot.x,foot.z,cs,sn)}'],
-  ['Pfote wird beim Aufkommen mitgenommen', 'Pfoten am Boden \\(katze\\)', 'pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,floorAt(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)\n }\n const heading', 'pawPlace(p,foot,foot.x,foot.z,cs,sn);pawPlant(p,foot)\n }\n const heading'],
+  ['Pfote wird beim Aufkommen mitgenommen', 'Pfoten am Boden \\(katze\\)', 'pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)\n }\n const heading', 'pawPlace(p,foot,foot.x,foot.z,cs,sn);pawPlant(p,foot)\n }\n const heading'],
   ['Pfote bremst vor der Landung nicht ab', 'Pfoten am Boden \\(fuchs\\)', 'if(left<=4){', 'if(left<=0){'],
   ['Rumpf bleibt quer am Hang gerade', 'Quer am Hang', 'p.roll=ease(over*c-up*n/1.5,bank)', 'p.roll=0'],
   ['Fuchsbein rechnet ohne die Neigung', 'Pfoten an zufaelligen Orten \\(fuchs\\)', 'const up=p.air?0:hipRise19(p,i);', 'const up=0;'],
@@ -44,7 +44,23 @@ const FEHLER = [
   ['Punkte ohne Rolle fuer Vorlesehilfen', 'axe-core', "dots.setAttribute('role','img');", ''],
   ['Hoher Kontrast ohne Kennzeichen', 'Hoher Kontrast', '@media(forced-colors:active){button[', '@media(forced-colors:active){x['],
   ['Grafikspeicher nach Verlust nicht neu gefuellt', 'Grafik weg', "'webglcontextlost',()=>{indexBuffer=foxBuffer=null;", "'webglcontextlost',()=>{"],
-  ['Knoepfe brechen lange Woerter nicht um', 'Bedienung passt', 'button,#apPicture,summary{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}', '']
+  ['Knoepfe brechen lange Woerter nicht um', 'Bedienung passt', 'button,#apPicture,summary{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}', ''],
+  ['Hoechsttempo schon weit innen am Steuerfeld', 'Sprint:', 'const pace23=a=>a<=.74?JOG23*a/.74:', 'const pace23=a=>a>.5?SPRINT23:a<=.74?JOG23*a/.74:'],
+  ['Sprint so langsam wie frueher', 'Sprint:', 'const SPRINT23=11,', 'const SPRINT23=7.6,'],
+  ['Steuerfeld so klein wie frueher', 'Sprint:', '#apHud.touch{--pad:clamp(128px,min(42vw,24dvh),176px);', '#apHud.touch{--pad:clamp(76px,min(42vw,12dvh),97px);'],
+  ['Kurz gedrueckt springt gleich hoch', 'Umwelt', 'if(hero.air&&hero.vy>4.3&&!hero.trunk&&!assisted&&!climb)hero.vy=4.3', 'if(false)hero.vy=4.3'],
+  ['Kein Hochziehen an der Kante', 'Umwelt', 'if(p.air&&w&&w.y>p.y&&w.y-p.y<=(isCat?.95:.72)&&want>.5)', 'if(false)'],
+  ['Im Sprint kein Sprung ueber Niedriges', 'Umwelt', 'if(y-hero.y>1.2||y-hero.y<.2)return;', 'return;'],
+  ['Katze greift immer nach dem ersten Baum', 'Klettern', '{d=score;best=t}', '{best??=t}'],
+  ['Ast traegt nicht', 'Klettern', 'tops23.push(top);climbs23.push({', 'climbs23.push({'],
+  ['Katze klettert kopfueber', 'Klettern', 'sp=p.climbing?.925:0;', 'sp=p.climbing?-.925:0;'],
+  ['Busch schuetzt nicht', 'Hunde', 'const bush23in=()=>cover23?.kind===\'busch\',', 'const bush23in=()=>false,'],
+  ['Zahme Hunde jagen', 'Hunde', 'const tame=dogMode23===\'zahm\';', 'const tame=false;'],
+  ['Falter bleiben nach dem Versteck beim Tier', 'Schmetterlinge', 'if((settle23+=dt)>.7){', 'if((settle23+=dt)>1e9){'],
+  ['Beschaedigtes Falterbuch wird geladen', 'Schmetterlinge', '!n.falter.every(v=>Number.isInteger(v)&&v>=0&&v<=9999)||', ''],
+  ['Boden rechnet wieder mit dem Sinus', 'Himmel und Boden', 'sin(z/95.);}\nfloat hash(vec2 p){', 'sin(z/95.);}\nfloat hash(vec2 p){p=fract(sin(p));'],
+  ['Katzenschwanz bleibt geperlt', 'Himmel und Boden', 'v[i*3+c]+=q.off[c]*(k-1)', 'v[i*3+c]+=0'],
+  ['Am Steilhang haengen alle Pfoten mit der einen', 'Pfoten an zufaelligen Orten \\(katze\\)', 'const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);', 'const more=Math.min(top,.022)-mins[i]-.001;']
 ];
 
 const wort = (process.argv[2] || '').toLowerCase(), wahl = FEHLER.filter(f => f[0].toLowerCase().includes(wort));

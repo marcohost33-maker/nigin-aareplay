@@ -1,4 +1,4 @@
-# Baut NIGIN_Aareplay_R22.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
+# Baut NIGIN_Aareplay_R23.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
 #   python quelle/build.py             schreibt die Spieldatei neu
 #   python quelle/build.py --pruefen   vergleicht den Neubau Byte fuer Byte, schreibt nichts (Exit 1 bei Abweichung)
 # Danach: node tools/pruefen.mjs schreiben   erneuert SHA256SUMS.txt
@@ -14,7 +14,7 @@ def edit(s,x,y):
  if s.count(x)!=1:raise ValueError((s.count(x),x[:90]))
  return s.replace(x,y)
 head,a=a.split('<body>',1)
-head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R22 · Freies Aaretal</title>',head)
+head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R23 · Freies Aaretal</title>',head)
 head=head[:head.index('<style')] 
 a,js=a.split("<script>'use strict';",1)
 js="'use strict';"+js.split('\n})();\n\n(function(){\n \'use strict\';\n const photo=')[0]
@@ -57,8 +57,9 @@ js=edit(js,'const limbBuffer=scratch(9*12),tailBuffer=scratch(13*16);',"""const 
 js=edit(js,'(u,v)=>blend(blend(red,gold,.30+.12*Math.sin(2*Math.PI*v)),dark,clamp((u-.35)*1.6,0,1)),limbBuffer','legColour,limbBuffer')
 js=edit(js,'(u,v)=>blend(blend(red,gold,.36+.18*Math.cos(2*Math.PI*v)),cream,clamp((u-.72)*6,0,1)),tailBuffer','tailColour,tailBuffer')
 js=edit(js,'float lint=.83+.21*strands+.10*noise','float lint=.91+.12*strands+.054*noise')
-js=edit(js,'const r94bTreeStart=vertices.length/9;',read('bank.js')+'\nconst r94bTreeStart=vertices.length/9;')
-js=edit(js,'uniform sampler2D uLight1bDepth;', 'uniform vec4 uApOne;uniform sampler2D uLight1bDepth;'+read('sicht18.glsl').replace('//','\n//',1))
+js=edit(js,'const r94bTreeStart=vertices.length/9;',read('bank.js')+read('umwelt23.js')+'\nconst r94bTreeStart=vertices.length/9;')
+js=edit(js,'const baseStaticVertexCount=vertices.length/VERTEX_STRIDE;','const baseStaticVertexCount=vertices.length/VERTEX_STRIDE;\n'+read('aeste23.js'))
+js=edit(js,'uniform sampler2D uLight1bDepth;', 'uniform vec4 uApOne,uApTwo;uniform sampler2D uLight1bDepth;'+read('sicht18.glsl').replace('//','\n//',1))
 js=edit(js,' // R68 stable screen-space stipple',' if((bark>.5||material>1.5&&material<2.5)&&veil18(vWorld,bark))discard;\n // R68 stable screen-space stipple')
 # Garden shrubs and blossoms are shaded in two early branches of their own.
 js=edit(js,'if(leaf.a<.39)discard;','if(leaf.a<.39||veil18(vWorld,0.))discard;')
@@ -70,6 +71,19 @@ js=edit(js,'if(accumulator>=FIXED)accumulator=0;if(r59Benchmark)','if(accumulato
 js=edit(js,'gl.drawArrays(gl.TRIANGLES,0,ch.length/VERTEX_STRIDE);drawCount++','AP.draw(ch)')
 js=edit(js,'document.body.appendChild(root);',"""$('legacy').appendChild(root);""")
 js=edit(js,'S.frame++;if(xaTrail)xa25Sample(now,xa25StartTime);','S.frame++;AP.present(now,xa25HadLast,elapsed);if(xaTrail)xa25Sample(now,xa25StartTime);')
+# Noise from whole numbers only. sin() of a large value differs between graphics chips and even between two
+# compilations of one line, which showed as hard edges in clouds, snow and meadow on a phone.
+exact='float hash(vec2 p){p-=121.*floor((p+.5)/121.);float a=(22.*p.x+1.)*p.x;a+=p.y-121.*floor((a+.5)/121.);a=(22.*a+1.)*a;return (a-121.*floor((a+.5)/121.)+.5)/121.;}'
+js=edit(js,'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',exact)
+js=edit(js,'float hash(vec2 p){return fract(sin(dot(p,vec2(41.2,289.4)))*591.22);}',exact)
+# The same four corner values as hash(), worked out together: one step for both columns, one for all four corners.
+four='''float noise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);i-=121.*floor((i+.5)/121.);vec2 x=vec2(i.x,i.x+1.);x*=22.*x+1.;x-=121.*floor((x+.5)/121.);
+ vec4 k=vec4(x+i.y,x+i.y+1.);k*=22.*k+1.;k-=121.*floor((k+.5)/121.);k=(k+.5)/121.;return mix(mix(k.x,k.y,f.x),mix(k.z,k.w,f.x),f.y);}'''
+js=edit(js,'''float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}''',four)
+js=edit(js,'''float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}''',four)
 exec(read('makeworld13.py'))
 exec(read('optimize.py'))
 js=edit(js,'dpr=Math.min(3,Math.max(.5,sane(dpr,1)))','dpr=Math.min(2,Math.max(.5,sane(dpr,1)))')
@@ -108,7 +122,12 @@ exec(read('fast17.py'))
 ap=read('ap.js').replace('/*SKIN9*/',skin9).replace('/*SAVE8*/',read('save8.js')).replace('/*TWIN*/',read('twin.js')+'\n'+read('practice17.js')).replace('/*JOURNEY*/',read('journey.js')+'\n'+read('detour.js')).replace('/*STRIDE*/',read('stride.js')).replace('/*DISPLAY*/',read('display.js').replace('/*MINUTE10*/',read('trial12.js'))+'\n'+raster17(raster10(read('soft11.js')))).replace('/*NAVIGATION*/',read('navigation.js')).replace('/*INDEXED*/',read('indexed.js')).replace('/*RECORD*/',read('record.js')).replace('/*RIG*/','const skinAsset='+json.dumps(s,separators=(',',':'))+';\n'+rig)
 for tag,module in [('MAP13','atlas13.js'),('WORLD13','world13.js'),('ROUTE13','route13.js')]:ap=edit(ap,'/*'+tag+'*/',read(module))
 ap=edit(ap,'/*LENS14*/',read('lens14.js'))
+ap=edit(ap,'/*SCHWANZ23*/',read('schwanz23.js'))
 ap=edit(ap,'/*SICHT18*/',read('sicht18.js'))
+ap=edit(ap,'/*BODEN23*/',read('boden23.js'))
+ap=edit(ap,'/*MOVE23*/',read('lauf23.js'))
+ap=edit(ap,'/*HUNDBILD23*/',read('hundbild23.js'))
+ap=edit(ap,'/*TIERE23*/',read('hunde23.js')+read('falter23.js')+read('tiere23.js'))
 ap=edit(ap,'/*TASTEN18*/',read('tasten18.js'))
 ap=edit(ap,'/*PAD21*/',read('pad21.js'))
 ap=edit(ap,'/*TEMPO22*/',read('tempo22.js'))
@@ -120,13 +139,13 @@ net=json.loads(read('edges14.json'))
 if len(net['sizes'])!=1 or sum(net['runs'][::2])!=397*377:raise ValueError('invalid topology')
 ap=edit(ap,'/*EDGE14*/',json.dumps(net['runs'],separators=(',',':')))
 js+='\nconst AP=(()=>{\n'+ap+'\n})();\n})();'
-css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')+read('pruef20.css')
+css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')+read('pruef20.css')+read('spiel23.css')
 intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);"""
 js=intro+'\n'+js
 head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
 head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
 html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>'+js+'</script></body></html>'
-ziel=D.parent/'NIGIN_Aareplay_R22.html'
+ziel=D.parent/'NIGIN_Aareplay_R23.html'
 neu=html.encode('utf-8')
 if sys.argv[1:]:
  if not ziel.is_file() or ziel.read_bytes()!=neu:sys.exit('FEHLER   Neubau weicht von '+ziel.name+' ab')

@@ -6,7 +6,33 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R22.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R23.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R23 · gegenüber R22
+
+**Hinzugefügt**
+
+- Beide Tiere springen auf Strohballen, Felsen, Holzstapel, Kisten, Tische, Mauern, Bänke und Stämme und ziehen sich an Kanten hoch. Dafür stehen 25 neue Stellen mit Ballen, Felsen, Holz und Rastplätzen in der Landschaft, dazu 23 Büsche und 20 Flächen mit hohem Gras.
+- Digi Cat klettert auf alle 256 Bäume: mit **E**, im Sprung oder im Sprint gegen den Stamm. Oben trägt ein Ast, vom Stamm kann sie abspringen.
+- Sechs Hunde (Bäri, Luna, Blässli, Rocky, Kira, Nero) streifen durchs Tal, sehen und hören, suchen und jagen. Busch und hoher Platz schützen, hohes Gras nur ungesehen. *Uferpause → Bild & Ton* stellt sie auf *Wachsam*, *Zahm* oder *Keine*.
+- Schmetterlinge in sechs Arten, die beide Tiere haschen, und ein *Falterbuch*.
+- Anzeige für Falter und Hunde unter der oberen Leiste, kurze Vibration auf Telefonen (abschaltbar).
+- Sechs Browsertests, 16 eingebaute Fehler in der Gegenprobe und `messen.mjs flucht`, das Begegnungen mit Hunden nachspielt.
+
+**Geändert**
+
+- Sprint 11 statt 7,6 m/s, mit Anlauf und kurzem Bremsweg. Das Tempo wächst mit dem Ausschlag des Steuerfelds, das Höchste liegt ganz aussen.
+- Das Steuerfeld zum Laufen ist auf Telefonen gut anderthalbmal so gross (151 statt 97 Bildpunkte im Hochformat, 151 statt 90 im Querformat) und zeigt mit einem goldenen Ring, wo der Sprint beginnt.
+- Kurz gedrückt springt das Tier niedriger, länger gehalten höher. Im Sprint nimmt es niedrige Hindernisse von selbst.
+- *Weiterlaufen* hält auch an, wenn das Tier nur noch an einem Hindernis entlangkriecht.
+- Der Spielstand schreibt Revision 7, sobald ein Falter im Buch steht. Alte Stände laden weiter.
+
+**Behoben**
+
+- Digi Cat kletterte die Leiter zum Hochsitz kopfüber hinauf, mit dem Bauch nach aussen (seit R17).
+- Harte Kanten in Wolken, Bergen und Wiese auf manchen Telefonen: Das Rauschmuster hing davon ab, wie der Grafikchip den Sinus grosser Zahlen rechnet. Es entsteht jetzt aus ganzen Zahlen.
+- Der Schwanz von Digi Cat sah aus wie eine Perlenkette. Er verjüngt sich jetzt gleichmässig.
+- Hing am Steilhang eine Katzenpfote in der Luft, hingen die drei anderen für einen Takt mit.
 
 ### R22 · gegenüber R21
 

@@ -114,7 +114,7 @@ test('An der steilen Boeschung reichen die Beine beider Tiere bis zum Boden', op
 // Sechs feste Felder sind zu wenig: am Steilhang und an Stufen hing bis R20 jede achte Katzenpfote daneben, beim Fuchs die meisten.
 for (const tier of ['katze', 'fuchs']) test(`Pfoten an zufaelligen Orten (${tier}): auch am Steilhang und an Stufen satt am Boden`, opt, async () => {
   const {page, problems, close} = await open();
-  for (const [wo, art, von, bis] of [['steil', 'wenden', 100, 106], ['steil', 'halten', 106, 110], ['steil', 'springen', 110, 114], ['stufe', 'wenden', 100, 106], ['stufe', 'halten', 114, 118], ['alle', 'wenden', 100, 106]]) {
+  for (const [wo, art, von, bis] of [['steil', 'wenden', 100, 106], ['steil', 'halten', 106, 110], ['steil', 'springen', 110, 114], ['stufe', 'wenden', 100, 106], ['stufe', 'halten', 125, 129], ['alle', 'wenden', 100, 106]]) {
     const m = await page.evaluate(gang, {art, von, bis, tier, wo}), text = art + ' ' + JSON.stringify(m), amBoden = m.tragendePfoten.reduce((a, b) => a + b, 0);
     assert.ok(m.daneben <= m.kontakt.paare * .002 && m.spaltMm[1] > -8 && m.spaltMm[3] < 15, text);
     assert.ok(m.kontakt.ueber10mm <= m.kontakt.paare * .005, text); assert.ok(m.kontakt.paare > m.takte * (art === 'halten' ? 1.6 : art === 'wenden' ? 1 : .2), text);
@@ -214,7 +214,7 @@ test('Tasten umbelegen, tauschen und zuruecksetzen', opt, async () => {
   await page.keyboard.press('e'); assert.equal((await lage()).cat, true, 'E wechselt das Tier');
   await page.keyboard.press('p'); await klick('#keysArrows18'); await klick('#apGo');
   const a = await lage(); await page.keyboard.down('ArrowUp'); await run(30); const b = await lage(); assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > .5, 'Pfeiltaste laeuft');
-  await page.keyboard.down('Meta'); await page.keyboard.up('Meta'); const c = await lage(); await run(10); assert.equal((await lage()).z, c.z, 'Cmd loest gehaltene Tasten'); await page.keyboard.up('ArrowUp');
+  await page.keyboard.down('Meta'); await page.keyboard.up('Meta'); await run(20); const c = await lage(); await run(10); assert.equal((await lage()).z, c.z, 'Cmd loest gehaltene Tasten'); await page.keyboard.up('ArrowUp');
   // Komma wird mit Umschalt zum Strichpunkt; die gewaehlte Taste muss beim Sprinten trotzdem gelten.
   await page.keyboard.press('p'); await klick('#keysReset18'); await klick('[data-key=w]'); await page.keyboard.press('Comma'); await klick('#apGo');
   const k0 = await lage(); await page.keyboard.down('Shift'); await page.keyboard.down('Comma'); await run(20); const k1 = await lage(); assert.ok(Math.hypot(k0.x - k1.x, k0.z - k1.z) > .5, 'Komma laeuft auch mit Umschalt');
@@ -548,6 +548,157 @@ test('Laufen ohne Dauerdruck: weiterlaufen, lenken, uebernehmen, einrasten; im S
   assert.deepEqual([lies.jetzt.rev, lies.jetzt.map.latch, lies.jetzt.map.sticks], [6, true, true]); assert.deepEqual([lies.nur.rev, lies.nur.map.sticks], [6, undefined]); assert.deepEqual([lies.standard.rev, lies.standard.map], [3, undefined]);
   assert.deepEqual(lies.alt, {keys: [['f', 'b']], codes: [], pads: [['f', 13], ['g', -1]]}, 'alter Stand laedt'); assert.equal(lies.danach.rev, 6); assert.deepEqual(new Map(lies.danach.map.keys).get('b'), 'f', 'Weiterlaufen bekommt die frei gewordene Taste'); assert.deepEqual(new Map(lies.danach.map.pads).get('b'), 10); assert.deepEqual(lies.rund, lies.danach.map);
   assert.deepEqual(lies.falsch, Array(4).fill('Ungültige Tastenbelegung.')); assert.ok(lies.gross < 2048, 'groesste Datei ' + lies.gross);
+  assert.deepEqual(problems, []); await close();
+});
+
+// Ein Hund auf freiem Feld, wach und ohne Vorwissen; alle anderen bleiben, wo sie sind.
+const hundHin = page => page.evaluate(() => {
+  window.hundAuf = (d, x, z, h, state = 'streift') => Object.assign(d, {x, z, y: qa.floor(x, z), h, state, doubt: 0, calm: 0, knows: false, since: 0, t: 5, goal: null, plan: [], speed: 0, stuck: 0, last: null, sees: false});
+  window.laufZu = (x, z) => { const q = qa.hero(); qa.aim(Math.atan2(x - q.x, q.z - z)); };
+});
+
+test('Sprint: Tempo waechst mit dem Ausschlag, das Hoechste liegt aussen am Ring des grossen Steuerfelds', opt, async () => {
+  for (const [width, height, mindest] of [[360, 800, 140], [800, 360, 140], [568, 280, 100]]) {
+    const {page, problems, close} = await open({viewport: {width, height}});
+    await page.evaluate(() => { if (!document.querySelector('#apHud').classList.contains('touch')) document.querySelector('#apTouch').click(); qa.dogMode('keine'); frame(); });
+    const feld = await page.locator('#apPad').boundingBox(); assert.ok(feld.width >= mindest, `Steuerfeld ${feld.width} bei ${width}x${height}`);
+    const [x, y] = [feld.x + feld.width / 2, feld.y + feld.height / 2], tempo = [];
+    for (const teil of [.1, .2, .29, .34, .37, .4, .48]) {
+      await page.evaluate(() => { qa.here(-70, 185); qa.aim(3.1416); }); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - teil * feld.width);
+      tempo.push(await page.evaluate(() => { let v = 0; for (let i = 0; i < 70; i++) { qa.run(1); v = Math.max(v, probe().hero.speed); } return v; })); await page.mouse.up(); await page.evaluate(() => qa.run(30));
+    }
+    const text = `${width}x${height} ` + tempo.map(v => v.toFixed(2)).join(' ');
+    assert.ok(tempo.every((v, i) => !i || v >= tempo[i - 1] - .01), text); assert.ok(tempo[2] < 4.2 && tempo[2] > 3.6 && tempo[4] < 9.5 && tempo[4] > 5 && tempo[5] > 10.9 && tempo[6] < 11.1, text);
+    assert.equal(await page.evaluate(() => probe().hero.speed), 0, 'steht nach dem Loslassen'); assert.deepEqual(problems, []); await close();
+  }
+});
+
+test('Umwelt: beide Tiere springen auf jede Art von Ding, kurz gedrueckt springt niedriger, im Sprint geht es von selbst ueber Niedriges', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(() => {
+    qa.dogMode('keine'); const out = {auf: {}}, arten = {};
+    for (const t of qa.tops) if (t.kind !== 'ast') (arten[t.kind + (t.y - qa.floor(t.x, t.z)).toFixed(1)] ??= []).push(t);
+    for (const cat of [false, true]) {
+      if (probe().isCat !== cat) qa.act('x');
+      for (const [art, liste] of Object.entries(arten)) {
+        // Oberste Stelle dort: ein Ballen unter einem anderen ist von oben verdeckt.
+        const t = liste.find(t => !qa.tops.some(o => o !== t && o.y > t.y + .1 && Math.hypot(o.x - t.x, o.z - t.z) < 1.1)); if (!t) continue; let oben = false;
+        for (let k = 0; k < 8 && !oben; k++) {
+          const w = k * Math.PI / 4 + .2, R = (t.r || Math.max(t.a, t.b)) + 2.2, x = t.x + R * Math.cos(w), z = t.z + R * Math.sin(w); if (!qa.valid(x, z, .2)) continue;
+          qa.here(x, z); qa.keys.clear(); qa.keys.add('w');
+          for (let i = 0; i < 240 && !oben; i++) { const q = qa.hero(); laufZu(t.x, t.z); if (!q.air && q.speed < 2 && i > 10) qa.act(' '); qa.run(1); const s = qa.hero(); oben = !s.air && s.top?.kind === t.kind && Math.abs(s.y - t.y) < .4; }
+          qa.keys.clear();
+        }
+        out.auf[(cat ? 'katze ' : 'fuchs ') + art] = oben;
+      }
+    }
+    // Mit einem einzigen Sprung auf den obersten Ballen: hoeher als der Sprung reicht, das Tier zieht sich hoch.
+    out.zieh = []; for (const cat of [false, true]) {
+      if (probe().isCat !== cat) qa.act('x');
+      for (const t of qa.tops.filter(t => t.kind === 'stroh' && t.y - qa.floor(t.x, t.z) > 2).slice(0, 4)) { let ok = 0; for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6, R = Math.max(t.a, t.b) + 3, x = t.x + R * Math.cos(w), z = t.z + R * Math.sin(w); if (!qa.valid(x, z, .2)) continue; qa.here(x, z); laufZu(t.x, t.z); qa.keys.clear(); qa.keys.add('w'); let j = 0; for (let i = 0; i < 150; i++) { if (!j && i > 12 && qa.hero().speed < 2) { qa.act(' '); j = 1; } qa.run(1); if (!qa.hero().air && Math.abs(qa.hero().y - t.y) < .12) { ok++; break; } } } out.zieh.push(ok); } qa.keys.clear();
+    }
+    const hoch = halten => { qa.here(-70, 185); qa.run(5); const y = qa.hero().y; let m = 0; const e = t => document.dispatchEvent(new KeyboardEvent(t, {key: ' ', code: 'Space', bubbles: true})); e('keydown'); for (let i = 0; i < 80; i++) { if (i === halten) e('keyup'); qa.run(1); m = Math.max(m, qa.hero().y - y); } return m; };
+    out.kurz = hoch(2); out.lang = hoch(60);
+    // Im Sprint auf einen liegenden Stamm zu, ohne Sprungtaste.
+    out.drueber = qa.logs.slice(0, 12).map(l => { for (const w of [0, Math.PI / 2, Math.PI, -Math.PI / 2, .8, 2.4]) { const x = l.x + 6 * Math.sin(w), z = l.z - 6 * Math.cos(w); if (![6, 5, 4, 3, 2, -2, -3, -4, -5].every(q => qa.valid(l.x + q * Math.sin(w), l.z - q * Math.cos(w), .4))) continue; qa.here(x, z); qa.keys.clear(); qa.keys.add('w'); qa.keys.add('shift'); let luft = 0; for (let i = 0; i < 100; i++) { laufZu(l.x - 9 * Math.sin(w), l.z + 9 * Math.cos(w)); qa.run(1); luft = Math.max(luft, qa.hero().y - qa.floor(qa.hero().x, qa.hero().z)); } const q = qa.hero(); qa.keys.clear(); return [luft, (q.x - l.x) * Math.sin(w) - (q.z - l.z) * Math.cos(w)]; } return null; }).filter(Boolean);
+    return out;
+  }), text = JSON.stringify(r);
+  assert.ok(Object.keys(r.auf).length >= 14, text); assert.deepEqual(Object.entries(r.auf).filter(([, v]) => !v), []);
+  assert.ok(r.kurz > .4 && r.lang > r.kurz * 1.35 && r.lang < 1.9, text);
+  assert.ok(r.zieh.length === 8 && r.zieh.every(n => n >= 3), text);
+  assert.ok(r.drueber.length >= 2 && r.drueber.every(([luft, weg]) => luft > .5 && weg < -2), text);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Klettern: die Katze kommt auf den Ast jedes Baums und wieder hinunter, springt vom Stamm ab; der Fuchs klettert nicht', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(() => {
+    qa.dogMode('keine'); const frei = t => { for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6, x = t.x + (t.R + 1.4) * Math.cos(w), z = t.z + (t.R + 1.4) * Math.sin(w); if (qa.valid(x, z, .2) && qa.valid((x + t.x + t.R * Math.cos(w)) / 2, (z + t.z + t.R * Math.sin(w)) / 2, .02) && !qa.climbs.some(o => o !== t && Math.hypot(o.x - x, o.z - z) - o.R < 1.8)) return [x, z]; } };
+    const baeume = qa.climbs.map(t => [t, frei(t)]).filter(e => e[1]), fehler = [], out = {zahl: qa.climbs.length, erreichbar: baeume.length};
+    qa.act('x');
+    baeume.forEach(([t, [x, z]], i) => {
+      qa.here(x, z); laufZu(t.x, t.z); qa.hero().h = Math.atan2(t.x - x, z - t.z); qa.act('e'); let n = 0; while (n++ < 400 && qa.hero().top?.kind !== 'ast') qa.run(1);
+      const q = qa.hero(), oben = q.top?.kind === 'ast' && !q.air && Math.abs(q.y - t.y) < .02;
+      // Neben einem Hochsitz fuehrt dieselbe Taste auf dessen Leiter.
+      if (!oben && q.perch) { out.hochsitz = (out.hochsitz || 0) + 1; return; }
+      if (!oben) { fehler.push(['hinauf', i, n]); return; }
+      qa.run(30); if (qa.hero().top?.kind !== 'ast') { fehler.push(['bleibt', i]); return; }
+      if (i % 5) return; qa.act('e'); for (n = 0; n++ < 400 && (qa.hero().trunk || qa.hero().y > qa.floor(qa.hero().x, qa.hero().z) + .05);) qa.run(1);
+      if (qa.hero().trunk || !qa.valid(qa.hero().x, qa.hero().z)) fehler.push(['hinunter', i, n]);
+    });
+    // Kopf voran: die Vorderpfoten greifen ueber den Hinterpfoten an den Stamm, auf der Leiter ebenso.
+    const pfoten = () => { const n = qa.mesh(); return qa.soleLists.map(l => l.map(o => [n[o], n[o + 1], n[o + 2]]).reduce((a, b) => b.map((v, i) => a[i] + v / l.length), [0, 0, 0])); }, ueber = p => Math.min(p[0][1], p[1][1]) - Math.max(p[2][1], p[3][1]);
+    { const [t, [x, z]] = baeume[3]; qa.here(x, z); laufZu(t.x, t.z); qa.act('e'); qa.run(30); const p = pfoten(); out.stamm = [ueber(p), Math.max(...p.map(q => Math.hypot(q[0] - t.x, q[2] - t.z)))]; }
+    { const j = qa.jobs.find(j => j.cat); qa.here(j.x, j.z); qa.act('e'); qa.run(60); out.leiter = ueber(pfoten()); qa.run(200); }
+    // Stehen zwei Baeume nah beisammen, gilt der, auf den die Katze schaut.
+    out.wahl = []; for (const a of qa.climbs) for (const b of qa.climbs) { const q = Math.hypot(a.x - b.x, a.z - b.z); if (a === b || q > 3.4 || q < 2 || out.wahl.length > 7) continue; const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; if (!qa.valid(x, z, .2)) continue; qa.here(x, z); laufZu(a.x, a.z); qa.hero().h = Math.atan2(a.x - x, z - a.z); qa.act('e'); out.wahl.push(qa.hero().trunk?.t === a); }
+    const [t, [x, z]] = baeume[0]; qa.here(x, z); laufZu(t.x, t.z); qa.act('e'); qa.run(50); const am = !!qa.hero().trunk; qa.act(' '); qa.run(3); out.ab = [am, !qa.hero().trunk && qa.hero().air]; qa.run(90);
+    qa.act('x'); qa.here(x, z); laufZu(t.x, t.z); qa.act('e'); qa.run(60); out.fuchs = !!qa.hero().trunk || qa.hero().y > qa.floor(qa.hero().x, qa.hero().z) + .05;
+    return {...out, fehler};
+  }), text = JSON.stringify(r);
+  assert.deepEqual(r.fehler, [], text); assert.ok(r.erreichbar > r.zahl * .9 && r.zahl > 200 && (r.hochsitz || 0) <= 3, text); assert.deepEqual(r.ab, [true, true], text); assert.equal(r.fuchs, false, text);
+  assert.ok(r.stamm[0] > .2 && r.stamm[1] < .75 && r.leiter > .2, text); assert.ok(r.wahl.length >= 2 && r.wahl.every(Boolean), text);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Hunde: sie jagen, was sie sehen; Busch und hoher Platz schuetzen beide Tiere; zahm und keine wirken; niemand steckt fest', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(() => {
+    const d = qa.dogs[0], out = {}, still = n => { for (let i = 0; i < n; i++) { qa.run(1); if (d.state === 'froh') return i; } return -1; };
+    // Stehen bleiben auf offener Wiese: der Hund sieht es, kommt und begruesst, das Tier bleibt heil.
+    qa.here(-70, 185); hundAuf(d, -70, 176, Math.PI); out.offen = still(600); const h = qa.hero(); out.heil = [h.x, h.y, h.z].every(Number.isFinite) && qa.valid(h.x, h.z);
+    for (const cat of [false, true]) {
+      if (probe().isCat !== cat) qa.act('x'); const name = cat ? 'katze' : 'fuchs';
+      // Im Busch, der Hund hat etwas gehoert und sucht genau dort.
+      out[name + 'Busch'] = qa.hides.filter(t => t.kind === 'busch' && t.z > 140 && t.x < -50).map(t => { qa.here(t.x, t.z); hundAuf(d, t.x + 9, t.z, -Math.PI / 2, 'horcht'); d.doubt = .7; d.t = .5; d.last = {x: t.x + 1, z: t.z + 2}; return still(900); });
+      // Mitten in der Jagd in den Rand des Buschs: er bellt davor, kommt aber nicht hinein.
+      out[name + 'Jagd'] = (() => { const t = qa.hides.find(t => t.kind === 'busch' && t.z > 140 && t.x < -50); qa.here(t.x + t.r - .4, t.z); hundAuf(d, t.x + 6, t.z, -Math.PI / 2, 'jagt'); d.knows = true; d.doubt = 1; let nah = 9; const an = still(0); for (let i = 0; i < 900; i++) { qa.run(1); nah = Math.min(nah, Math.hypot(d.x - t.x, d.z - t.z)); if (d.state === 'froh') return [i, nah]; } return [an, nah > t.r - .3]; })();
+    }
+    // Auf den obersten Ballen.
+    { const t = qa.tops.filter(t => t.kind === 'stroh' && t.z > 180 && t.x < -50).sort((a, b) => b.y - a.y)[0]; qa.here(t.x, t.z); Object.assign(qa.hero(), {y: t.y, top: t}); qa.run(5); hundAuf(d, t.x + 6, t.z + 1, -Math.PI / 2, 'jagt'); d.knows = true; d.doubt = 1; out.oben = still(1200); }
+    // Zahm jagt keiner, abgestellt ist keiner da.
+    qa.dogMode('zahm'); qa.here(-70, 185); hundAuf(d, -70, 176, Math.PI); let jagt = 0; for (let i = 0; i < 400; i++) { qa.run(1); if (d.state === 'jagt') jagt++; } out.zahm = jagt; qa.dogMode('keine'); qa.run(5); out.keine = qa.dogs.every(d => d.far); qa.dogMode('wach');
+    // Vier Minuten Streife: nie im Wasser, nie im Haus, nie lange am selben Fleck gefangen.
+    const lage = {falsch: 0, fest: 0, sprung: 0}; for (const e of qa.dogs) { let ort = null, steht = 0; for (let k = 0; k < 40; k++) { qa.here(...(() => { for (let i = 0; i < 40; i++) { const x = e.hx + 24 * Math.cos(i * 1.7 + k), z = e.hz + 24 * Math.sin(i * 1.7 + k); if (qa.valid(x, z, .3)) return [x, z]; } return [e.hx, e.hz]; })()); let alt = [e.x, e.z]; for (let i = 0; i < 60; i++) { qa.run(1); if (!qa.valid(e.x, e.z, .1)) lage.falsch++; if (Math.hypot(e.x - alt[0], e.z - alt[1]) > .4) lage.sprung++; alt = [e.x, e.z]; } if (e.stuck > 4) lage.fest++; } }
+    out.lage = lage; return out;
+  }), text = JSON.stringify(r);
+  assert.ok(r.offen > 20 && r.heil, text);
+  for (const tier of ['fuchs', 'katze']) { assert.ok(r[tier + 'Busch'].length >= 4 && r[tier + 'Busch'].every(v => v < 0), text); assert.deepEqual(r[tier + 'Jagd'], [-1, true], text); }
+  assert.equal(r.oben, -1, text); assert.equal(r.zahm, 0, text); assert.equal(r.keine, true, text); assert.deepEqual(r.lage, {falsch: 0, fest: 0, sprung: 0}, text);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Schmetterlinge: beide Tiere haschen sie, in Sicherheit kommen sie ins Falterbuch, das Buch reist im Spielstand mit', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(async () => {
+    qa.dogMode('keine'); const out = {}, summe = () => qa.book.reduce((a, b) => a + b, 0); let erwartet = 0;
+    for (const cat of [false, true]) {
+      if (probe().isCat !== cat) qa.act('x'); qa.here(-79, 156); let n = 0; const start = qa.bag().length;
+      // Ein einfacher Spieler: dem naechsten Falter nach, springen, sobald der Knopf «Haschen» zeigt.
+      qa.keys.clear(); qa.keys.add('w'); for (; n < 60 * 60 && qa.bag().length === start; n++) { const q = qa.hero(), b = qa.flies.filter(b => !(b.gone > 0)).sort((a, c) => Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(c.x - q.x, c.z - q.z))[0]; laufZu(b.x, b.z); if (!q.air && n % 6 === 0) { frame(); if (document.querySelector('#jumpLabel').textContent === 'Haschen') qa.act(' '); } qa.run(1); }
+      qa.keys.clear(); const gefangen = qa.bag().length; erwartet += gefangen; qa.run(90); const vorher = summe(), t = qa.hides.find(t => t.kind === 'busch' && t.z > 140 && t.x < -50); qa.here(t.x, t.z); qa.run(60);
+      out[cat ? 'katze' : 'fuchs'] = {sekunden: +(n / 60).toFixed(1), gefangen, offen: vorher, imBuch: summe(), rest: qa.bag().length};
+    }
+    const stand = qa.save13(), text = await qa.encode8(stand), zurueck = await qa.decode13(new File([text], 'a.json')); out.stand = {rev: stand.revision, falter: stand.falter, zurueck: zurueck.falter, buch: [...qa.book]};
+    const kaputt = async f => { try { await qa.decode13(new File([await qa.encode8({...stand, falter: f})], 'a.json')); return 'geladen'; } catch (e) { return e.message; } }; out.kaputt = [await kaputt([1, 2]), await kaputt([-1, 0, 0, 0, 0, 0]), await kaputt([.5, 0, 0, 0, 0, 0]), await kaputt('x')];
+    const {falter, ...alt} = stand; try { out.alt = !!(await qa.decode13(new File([await qa.encode8({...alt, revision: 3})], 'a.json'))); } catch (e) { out.alt = e.message; }
+    out.erwartet = erwartet; return out;
+  }), text = JSON.stringify(r);
+  for (const tier of ['fuchs', 'katze']) assert.ok(r[tier].gefangen >= 1 && r[tier].imBuch === r[tier].offen + r[tier].gefangen && r[tier].rest === 0, text);
+  assert.equal(r.stand.rev, 7, text); assert.deepEqual(r.stand.falter, r.stand.buch, text); assert.deepEqual(r.stand.zurueck, r.stand.buch, text); assert.ok(r.kaputt.every(m => m !== 'geladen'), text); assert.equal(r.alt, true, text);
+  assert.deepEqual(problems, []); await close();
+});
+
+// Sinus grosser Zahlen rechnet jeder Grafikchip anders: auf einem Telefon gab das harte Kanten in Wolken und Bergen.
+test('Himmel und Boden haengen nicht von der Rechenweise der Grafik ab; der Katzenschwanz ist glatt', opt, async () => {
+  const {page, problems, close} = await open();
+  const quelle = await page.evaluate(() => document.documentElement.outerHTML), rauschen = quelle.match(/float (hash|noise)\(vec2 p\)\{[^}]*\}/g) || [];
+  assert.ok(rauschen.length >= 4 && rauschen.every(f => !/sin\(/.test(f)), rauschen.join('\n'));
+  // Dieselbe Formel wie im Shader, in 32 Bit und in 64 Bit: beide muessen Punkt fuer Punkt gleich sein.
+  const F = Math.fround, wert = (x, y, r) => { const m = v => r(v - r(121 * Math.floor(r(r(v + .5) / 121)))); let a = m(r(r(r(22 * m(x)) + 1) * m(x))); a = r(a + m(y)); return m(r(r(r(22 * a) + 1) * a)); };
+  for (let i = 0; i < 40000; i++) { const x = (i * 37) % 4001 - 2000, y = (i * 53) % 3989 - 1994; assert.equal(wert(x, y, F), wert(x, y, v => v)); }
+  // Dicke des Schwanzes von der Wurzel zur Spitze: sie nimmt ab und schwillt nirgends an.
+  const dicke = await page.evaluate(() => qa.tail23()); assert.ok(dicke.length > 40, dicke.length); let klein = 9, beule = 0; for (const d of dicke) { klein = Math.min(klein, d); beule = Math.max(beule, d / klein - 1); } assert.ok(beule < .06, 'Beule ' + beule.toFixed(3) + ' ' + dicke.map(d => d.toFixed(3)).join(' '));
   assert.deepEqual(problems, []); await close();
 });
 

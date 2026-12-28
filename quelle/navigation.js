@@ -1,5 +1,6 @@
 // 0.5 m raster in local coordinates. Only walkable links, followed by line-of-sight pruning.
 /*ROUTE13*/
+clearNet23();
 const nx=57,nz=159,walkGrid=new Int8Array(nx*nz),links=new Int16Array(nx*nz),queue=new Int16Array(nx*nz);
 const cell=i=>({x:-79+(i%nx)*.5,z:72+Math.floor(i/nx)*.5});
 // A segment can graze a log between two point samples. Use both world axes
@@ -107,5 +108,7 @@ function camera(dt){
  high=overHill19(tgt,dx*hit,dz*hit,high);
  let ey=[hero.x+hit*dx,tgt[1]+high,hero.z+hit*dz];
  updateVeil18(ey,tgt,dt);
- return {ey,tgt,mat:mul(persp(58*PI/180,vqAspect(),.09,1100),lookAt(ey,tgt))}
+ // A sprint opens the view a little. The CPU view needs the same angle.
+ const fov=(58+(calm23.matches?0:8*rush23*rush23*(3-2*rush23)))*PI/180;
+ return {ey,tgt,tan:Math.tan(fov/2),mat:mul(persp(fov,vqAspect(),.09,1100),lookAt(ey,tgt))}
 }

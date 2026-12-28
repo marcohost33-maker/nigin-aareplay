@@ -4,6 +4,7 @@ const crowns18=[
  ...r94bTrees.map(t=>({x:t.x,z:t.z,r:.47*t.h+.4,y:r94bSurface(t.x,t.z)+.12*t.h})),
  ...apWood.map(t=>({x:t.x,z:t.z,r:Math.max(3.1,.47*t.tall+.4),y:r94bSurface(t.x,t.z)+Math.min(2.3,.12*t.tall)})),
  ...apTrees.map(t=>({x:t.x,z:t.z,r:4.95,y:t.y-t.h+2.2})),
+ ...hides23.map(t=>({x:t.x,z:t.z,r:t.r+.4,y:soil23(t.x,t.z)})),
  // Hedges, flower beds and the four slim trees in front of the open house.
  {x:XA31.home.x,z:XA31.home.z+6,r:15,y:XA31.home.Y}
 ];
@@ -14,6 +15,8 @@ const veil18={leaves:0,bark:0,x:0,y:0,z:0,ex:0,ey:0,ez:0};
 function lookout18(p){
  if(p.perch)return p.perch;
  if(climb)return climb.t;
+ if(p.trunk)return p.trunk.t;
+ if(p.top?.kind==='ast')return climbs23.find(t=>t.top===p.top);
  return p.air?apTrees.find(t=>Math.abs(p.x-t.x)<1.7&&Math.abs(p.z-t.z)<3.4&&p.y>t.y-.9)??null:null
 }
 // Cheap broad phase: does any crown reach into the cone at all?
@@ -21,7 +24,7 @@ function crownAhead18(ey,tgt){
  const dx=tgt[0]-ey[0],dz=tgt[2]-ey[2],q=dx*dx+dz*dz||1,top=Math.max(ey[1],tgt[1])+1.3;
  for(const c of crowns18){
   if(c.y>top)continue;
-  const u=clamp(((c.x-ey[0])*dx+(c.z-ey[2])*dz)/q,0,1),a=c.x-ey[0]-u*dx,b=c.z-ey[2]-u*dz,r=c.r+1.7;
+  const u=clamp(((c.x-ey[0])*dx+(c.z-ey[2])*dz)/q,0,1),a=c.x-ey[0]-u*dx,b=c.z-ey[2]-u*dz,r=c.r+2.1;
   if(a*a+b*b<r*r)return true
  }
  return false
@@ -40,20 +43,20 @@ function faded18(x,y,z,bark){
  const ax=v.x-v.ex,ay=v.y-v.ey,az=v.z-v.ez,bx=x-v.ex,by=y-v.ey,bz=z-v.ez;
  const t=(ax*bx+ay*by+az*bz)/Math.max(ax*ax+ay*ay+az*az,.01),u=clamp(t,0,1);
  if(t>1.06)return 0;
- const r=Math.hypot(bx-ax*u,by-ay*u,bz-az*u),R=(.5+.75*u)*k;
+ const r=Math.hypot(bx-ax*u,by-ay*u,bz-az*u),R=(.5+(bark?.75:.75+.8*v.bark)*u)*k;
  let f=1-ease18(.68*R,R,r);
  if(!bark)f=Math.max(f,k*(1-ease18(.9,1.6,Math.hypot(bx,by,bz))));
  const low=y-v.y+(bark?.45:.35+.5*v.bark);
  return f*ease18(-.1,.15,low)
 }
 // The CPU view drops whole triangles. Long bark strips need samples along their edges.
-// Nothing fades further than 1.6 m from the line of sight: a sphere around the triangle that
+// Nothing fades further than 1.6 m from the line of sight, on a bough or lookout 2.05 m: a sphere around the triangle that
 // stays clear of it settles nearly all of them without touching the formula.
 function hidden18(X,Y,Z,U,V,T,L,H,Q,bark){
  const v=veil18,cx=(X+U+L)/3-v.ex,cy=(Y+V+H)/3-v.ey,cz=(Z+T+Q)/3-v.ez;
  const ax=v.x-v.ex,ay=v.y-v.ey,az=v.z-v.ez,u=clamp((ax*cx+ay*cy+az*cz)/Math.max(ax*ax+ay*ay+az*az,.01),0,1.06);
  const ox=cx-ax*u,oy=cy-ay*u,oz=cz-az*u,px=X-v.ex-cx,py=Y-v.ey-cy,pz=Z-v.ez-cz,qx=U-v.ex-cx,qy=V-v.ey-cy,qz=T-v.ez-cz,sx=L-v.ex-cx,sy=H-v.ey-cy,sz=Q-v.ez-cz;
- const reach=1.601+Math.sqrt(Math.max(px*px+py*py+pz*pz,qx*qx+qy*qy+qz*qz,sx*sx+sy*sy+sz*sz));
+ const reach=1.601+.45*v.bark+Math.sqrt(Math.max(px*px+py*py+pz*pz,qx*qx+qy*qy+qz*qz,sx*sx+sy*sy+sz*sz));
  if(ox*ox+oy*oy+oz*oz>reach*reach)return false;
  if(faded18(cx+v.ex,cy+v.ey,cz+v.ez,bark)>.35)return true;
  for(let k=0;k<1;k+=.25){

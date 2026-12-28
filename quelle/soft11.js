@@ -159,7 +159,7 @@ const softDraw=(()=>{
  }
  function horizon(cam){
   let axis=norm(sub(cam.tgt,cam.ey)),angle=Math.atan2(axis[0],-axis[2]);
-  const f=.554309*2/H,slope=axis[1]/Math.sqrt(Math.max(.001,1-axis[1]*axis[1]));
+  const f=cam.tan*2/H,slope=axis[1]/Math.sqrt(Math.max(.001,1-axis[1]*axis[1]));
   const mid=HH+slope/f;
   for(let y=0;y<H;y++){
    let t=Math.min(1,Math.max(0,(mid-y)*f*1.7));
@@ -192,9 +192,9 @@ const softDraw=(()=>{
    ready=true
   }
   const forward=norm(sub(cam.tgt,eye)),right=norm(cross(forward,[0,1,0])),up=cross(right,forward);
-  const pitch=.554309051/HH,xStep=right[0]*pitch,zStep=right[2]*pitch,phase=S.time*10;
+  const pitch=cam.tan/HH,xStep=right[0]*pitch,zStep=right[2]*pitch,phase=S.time*10;
   const cs=Math.cos(hero.h),sn=Math.sin(hero.h);
-  const shadow=.57*(1-.88*clamp((hero.y-floorAt(hero.x,hero.z))/1.55,0,1));
+  const shadow=.57*(1-.88*clamp((hero.y-shade23(hero))/1.55,0,1));
   for(let y=0;y<H;y++){
    const v=(HH-y-.5)*pitch,baseX=forward[0]+v*up[0],baseZ=forward[2]+v*up[2];
    for(let x=0,i=y*W;x<W;x++,i++){
