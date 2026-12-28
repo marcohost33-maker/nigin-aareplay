@@ -57,9 +57,15 @@ jobs:
           xvfb-run -a node --test tests/browser.test.mjs
   # Prueft die Pruefungen: jeder eingebaute Fehler muss genau den Test rot machen, der ihn finden soll.
   gegenprobe:
-    name: Gegenprobe
+    name: Gegenprobe ${{ matrix.teil }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ['1/2', '2/2']
+    env:
+      AARE_TEIL: ${{ matrix.teil }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

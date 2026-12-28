@@ -171,6 +171,27 @@ test('Garten am Atelierhaus: Hecken und Blumen verdecken den Fuchs nicht', opt, 
   assert.deepEqual(problems, []); await close();
 });
 
+test('Kamera: Ballen, Felsen und Holz verdecken das Tier nicht, das Auge steigt ohne Sprung darueber', opt, async () => {
+  const {page, problems, close} = await open();
+  const m = await page.evaluate(sicht, {dinge: 400, folge: 2}), text = JSON.stringify(m);
+  assert.equal(m.einstellungen, 400, text); assert.ok(m.blind === 0 && m.drin === 0 && m.unterHalb <= 6 && m.sichtbar > .94, text);
+  // Im Sprint ueber hohe Ballen: der Blickwinkel waechst von Bild zu Bild, statt umzuschlagen, und kehrt danach zurueck.
+  const fahrt = await page.evaluate(() => {
+    const aus = {laeufe: 0, hoechster: 0, sprung: 0, rest: 0}, grund = probe().pitch; qa.dogMode('keine');
+    for (const t of qa.tops.filter(t => t.kind === 'stroh' && t.y - qa.floor(t.x, t.z) > 1.2)) for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2 + .3, x = t.x + 7 * Math.cos(a), z = t.z + 7 * Math.sin(a); if (!qa.valid(x, z, .1)) continue;
+      const w = Math.atan2(t.x - x, z - t.z); qa.keys.clear(); qa.here(x, z); qa.aim(w); probe().hero.h = w; qa.keys.add('w'); qa.keys.add('shift');
+      let alt = null, winkel = 0; const bild = () => { qa.run(1); const {ey, tgt} = qa.camera(1 / 60); return Math.atan2(ey[1] - tgt[1], Math.hypot(ey[0] - tgt[0], ey[2] - tgt[2])); };
+      for (let i = 0; i < 110; i++) { winkel = bild(); if (i > 10) { aus.sprung = Math.max(aus.sprung, Math.abs(winkel - alt)); aus.hoechster = Math.max(aus.hoechster, winkel); } alt = winkel; }
+      aus.laeufe++;
+    }
+    qa.keys.clear(); qa.here(-117, 150); for (let i = 0; i < 90; i++) { qa.run(1); qa.camera(1 / 60); } aus.rest = Math.abs(qa.camera(1 / 60).ey[1] - qa.camera(0).ey[1]); aus.grund = grund; return aus;
+  });
+  const t2 = JSON.stringify(fahrt);
+  assert.ok(fahrt.laeufe > 10 && fahrt.hoechster > fahrt.grund + .3 && fahrt.sprung < .12 && fahrt.rest < .02, t2);
+  assert.deepEqual(problems, []); await close();
+});
+
 test('Hochsitz: Katze aus jeder Richtung sichtbar, Kamera ohne Sprung, alle Grafikmodi', opt, async () => {
   const {page, problems, close} = await open();
   const orte = await page.evaluate(sicht, {blicke: 12, neigungen: [.06, .215, .9], stufen: '14'});
@@ -576,7 +597,7 @@ test('Sprint: Tempo waechst mit dem Ausschlag, das Hoechste liegt aussen am Ring
       tempo.push(await page.evaluate(() => { let v = 0; for (let i = 0; i < 70; i++) { qa.run(1); v = Math.max(v, probe().hero.speed); } return v; })); await page.mouse.up(); await page.evaluate(() => qa.run(30));
     }
     const text = `${width}x${height} ` + tempo.map(v => v.toFixed(2)).join(' ');
-    assert.ok(tempo.every((v, i) => !i || v >= tempo[i - 1] - .01), text); assert.ok(tempo[2] < 4.2 && tempo[2] > 3.6 && tempo[4] < 9.5 && tempo[4] > 5 && tempo[5] > 12.9 && tempo[6] < 13.2, text);
+    assert.ok(tempo.every((v, i) => !i || v >= tempo[i - 1] - .01), text); assert.ok(tempo[2] < 4.2 && tempo[2] > 3.6 && tempo[4] < 11 && tempo[4] > 5 && tempo[5] > 12.9 && tempo[6] < 13.2, text);
     assert.equal(await page.evaluate(() => probe().hero.speed), 0, 'steht nach dem Loslassen'); assert.deepEqual(problems, []); await close();
   }
 });
@@ -616,8 +637,8 @@ test('Umwelt: beide Tiere springen auf jede Art von Ding, kurz gedrueckt springt
         for (let i = 0; i < 150; i++) { const q = qa.hero(); laufZu(t.x, t.z); if (!q.air && i > 20 && Math.hypot(q.x - t.x, q.z - t.z) < 3.4) qa.act(' '); qa.run(1); if (!qa.hero().air && qa.hero().top && qa.hero().y > t.y - .2) break; if (i === 149) ok = false; }
         qa.keys.clear(); qa.run(40); if (ok && qa.hero().top && qa.hero().y > t.y - .2) oben++;
       }
-      // Oben auf einem Fels losgelassen: aus 9 m/s haelt es, bevor die Kante kommt.
-      for (const t of dinge.filter(t => t.kind === 'fels')) { qa.here(t.x, t.z); Object.assign(qa.hero(), {y: t.y, air: false}); qa.run(2); Object.assign(qa.hero(), {mx: 9, mz: 0}); qa.run(30); halt += qa.hero().top ? 1 : -99; }
+      // Oben auf einem Fels losgelassen: aus 12 m/s haelt es, bevor die Kante kommt.
+      for (const t of dinge.filter(t => t.kind === 'fels')) { qa.here(t.x, t.z); Object.assign(qa.hero(), {y: t.y, air: false}); qa.run(2); Object.assign(qa.hero(), {mx: 12, mz: 0}); qa.run(30); halt += qa.hero().y > t.y - .2 ? 1 : -99; }
       out.bleibt.push([oben, zahl]); out.halt.push(halt);
     }
     const hoch = halten => { qa.here(-70, 185); qa.run(5); const y = qa.hero().y; let m = 0; const e = t => document.dispatchEvent(new KeyboardEvent(t, {key: ' ', code: 'Space', bubbles: true})); e('keydown'); for (let i = 0; i < 80; i++) { if (i === halten) e('keyup'); qa.run(1); m = Math.max(m, qa.hero().y - y); } return m; };

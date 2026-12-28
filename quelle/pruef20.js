@@ -16,7 +16,7 @@ function begin20(){
 }
 function place20(){
  const t=check20,q=t.list[t.at],[,x,z,a,b,far]=q.spot;
- hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;
+ hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;lift25=0;rise25=0;
  S.p=[hero.x,hero.y,hero.z];Object.assign(t,{phase:'rest',since:0,seen:0,tick:0,turn:a});
  label('step20','Gerät wird geprüft · '+(t.at+1)+' von '+t.list.length)
 }

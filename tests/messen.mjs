@@ -1,10 +1,11 @@
 // Messungen in der laufenden Spieldatei. Der Browsertest nutzt sie mit kleinen Reihen, von Hand geht es ausfuehrlich:
 //   node tests/messen.mjs gang [wenden|halten|springen] [von] [bis] [katze|fuchs] [felder|alle|steil|stufe]
 //                                                                                   Pfoten am Boden, Folgen von bis bis-1
+//   node tests/messen.mjs dinge [zahl] [folge]                                       freie Sicht dicht an Ballen, Felsen, Holz und Mauern
 //   node tests/messen.mjs sicht                                                     freie Sicht auf das Tier an den drei Hochsitzen
 //   node tests/messen.mjs garten [lagen] [folge]                                    freie Sicht auf den Fuchs im Garten des Atelierhauses
 //   node tests/messen.mjs hang                                                      beide Tiere quer am Hang
-//   node tests/messen.mjs flucht [zuflucht|busch|gras|oben|baum|fuchsbaum|gerade|haken|gabe|rennen|gehen] [folge] [hunde] [tier]   48 Begegnungen mit einem Hund
+//   node tests/messen.mjs flucht [zuflucht|busch|gras|oben|baum|fuchsbaum|gerade|haken|gabe|rennen|gehen] [folge] [hunde] [tier]   96 Begegnungen mit einem Hund
 //   node tests/messen.mjs gelaende [raster in m]                                    Kamera und Sichtlinie ueber dem Boden
 // AARE_FILE=<pfad> misst eine andere Fassung, AARE_BROWSER=chromium|firefox|webkit waehlt den Browser.
 // Braucht das Paket playwright, laeuft mit Software-Rendering.
@@ -119,9 +120,10 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder'}) 
 }
 
 // Laeuft im Browser. Strahlen vom Auge zu 24 Netzpunkten des Tiers gegen Laub, Holz, Haeuser und Gelaende der Welt.
-// Ohne `garten` die Katze auf den drei Hochsitzen, mit `garten` so viele zufaellige Lagen des Fuchses am Atelierhaus.
+// Ohne `garten` die Katze auf den drei Hochsitzen, mit `garten` so viele zufaellige Lagen des Fuchses am Atelierhaus,
+// mit `dinge` ebenso viele auf dem Boden, 0 bis 3 m neben dem Rand eines hohen Dings. `drin`: das Auge steckt selbst darin.
 // `ausgeblendet` (ab R18) ist dieselbe Formel, mit der Shader und CPU-Ansicht den Sichtkorridor freihalten.
-export function sicht({blicke = 24, neigungen = [.06, .215, .5, .9], stufen = '1234', garten = 0, folge = 1}) {
+export function sicht({blicke = 24, neigungen = [.06, .215, .5, .9], stufen = '1234', garten = 0, dinge = 0, folge = 1}) {
   const M = qa.world18(), zellen = new Map(), stoff = i => Math.floor((M[i + 4] + 1.00001) * .25), C = 4;
   for (let i = 0; i < M.length; i += 27) {
     const m = stoff(i); if (m === 3 || m === 4 || m === 9 || m > 21) continue;
@@ -151,14 +153,18 @@ export function sicht({blicke = 24, neigungen = [.06, .215, .5, .9], stufen = '1
     for (let q = 0; q < 24; q++) { const o = q * schritt * 9; if (!verdeckt(cam.ey, [netz[o], netz[o + 1], netz[o + 2]])) frei++; }
     return [frei, Math.hypot(...cam.ey.map((v, i) => v - cam.tgt[i]))];
   };
-  if (garten) {
+  if (garten || dinge) {
+    const zahl = garten || dinge, hoch = qa.tops.filter(t => t.kind !== 'ast' && t.y - qa.floor(t.x, t.z) > .7);
     let s = folge; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    const e = {einstellungen: 0, blind: 0, unterHalb: 0, sichtbar: 0}; neigen(.215); qa.act('2');
-    for (let versuch = 0; e.einstellungen < garten && versuch < garten * 40; versuch++) {
-      const x = -117.6 + (r() - .5) * 30, z = 114 + (r() - .5) * 26; if (!qa.valid(x, z, .05)) continue;
+    const e = {einstellungen: 0, blind: 0, unterHalb: 0, sichtbar: 0, ...dinge && {drin: 0, neigung: 0}}; neigen(.215); qa.act('2');
+    for (let versuch = 0; e.einstellungen < zahl && versuch < zahl * 40; versuch++) {
+      const t = dinge && hoch[Math.floor(r() * hoch.length)], a = r() * 6.283, d = t && (t.r || Math.hypot(t.a, t.b)) + r() * 3;
+      const x = t ? t.x + d * Math.cos(a) : -117.6 + (r() - .5) * 30, z = t ? t.z + d * Math.sin(a) : 114 + (r() - .5) * 26; if (!qa.valid(x, z, .05)) continue;
       qa.here(x, z); probe().hero.h = r() * 6.283; qa.aim(r() * 6.283); const [frei] = freieAnteile();
+      if (dinge) { const {ey, tgt} = qa.camera(0); e.neigung = Math.max(e.neigung, Math.atan2(ey[1] - tgt[1], Math.hypot(ey[0] - tgt[0], ey[2] - tgt[2])) * 57.296); if (hoch.some(o => { const u = ey[0] - o.x, w = ey[2] - o.z; return ey[1] < o.y && ey[1] > o.lo && (o.r ? Math.hypot(u, w) < o.r * .8 : Math.abs(u * o.c + w * o.s) < o.a && Math.abs(w * o.c - u * o.s) < o.b); })) e.drin++; }
       e.einstellungen++; e.sichtbar += frei / 24; if (frei <= 2) e.blind++; if (frei < 12) e.unterHalb++;
     }
+    if (dinge) e.neigung = Math.round(e.neigung);
     e.sichtbar = +(e.sichtbar / e.einstellungen).toFixed(3); return e;
   }
   if (!probe().isCat) qa.act('x');
@@ -273,10 +279,10 @@ export function flucht({art = 'busch', folge = 1, zahl = 48, hunde = 'wach', tie
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [was = 'gang', art = 'wenden', von = '64', bis = '128', tier = 'katze', wo = 'felder'] = process.argv.slice(2);
-  if (!['gang', 'sicht', 'garten', 'hang', 'flucht', 'gelaende'].includes(was) || was === 'gang' && (!['wenden', 'halten', 'springen'].includes(art) || !['katze', 'fuchs'].includes(tier) || !['felder', 'alle', 'steil', 'stufe'].includes(wo))) throw Error('Aufruf: messen.mjs gang [wenden|halten|springen] [von] [bis] [katze|fuchs] [felder|alle|steil|stufe]  oder  messen.mjs sicht  oder  messen.mjs gelaende [raster]');
+  if (!['gang', 'sicht', 'garten', 'dinge', 'hang', 'flucht', 'gelaende'].includes(was) || was === 'gang' && (!['wenden', 'halten', 'springen'].includes(art) || !['katze', 'fuchs'].includes(tier) || !['felder', 'alle', 'steil', 'stufe'].includes(wo))) throw Error('Aufruf: messen.mjs gang [wenden|halten|springen] [von] [bis] [katze|fuchs] [felder|alle|steil|stufe]  oder  messen.mjs sicht  oder  messen.mjs gelaende [raster]');
   const browser = await starten(createRequire(import.meta.url)('playwright'));
   const page = await browser.newPage({viewport: {width: 640, height: 400}});
   await page.addInitScript(vorbereiten); await page.goto(FILE);
-  console.log(JSON.stringify(was === 'gang' ? await page.evaluate(gang, {art, von: +von, bis: +bis, tier, wo}) : was === 'sicht' ? await page.evaluate(sicht, {}) : was === 'garten' ? await page.evaluate(sicht, {garten: +art || 600, folge: +von}) : was === 'hang' ? await page.evaluate(hang, {}) : was === 'flucht' ? await page.evaluate(flucht, {art: art === 'wenden' ? 'busch' : art, folge: process.argv[4] ? +von : 1, hunde: process.argv[5] || 'wach', tier: process.argv[6] || ''}) : await page.evaluate(gelaende, {raster: +art || 30}), null, 1));
+  console.log(JSON.stringify(was === 'gang' ? await page.evaluate(gang, {art, von: +von, bis: +bis, tier, wo}) : was === 'sicht' ? await page.evaluate(sicht, {}) : was === 'garten' ? await page.evaluate(sicht, {garten: +art || 600, folge: +von}) : was === 'dinge' ? await page.evaluate(sicht, {dinge: +art || 600, folge: +von}) : was === 'hang' ? await page.evaluate(hang, {}) : was === 'flucht' ? await page.evaluate(flucht, {art: art === 'wenden' ? 'busch' : art, folge: process.argv[4] ? +von : 1, hunde: process.argv[5] || 'wach', tier: process.argv[6] || '', zahl: 96, zoegern: 60}) : await page.evaluate(gelaende, {raster: +art || 30}), null, 1));
   await browser.close();
 }

@@ -21,6 +21,8 @@ const FEHLER = [
   ['An der Stufe zaehlt nur die Pfotenmitte', 'Pfoten an zufaelligen Orten \\(fuchs\\)', 'target:[foot.x,y+Math.min(clear,.2),foot.z]', 'target:[foot.x,y,foot.z]'],
   ['Katzenpfote an der Stufe zu wenig gehoben', 'Pfoten an zufaelligen Orten \\(katze\\)', 'stance[i]?clamp(aim-y,0,.2):0', 'stance[i]?clamp(aim-y,0,.044):0'],
   ['Fuchs legt sich nicht hin', 'Ausruhen', 'crouch:.09,lie:.09,', 'crouch:.09,lie:0,'],
+  ['Kamera sieht Ballen und Felsen nicht', 'Kamera: Ballen', 'up=Math.max(up,Math.min(over,before,1.2))', ''],
+  ['Kamera schlaegt vor dem Ballen nach oben um', 'Kamera: Ballen', 'const up=dt>0?lift25+pitch:lift+pitch', 'const up=lift+pitch'],
   ['Garten faellt aus dem Sichtkorridor', 'Garten am Atelierhaus', 'r:15,y:XA31.home.Y}', 'r:0,y:1e3}'],
   ['Stamm am Hochsitz bleibt dicht', 'Hochsitz', 'v.bark=go(v.bark,high?1:0)', 'v.bark=0'],
   ['Auge darf hinter einen Huegel', 'Kamera: Auge', 'high=overHill19(tgt,dx*hit,dz*hit,high);', ''],
@@ -50,7 +52,7 @@ const FEHLER = [
   ['Sprint so langsam wie in R24', 'Sprint:', 'top:10.6+.35*speed,', 'top:8.5+.35*speed,'],
   ['Steuerfeld so klein wie frueher', 'Sprint:', '#apHud.touch{--pad:clamp(128px,min(42vw,24dvh),176px);', '#apHud.touch{--pad:clamp(76px,min(42vw,12dvh),97px);'],
   ['Kurz gedrueckt springt gleich hoch', 'Umwelt', 'if(hero.air&&hero.vy>4.3&&!hero.trunk&&!assisted&&!climb)hero.vy=4.3', 'if(false)hero.vy=4.3'],
-  ['Kein Hochziehen an der Kante', 'Umwelt', 'if(p.air&&w&&w.y>p.y&&w.y-p.y<=me25().pull&&want>.5)', 'if(false)'],
+  ['Kein Hochziehen an der Kante', 'Umwelt', 'if(w&&want>.5){', 'if(false){'],
   ['Im Sprint kein Sprung ueber Niedriges', 'Umwelt', 'if(y-hero.y>1.2||y-hero.y<.2)return;', 'return;'],
   ['Katze greift immer nach dem ersten Baum', 'Klettern: ', '{d=score;best=t}', '{best??=t}'],
   ['Ast traegt nicht', 'Klettern: ', 'tops23.push(top);climbs23.push({', 'climbs23.push({'],
@@ -73,6 +75,7 @@ const FEHLER = [
   ['Katzenschwanz bleibt geperlt', 'Himmel und Boden', 'v[i*3+c]+=q.off[c]*(k-1)', 'v[i*3+c]+=0'],
   ['Am Steilhang haengen alle Pfoten mit der einen', 'Pfoten an zufaelligen Orten \\(katze\\)', 'const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);', 'const more=Math.min(top,.022)-mins[i]-.001;'],
   ['Schwung bleibt beim Hochziehen', 'Umwelt', 'if(p.speed<.5*want){p.mx*=k;p.mz*=k}', ''],
+  ['An der Kante rutscht es seitlich weg', 'Umwelt', 'if(edge25(p,dx/far,dz/far))break;', ''],
   ['Oben kein Halt nach dem Loslassen', 'Umwelt', '(p.top?130:38)', '38'],
   ['Sprint wieder im Trab', 'Sprint sieht', 'run:[.05,.95,.5,.4],rock:.085,', 'run:[0,.5,.5,0],rock:.085,'],
   ['Wind trotz reduzierter Bewegung', 'Sprint sieht', 'on=!calm23.matches&&v>9.2', 'on=v>9.2'],
@@ -88,7 +91,9 @@ const FEHLER = [
   ['Namen der Spezialfaehigkeiten zerfallen', 'Bedienung passt', '#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;flex-wrap:wrap;', '#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;']
 ];
 
-const wort = (process.argv[2] || '').toLowerCase(), wahl = FEHLER.filter(f => f[0].toLowerCase().includes(wort));
+// AARE_TEIL=1/2 nimmt jeden zweiten Fehler, 2/2 die uebrigen: so laufen auf GitHub zwei Rechner nebeneinander.
+const [teil, teile] = (process.env.AARE_TEIL || '1/1').split('/').map(Number); if (!(teil >= 1 && teil <= teile)) throw Error('AARE_TEIL: zum Beispiel 1/2');
+const wort = (process.argv[2] || '').toLowerCase(), wahl = FEHLER.filter((f, i) => i % teile === teil - 1 && f[0].toLowerCase().includes(wort));
 if (!wahl.length) throw Error('Kein Fehler heisst so.');
 const spiel = readFileSync(join(ROOT, GAME), 'utf8');
 // Zuerst alle Stellen suchen: eine verschobene soll nicht erst nach Minuten auffallen.

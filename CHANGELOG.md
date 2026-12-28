@@ -6,7 +6,29 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R24.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R25.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R25 · gegenüber R24
+
+**Hinzugefügt**
+
+- Zehn Talente mit Punkten für beide Tiere: Stärke, Gewicht, Grösse, Antritt, Geschwindigkeit, Agilität, Reaktion, Sprungkraft, Gesundheit und Balance. Beide haben gleich viele Stufen, aber anders verteilt. Neuer Reiter *Uferpause → Talente* mit Balken, Vergleich zum anderen Tier, Wirkung in Zahlen und kostenlosem Umverteilen. Am Menüknopf steht, wie viele Punkte frei sind.
+- Spezialfähigkeiten: Nigin schlägt im Sprint einen *Haken*, Digi Cat springt den *Riesensatz* (beide mit **E** oder dem goldenen Knopf). Je drei weitere schaltet ein hohes Talent frei: Blitzstart, Feine Nase und Rempler, Samtpfoten, Doppelsprung und Neun Leben.
+- Herzen: Ein Fang kostet ein Herz statt gleich der Falter. Ruhe und Verstecke heilen.
+- Windlinien im Sprint, fliegende Grashalme und ein weiterer Blick, der näher am Tier bleibt. Bei reduzierter Bewegung ohne Windlinien und ohne Blickwechsel.
+- Fünf Browsertests, 17 eingebaute Fehler in der Gegenprobe, `messen.mjs flucht` mit Spezialfähigkeit, Wahl des Tiers und Reaktionszeit, `messen.mjs dinge` für die Sicht dicht an Ballen, Felsen, Holz und Mauern.
+
+**Geändert**
+
+- Sprint 13 (Nigin) und 12 m/s (Digi Cat) statt 11, beide Tiere galoppieren: Der Rumpf streckt und beugt sich, der Hals geht vor, die Ohren legen sich an.
+- Hunde auf *Wachsam* sind deutlich leichter: Sie warnen rund eine Sekunde statt einer halben, sind im Verhältnis zum Tier langsamer und werden nach jedem Fang etwas langsamer. Neue Stufe *Scharf* für alle, denen das zu leicht ist.
+- Der Spielstand schreibt Revision 8, sobald Punkte verteilt oder Hunde abgehängt sind. Alte Stände laden weiter.
+- Die Gegenprobe läuft auf GitHub auf zwei Rechnern nebeneinander.
+
+**Behoben**
+
+- Standen Ballen, Felsen oder Holz zwischen Kamera und Tier, sah man oft nur den Ballen (seit R23): Dicht daneben war das Tier in 68 von 1200 zufälligen Lagen praktisch unsichtbar, jetzt in keiner. Die Kamera steigt so weit, dass sie darüber hinwegschaut.
+- Wer aus dem Sprint auf einem Strohballen landete und losliess, rutschte oft auf der anderen Seite hinunter (aus 10 m/s auf 7 von 13 Ballen). Beide Tiere finden oben jetzt Halt, und beim Hochziehen an der Kante bleibt kein Schwung übrig, der sie darüber hinausträgt.
 
 ### R24 · gegenüber R23
 

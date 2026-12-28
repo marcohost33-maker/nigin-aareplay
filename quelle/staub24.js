@@ -48,7 +48,7 @@ function windTick25(dt){
 }
 function windMesh25(){
  // As thin on the screen near the eye as far from it, and none right in front of it.
- const n=[0,1,0],f=zoom*Math.cos(pitch),ex=hero.x-Math.sin(yaw)*f,ey=hero.y+1+zoom*Math.sin(pitch),ez=hero.z+Math.cos(yaw)*f;
+ const n=[0,1,0],{ex,ey,ez}=veil18;
  for(const w of wind25){
   const far=Math.hypot(w.x-ex,w.y-ey,w.z-ez);if(far<1.6)continue;
   const k=Math.sin(PI*w.t/w.end),l=w.len*k/2,h=clamp(.0024*far,.003,.03)*(.5+.5*k),dx=Math.sin(w.a)*l,dz=-Math.cos(w.a)*l,c=[.93,.97,.95],a=[w.x-dx,w.y,w.z-dz],b=[w.x+dx,w.y,w.z+dz],u=[w.x,w.y+h,w.z],d=[w.x,w.y-h,w.z];

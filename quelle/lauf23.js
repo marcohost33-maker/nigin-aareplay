@@ -107,6 +107,8 @@ function move(p,dx,dz,dt){
   for(let i=0;i<parts;i++){
    const a=dx/parts,b=dz/parts;
    if(can(p.x+a,p.z+b)){p.x+=a;p.z+=b;continue}
+   // An edge within reach is for climbing up, not for slipping round it.
+   if(edge25(p,dx/far,dz/far))break;
    const okX=can(p.x+a,p.z),okZ=can(p.x,p.z+b);
    if(okX&&(!okZ||Math.abs(a)>=Math.abs(b)))p.x+=a;else if(okZ)p.z+=b;
    if(okX&&Math.abs(a)>.3*far/parts||okZ&&Math.abs(b)>.3*far/parts)continue;
@@ -134,16 +136,21 @@ function move(p,dx,dz,dt){
    if(p.y<y)p.y=y}
  }else{p.y=y;p.top=top}
 }
+// The edge right ahead that the animal can pull itself up on, if it is in the air.
+function edge25(p,ux,uz){
+ if(!p.air)return null;
+ const w=wall23(p.x+ux*.34,p.z+uz*.34,p.y,.06);return w&&w.y>p.y&&w.y-p.y<=me25().pull?w:null
+}
 // Something is in the way. A cat holds on to trees, a fox at a sprint runs up the trunk, both animals pull themselves up what is within reach,
 // and at a sprint they take a low obstacle in their stride.
 function blocked23(p,ux,uz,dt){
- const want=Math.hypot(p.mx,p.mz),w=wall23(p.x+ux*.34,p.z+uz*.34,p.y,.06),log=logAt(p.x+ux*.3,p.z+uz*.3);
+ const want=Math.hypot(p.mx,p.mz),w=edge25(p,ux,uz);
  if((isCat&&p.air||want>6.5)&&!climb){
   const t=tree23(p.x,p.z,.16);
   if(t&&(t.x-p.x)*ux+(t.z-p.z)*uz>.72*t.R){grab23(t,want>6.5&&(!p.air||!isCat)?1:0,want>6.5?.92*want+.3*Math.max(0,p.vy):0);buzz23(12);return}
  }
  if(!isCat&&want>2&&!p.air&&!taught23.tree&&tree23(p.x,p.z,.16)){taught23.tree=true;tip('Mit vollem Anlauf rennt Nigin den Stamm hinauf.',2.6)}
- if(p.air&&w&&w.y>p.y&&w.y-p.y<=me25().pull&&want>.5){
+ if(w&&want>.5){
   // Hanging on the edge takes the run-up out of it. Otherwise the animal shoots across the top and lands behind it.
   const k=Math.min(1,Math.max(4.4,p.speed)/want);if(p.speed<.5*want){p.mx*=k;p.mz*=k}
   p.vy=Math.max(p.vy,Math.sqrt(2*UP23*(w.y-p.y+.13)));p.pull=true;return}

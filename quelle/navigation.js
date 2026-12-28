@@ -79,7 +79,7 @@ function toggleGuide(){
  guide();if(!trail.length){tip('Kein freier Weg. Einen Schritt zurückgehen.');return}
  following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
-let reach18=1,pace19=0,settle18=0;
+let reach18=1,pace19=0,settle18=0,lift25=0,rise25=0;
 // Terrain between eye and animal lifts the eye until the line of sight to the middle of the
 // body, .45 m below the point it looks at, runs above the meadow. The ground is continuous, so the result needs no smoothing over time.
 function overHill19(tgt,dx,dz,high){
@@ -88,11 +88,31 @@ function overHill19(tgt,dx,dz,high){
  }
  return high
 }
+// Bales, boulders and wood piles: the eye swings up on its circle around the animal until it either looks over the thing or
+// stands in front of it. The sides count as steep slopes, so the angle grows with the way instead of jumping.
+function overThings25(tgt,dx,dz,f,up){
+ const from=up;
+ for(let d=.3;d<f*Math.cos(up)+.35;d+=.2){
+  const x=tgt[0]+dx*d,z=tgt[2]+dz*d,list=near23(x,z);if(!list)continue;
+  let high=none23;
+  for(const t of list){
+   if(t.kind==='ast')continue;
+   const a=x-t.x,b=z-t.z,out=t.r?Math.hypot(a,b)-t.r:Math.max(Math.abs(a*t.c+b*t.s)-t.a,Math.abs(b*t.c-a*t.s)-t.b);
+   if(out<.7)high=Math.max(high,t.y-3*Math.max(0,out-.1))
+  }
+  const over=Math.atan((high+.12-tgt[1]+.55*Math.max(0,1-d/f))/d),before=Math.acos(clamp((d-.35)/f,0,1));
+  up=Math.max(up,Math.min(over,before,1.2))
+ }
+ return up-from
+}
 function camera(dt){
- const dash=calm23.matches?0:rush23*rush23*(3-2*rush23);let f=zoom*(innerWidth/innerHeight<.8?1.33:1)*(1-.09*dash),co=Math.cos(pitch),tgt=[hero.x,hero.y+1.05,hero.z];
- let dx=-Math.sin(yaw),dz=Math.cos(yaw),span=f*co,hit=span;
+ const dash=calm23.matches?0:rush23*rush23*(3-2*rush23);let f=zoom*(innerWidth/innerHeight<.8?1.33:1)*(1-.09*dash),tgt=[hero.x,hero.y+1.05,hero.z];
+ let dx=-Math.sin(yaw),dz=Math.cos(yaw);
+ const lift=overThings25(tgt,dx,dz,f,pitch);
+ if(dt>0){const off=lift25-lift,w=off<0?22:9,push=(rise25+w*off)*dt,fade=Math.exp(-w*dt);lift25=lift+(off+push)*fade;rise25=(rise25-w*push)*fade}
+ const up=dt>0?lift25+pitch:lift+pitch,span=f*Math.cos(up);let hit=span;
  const deck=lookout18(hero);
- hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(pitch));
+ hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(up));
  // Obstacles pull the camera in at once. Everything else, around a lookout also the way in, runs on a critically damped
  // spring (closed form, so any frame time is stable). It sets off gently: close to the animal a small step turns the view a lot.
  if(dt>0){
@@ -103,7 +123,7 @@ function camera(dt){
   else{reach18=next;pace19=(pace19-w*push)*fade}
   hit=reach18*span
  }
- let high=Math.sin(pitch)*f;const part=hit/span;
+ let high=Math.sin(up)*f;const part=hit/span;
  high=Math.max(high*part,clamp((1-part)/.12,0,1)*(1.15+.5*(1-part)));
  high=overHill19(tgt,dx*hit,dz*hit,high);
  let ey=[hero.x+hit*dx,tgt[1]+high,hero.z+hit*dz];

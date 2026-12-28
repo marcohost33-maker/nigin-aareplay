@@ -146,7 +146,7 @@ const left25=i=>{const n=free25(i);return n===1?'Noch 1 Punkt frei.':n?'Noch '+n
 function showTalents25(i=+isCat){
  shown25=i;const o=1-i,m=body25(i,names25.map((_,k)=>level25(i,k)));
  [0,1].forEach(n=>{$('tier25'+n).setAttribute('aria-pressed',n===i)});
- label('talentFrei25',left25(i));label('talentArt25',i?'Leicht, wendig, sprungstark. Setzt über alles hinweg.':'Schnell, stark, kräftig gebaut. Läuft allen davon.');
+ label('talentFrei25',left25(i));label('talentArt25',i?'Leicht, wendig, sprungstark. Setzt über alles hinweg.':'Schnell, stark, kräftig gebaut. Rennt schneller als Digi Cat.');
  rows25.forEach((r,k)=>{
   const now=level25(i,k),base=base25[i][k],free=free25(i)>0&&now<TOP25,text=works25[k](m,i);
   let next='';if(free){const l=names25.map((_,j)=>level25(i,j)+(j===k));next=works25[k](body25(i,l),i)}

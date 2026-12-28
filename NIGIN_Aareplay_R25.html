@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-JmRFC9FKFq6qx+kKTii/hWpisrfEuAC7k81mAzxRlKE='; style-src 'sha256-ONczVWEu987qcfjskbVxEoS2fed+g0LBs0uXk8Olqak='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R25 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-eNoHQJR1uXq9dfR+NVDSITpHmovwmP+mGZxlW1WfnX0='; style-src 'sha256-ONczVWEu987qcfjskbVxEoS2fed+g0LBs0uXk8Olqak='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R25 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -11016,7 +11016,7 @@ const left25=i=>{const n=free25(i);return n===1?'Noch 1 Punkt frei.':n?'Noch '+n
 function showTalents25(i=+isCat){
  shown25=i;const o=1-i,m=body25(i,names25.map((_,k)=>level25(i,k)));
  [0,1].forEach(n=>{$('tier25'+n).setAttribute('aria-pressed',n===i)});
- label('talentFrei25',left25(i));label('talentArt25',i?'Leicht, wendig, sprungstark. Setzt über alles hinweg.':'Schnell, stark, kräftig gebaut. Läuft allen davon.');
+ label('talentFrei25',left25(i));label('talentArt25',i?'Leicht, wendig, sprungstark. Setzt über alles hinweg.':'Schnell, stark, kräftig gebaut. Rennt schneller als Digi Cat.');
  rows25.forEach((r,k)=>{
   const now=level25(i,k),base=base25[i][k],free=free25(i)>0&&now<TOP25,text=works25[k](m,i);
   let next='';if(free){const l=names25.map((_,j)=>level25(i,j)+(j===k));next=works25[k](body25(i,l),i)}
@@ -11149,6 +11149,8 @@ function move(p,dx,dz,dt){
   for(let i=0;i<parts;i++){
    const a=dx/parts,b=dz/parts;
    if(can(p.x+a,p.z+b)){p.x+=a;p.z+=b;continue}
+   // An edge within reach is for climbing up, not for slipping round it.
+   if(edge25(p,dx/far,dz/far))break;
    const okX=can(p.x+a,p.z),okZ=can(p.x,p.z+b);
    if(okX&&(!okZ||Math.abs(a)>=Math.abs(b)))p.x+=a;else if(okZ)p.z+=b;
    if(okX&&Math.abs(a)>.3*far/parts||okZ&&Math.abs(b)>.3*far/parts)continue;
@@ -11176,16 +11178,21 @@ function move(p,dx,dz,dt){
    if(p.y<y)p.y=y}
  }else{p.y=y;p.top=top}
 }
+// The edge right ahead that the animal can pull itself up on, if it is in the air.
+function edge25(p,ux,uz){
+ if(!p.air)return null;
+ const w=wall23(p.x+ux*.34,p.z+uz*.34,p.y,.06);return w&&w.y>p.y&&w.y-p.y<=me25().pull?w:null
+}
 // Something is in the way. A cat holds on to trees, a fox at a sprint runs up the trunk, both animals pull themselves up what is within reach,
 // and at a sprint they take a low obstacle in their stride.
 function blocked23(p,ux,uz,dt){
- const want=Math.hypot(p.mx,p.mz),w=wall23(p.x+ux*.34,p.z+uz*.34,p.y,.06),log=logAt(p.x+ux*.3,p.z+uz*.3);
+ const want=Math.hypot(p.mx,p.mz),w=edge25(p,ux,uz);
  if((isCat&&p.air||want>6.5)&&!climb){
   const t=tree23(p.x,p.z,.16);
   if(t&&(t.x-p.x)*ux+(t.z-p.z)*uz>.72*t.R){grab23(t,want>6.5&&(!p.air||!isCat)?1:0,want>6.5?.92*want+.3*Math.max(0,p.vy):0);buzz23(12);return}
  }
  if(!isCat&&want>2&&!p.air&&!taught23.tree&&tree23(p.x,p.z,.16)){taught23.tree=true;tip('Mit vollem Anlauf rennt Nigin den Stamm hinauf.',2.6)}
- if(p.air&&w&&w.y>p.y&&w.y-p.y<=me25().pull&&want>.5){
+ if(w&&want>.5){
   // Hanging on the edge takes the run-up out of it. Otherwise the animal shoots across the top and lands behind it.
   const k=Math.min(1,Math.max(4.4,p.speed)/want);if(p.speed<.5*want){p.mx*=k;p.mz*=k}
   p.vy=Math.max(p.vy,Math.sqrt(2*UP23*(w.y-p.y+.13)));p.pull=true;return}
@@ -11569,7 +11576,7 @@ function toggleGuide(){
  guide();if(!trail.length){tip('Kein freier Weg. Einen Schritt zurückgehen.');return}
  following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
-let reach18=1,pace19=0,settle18=0;
+let reach18=1,pace19=0,settle18=0,lift25=0,rise25=0;
 // Terrain between eye and animal lifts the eye until the line of sight to the middle of the
 // body, .45 m below the point it looks at, runs above the meadow. The ground is continuous, so the result needs no smoothing over time.
 function overHill19(tgt,dx,dz,high){
@@ -11578,11 +11585,31 @@ function overHill19(tgt,dx,dz,high){
  }
  return high
 }
+// Bales, boulders and wood piles: the eye swings up on its circle around the animal until it either looks over the thing or
+// stands in front of it. The sides count as steep slopes, so the angle grows with the way instead of jumping.
+function overThings25(tgt,dx,dz,f,up){
+ const from=up;
+ for(let d=.3;d<f*Math.cos(up)+.35;d+=.2){
+  const x=tgt[0]+dx*d,z=tgt[2]+dz*d,list=near23(x,z);if(!list)continue;
+  let high=none23;
+  for(const t of list){
+   if(t.kind==='ast')continue;
+   const a=x-t.x,b=z-t.z,out=t.r?Math.hypot(a,b)-t.r:Math.max(Math.abs(a*t.c+b*t.s)-t.a,Math.abs(b*t.c-a*t.s)-t.b);
+   if(out<.7)high=Math.max(high,t.y-3*Math.max(0,out-.1))
+  }
+  const over=Math.atan((high+.12-tgt[1]+.55*Math.max(0,1-d/f))/d),before=Math.acos(clamp((d-.35)/f,0,1));
+  up=Math.max(up,Math.min(over,before,1.2))
+ }
+ return up-from
+}
 function camera(dt){
- const dash=calm23.matches?0:rush23*rush23*(3-2*rush23);let f=zoom*(innerWidth/innerHeight<.8?1.33:1)*(1-.09*dash),co=Math.cos(pitch),tgt=[hero.x,hero.y+1.05,hero.z];
- let dx=-Math.sin(yaw),dz=Math.cos(yaw),span=f*co,hit=span;
+ const dash=calm23.matches?0:rush23*rush23*(3-2*rush23);let f=zoom*(innerWidth/innerHeight<.8?1.33:1)*(1-.09*dash),tgt=[hero.x,hero.y+1.05,hero.z];
+ let dx=-Math.sin(yaw),dz=Math.cos(yaw);
+ const lift=overThings25(tgt,dx,dz,f,pitch);
+ if(dt>0){const off=lift25-lift,w=off<0?22:9,push=(rise25+w*off)*dt,fade=Math.exp(-w*dt);lift25=lift+(off+push)*fade;rise25=(rise25-w*push)*fade}
+ const up=dt>0?lift25+pitch:lift+pitch,span=f*Math.cos(up);let hit=span;
  const deck=lookout18(hero);
- hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(pitch));
+ hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(up));
  // Obstacles pull the camera in at once. Everything else, around a lookout also the way in, runs on a critically damped
  // spring (closed form, so any frame time is stable). It sets off gently: close to the animal a small step turns the view a lot.
  if(dt>0){
@@ -11593,7 +11620,7 @@ function camera(dt){
   else{reach18=next;pace19=(pace19-w*push)*fade}
   hit=reach18*span
  }
- let high=Math.sin(pitch)*f;const part=hit/span;
+ let high=Math.sin(up)*f;const part=hit/span;
  high=Math.max(high*part,clamp((1-part)/.12,0,1)*(1.15+.5*(1-part)));
  high=overHill19(tgt,dx*hit,dz*hit,high);
  let ey=[hero.x+hit*dx,tgt[1]+high,hero.z+hit*dz];
@@ -12345,7 +12372,7 @@ function windTick25(dt){
 }
 function windMesh25(){
  // As thin on the screen near the eye as far from it, and none right in front of it.
- const n=[0,1,0],f=zoom*Math.cos(pitch),ex=hero.x-Math.sin(yaw)*f,ey=hero.y+1+zoom*Math.sin(pitch),ez=hero.z+Math.cos(yaw)*f;
+ const n=[0,1,0],{ex,ey,ez}=veil18;
  for(const w of wind25){
   const far=Math.hypot(w.x-ex,w.y-ey,w.z-ez);if(far<1.6)continue;
   const k=Math.sin(PI*w.t/w.end),l=w.len*k/2,h=clamp(.0024*far,.003,.03)*(.5+.5*k),dx=Math.sin(w.a)*l,dz=-Math.cos(w.a)*l,c=[.93,.97,.95],a=[w.x-dx,w.y,w.z-dz],b=[w.x+dx,w.y,w.z+dz],u=[w.x,w.y+h,w.z],d=[w.x,w.y-h,w.z];
@@ -13516,7 +13543,7 @@ function begin20(){
 }
 function place20(){
  const t=check20,q=t.list[t.at],[,x,z,a,b,far]=q.spot;
- hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;
+ hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;lift25=0;rise25=0;
  S.p=[hero.x,hero.y,hero.z];Object.assign(t,{phase:'rest',since:0,seen:0,tick:0,turn:a});
  label('step20','Gerät wird geprüft · '+(t.at+1)+' von '+t.list.length)
 }
