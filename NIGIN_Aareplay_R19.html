@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-HJwa69smOlu1nd+CZocPRT4qieKN7LSx2pAbsm2cNTQ='; style-src 'sha256-kS9LkxmrDsDzffPuhQF3BuS1IJqAC2jbb9rQgKaPXjk='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R19 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-orFlRtnDitqumci3neUv+xsYeV1tXj3SiaQPYjqET+g='; style-src 'sha256-fEEf91LmXyVpgK3LWDJtiYnOldLfGLgjL1X5zYL/6is='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R19 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -14,6 +14,7 @@ noscript .noScript{display:grid;place-content:center;position:fixed;inset:0;z-in
 #apLoading .ico{color:var(--gold);width:44px;height:44px}
 #apLook{touch-action:none;cursor:grab;background:linear-gradient(#00252d22,transparent 19%,transparent 72%,#001c264d)}
 #apLook:active{cursor:grabbing}
+button,#apPicture,summary{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 button,select,#apPicture,summary{font:inherit;font-weight:650;color:inherit;border:1px solid var(--line);border-radius:13px;background:#204742;min-height:46px;min-width:46px;padding:10px 13px;cursor:pointer;touch-action:manipulation;pointer-events:auto}
 button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,.sheet:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.55}
@@ -55,7 +56,7 @@ dialog header:after{content:"";background:linear-gradient(90deg,#102f2efc 1%,#10
 .titles,#apClose{z-index:1}#apClose{position:absolute;top:12px;right:12px;background:#102f2eea;padding:8px;border-radius:50%}
 h1{font:700 2.0rem/1.15 Georgia,serif;letter-spacing:-.6px;margin:4px 0 0}
 nav{display:flex;flex:none;padding:0 12px;border-bottom:1px solid var(--line);background:#163936}
-nav button{flex:1;font-size:0.875rem;white-space:nowrap;color:#c9dcd5;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:12px 4px}
+nav button{flex:1;font-size:0.875rem;color:#c9dcd5;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:12px 4px}
 nav button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
 .sheet{min-height:0;padding:18px var(--edge) 16px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#719288 #123431}
 .sheet:focus-visible{outline-offset:-3px}
@@ -92,7 +93,7 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 @media(max-width:865px){#apMission{min-width:210px}#apWho{padding-right:9px}#apWho .swap{margin:0}#apWho b,#apGoal{font-size:0.9375rem}.portrait{width:39px;height:39px}}
 @media(max-width:740px){#apBar{grid-template-columns:1fr auto;row-gap:7px}#apMission{grid-row:2;grid-column:span 2;justify-self:center;padding:7px 15px 8px 9px;min-width:min(260px,100%);gap:8px;border-radius:18px}#compass{width:36px;height:36px}#apDots{margin-top:4px}#apTools button{width:46px;height:46px}#apNote{font-size:0.8125rem;padding:6px 11px}}
 @media(max-width:530px){#apTools{gap:6px}dialog{--edge:14px;border-radius:18px}nav{padding:0 6px}nav button{font-size:0.75rem;padding:7px 1px}.sheet{padding-top:13px}.stops{gap:4px}.stop{font-size:0.75rem;padding:9px 6px}.challenge{gap:8px;padding:10px}h1{font-size:1.625rem}.sheet button,#apPicture{padding:9px 6px;font-size:0.8125rem}}
-@media(max-width:410px){#apWho{gap:5px}#apWho .swap{width:16px}nav button{white-space:normal;overflow-wrap:anywhere}.titles small{font-size:0.5625rem}.stops b{overflow-wrap:anywhere}#apArea{letter-spacing:1px}}
+@media(max-width:410px){#apWho{gap:5px}#apWho .swap{width:16px}.titles small{font-size:0.5625rem}.stops b{overflow-wrap:anywhere}#apArea{letter-spacing:1px}}
 @media(max-width:358px){#apWho .swap{display:none}#apWho small{font-size:0.5625rem}.portrait{width:34px;height:34px}#apBar,#apFoot{gap:6px}#apTools{gap:4px}.stop{font-size:0.6875rem}.stop em{font-size:0.625rem}}
 @media(max-height:490px){#apBar{top:max(6px,env(safe-area-inset-top))}#apFoot{bottom:max(6px,env(safe-area-inset-bottom))}#apWho small{display:none}#apWho{padding-block:4px}.portrait{width:34px;height:34px}#apKeys{display:none}#apMission{padding:6px 10px}#apNote{font-size:0.75rem}dialog{--edge:14px;max-height:94dvh}dialog header{height:54px}.titles small{display:none}h1{font-size:1.375rem;margin:0}#apClose{top:4px;right:8px}footer{padding:5px var(--edge)}#apGo{min-height:44px;padding:6px}.sheet{padding-block:12px}}
 @media(max-height:490px) and (max-width:740px){#apMission{grid-column:1/-1}#apMission #compass{display:none}#apMission small,#apGoal{display:inline;margin:0 4px}#apGoal{font-size:0.875rem}}
@@ -127,7 +128,7 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 .hand,.actions{display:contents}
 .pad{display:none}
 /* A wide font or wide text spacing moves the label below its icon and then breaks it, instead of cutting it off. */
-#apMoves button{flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+#apMoves button{flex-wrap:wrap;justify-content:center}
 #apMoves button span{min-width:0}
 #apMoves #sneakKey[aria-pressed=true],#inverted[aria-pressed=true]{color:#103632;background:#acf0ce;border-color:#ebfff6}
 #apMoves #sneakKey[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
@@ -217,7 +218,6 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 .readable #apDialog[open]{display:block;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
 .readable #apDialog header{height:auto;min-height:70px;padding:12px 74px 12px 12px}
 .readable #apDialog nav{display:grid;grid-template-columns:1fr 1fr;padding:0}
-.readable #apDialog nav button{white-space:normal}
 .readable #apDialog .sheet{overflow:visible}
 .readable #apDialog .row{flex-wrap:wrap}
 .readable #apDialog :is(.apSettings,.stops,#logChoices,#apGrid,.stop){grid-template-columns:minmax(0,1fr)}
@@ -11143,6 +11143,8 @@ for(const [k,name] of actions18){
 $('keysArrows18').onclick=()=>{waiting18=null;resetKeys18(true);showKeys18('Laufen mit den Pfeiltasten, umsehen mit WASD.')};
 $('keysReset18').onclick=()=>{waiting18=null;resetKeys18();showKeys18('Standard wiederhergestellt.')};
 $('mapping18').ontoggle=()=>{if(waiting18){waiting18=null;showKeys18()}};
+// Fill in the key caps once at start; until then the list showed empty ones.
+showKeys18();
 
 for(let [k,label] of [['x','Wechsel'],['c','Schleichen'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['q','Spüren'],['1','Nah'],['2','Normal'],['3','Weit'],['4','Panorama']]){
  let b=document.createElement('button'),key=document.createElement('kbd');key.textContent=k.toUpperCase();b.append(key,label);if(keyOf18.has(k))b.dataset.action=k;b.onclick=()=>{close();act(k)};$('apGrid').append(b)

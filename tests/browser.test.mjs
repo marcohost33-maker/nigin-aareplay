@@ -136,7 +136,11 @@ test('Tasten umbelegen, tauschen und zuruecksetzen', opt, async () => {
   const {page, problems, close} = await open();
   const klick = s => page.evaluate(s => document.querySelector(s).click(), s), lage = () => page.evaluate(() => { const p = probe(); return {x: p.hero.x, z: p.hero.z, air: p.air, cat: p.isCat, dlg: p.dlg}; });
   const run = n => page.evaluate(n => qa.run(n), n), hinweis = () => page.textContent('#keyNote18');
-  await page.keyboard.press('p'); await klick('#tab1'); await klick('[data-key=space]');
+  await page.keyboard.press('p'); await klick('#tab1');
+  const kappen = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#keys18 [data-key]')].map(b => [b.dataset.key, b.querySelector('kbd').textContent])));
+  const anfang = await kappen(); assert.deepEqual([anfang.w, anfang.space, anfang.shift, anfang.arrowup], ['W', 'Leertaste', '⇧', '↑'], 'Tasten stehen schon vor dem ersten Umbelegen da');
+  assert.ok(Object.keys(anfang).length === 21 && Object.values(anfang).every(Boolean), 'jede Aktion zeigt ihre Taste');
+  await klick('[data-key=space]');
   await page.keyboard.press('1'); assert.match(await hinweis(), /fest vergeben/);
   await page.keyboard.press('j'); assert.match(await hinweis(), /Springen: J/);
   await klick('[data-key=x]'); await page.keyboard.press('e'); assert.match(await hinweis(), /liegt jetzt auf X/);
@@ -174,13 +178,15 @@ function bedienbar() {
     if (r.left < -.5 || r.top < -.5 || r.right > innerWidth + .5 || r.bottom > innerHeight + .5) aus.push(name + ' ausserhalb');
     else if (!e.disabled && !(t && (e.contains(t) || t.closest('label')?.contains(e)))) aus.push(name + ' verdeckt');
     if (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 2) aus.push(name + ' abgeschnitten');
+    if (e.querySelector('kbd:empty')) aus.push(name + ' ohne Taste');
     if (!dlg) for (const [n, q] of lagen) if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) aus.push(name + ' ueberlappt ' + n);
     lagen.push([name, r]);
   }
   return {zahl: alle.length, aus};
 }
 // Jede Groesse in Maus- und Touch-Ansicht, je einmal normal und einmal mit 30 % groesserer Schrift samt den Textabstaenden
-// aus WCAG 2.2, 1.4.12 (Zeile 1,5, Zeichen 0,12 em, Wort 0,16 em). Das deckt auch breite Ersatzschriften ab.
+// aus WCAG 2.2, 1.4.12 (Zeile 1,5, Zeichen 0,12 em, Wort 0,16 em) und breiter Festbreitenschrift. So haengt das Ergebnis
+// nicht davon ab, wie breit die Systemschrift des Rechners gerade ist.
 test('Bedienung passt auf kleine und grosse Bildschirme, auch mit grosser und weit gesetzter Schrift', opt, async () => {
   await Promise.all([[320, 568], [390, 844], [844, 390], [1280, 720]].map(async ([width, height]) => { for (const touch of [false, true]) for (const weit of [false, true]) {
     const {page, problems, close} = await open({viewport: {width, height}}), ort = `${width}x${height} ${touch ? 'Touch' : 'Maus'}${weit ? ' weit' : ''} `;
@@ -188,7 +194,7 @@ test('Bedienung passt auf kleine und grosse Bildschirme, auch mit grosser und we
       const hud = document.querySelector('#apHud'); frame(); if (hud.classList.contains('touch') !== touch) document.querySelector('#apTouch').click(); frame();
       if (hud.classList.contains('touch') !== touch) throw Error('Ansicht nicht umgestellt');
       const alle = [...document.querySelectorAll('#apHud *, #apDialog *')], mass = alle.map(e => parseFloat(getComputedStyle(e).fontSize));
-      if (weit) alle.forEach((e, i) => { e.style.fontSize = mass[i] * 1.3 + 'px'; e.style.lineHeight = 1.5; e.style.letterSpacing = '.12em'; e.style.wordSpacing = '.16em'; });
+      if (weit) alle.forEach((e, i) => { e.style.fontFamily = 'monospace'; e.style.fontSize = mass[i] * 1.3 + 'px'; e.style.lineHeight = 1.5; e.style.letterSpacing = '.12em'; e.style.wordSpacing = '.16em'; });
     }, [touch, weit]);
     const pruefe = async wo => { const r = await page.evaluate(bedienbar); assert.ok(r.zahl > 3, ort + wo); assert.deepEqual(r.aus, [], ort + wo); };
     await pruefe('Spiel'); await page.evaluate(() => qa.act('p'));

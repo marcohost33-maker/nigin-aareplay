@@ -55,3 +55,5 @@ for(const [k,name] of actions18){
 $('keysArrows18').onclick=()=>{waiting18=null;resetKeys18(true);showKeys18('Laufen mit den Pfeiltasten, umsehen mit WASD.')};
 $('keysReset18').onclick=()=>{waiting18=null;resetKeys18();showKeys18('Standard wiederhergestellt.')};
 $('mapping18').ontoggle=()=>{if(waiting18){waiting18=null;showKeys18()}};
+// Fill in the key caps once at start; until then the list showed empty ones.
+showKeys18();

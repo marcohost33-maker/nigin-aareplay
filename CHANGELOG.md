@@ -31,7 +31,8 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 - Digi Cats Rumpf sackte in jeder kurzen Flugphase beim Rennen um 2 cm ab.
 - Ohne JavaScript, zum Beispiel in einer Dateivorschau, stand für immer *Das Ufer entsteht …*. Jetzt erklärt die Datei, was fehlt.
 - WebKit 26.6 unter Linux stürzte beim Laden der Datei ohne JavaScript meistens ab.
-- In der Touch-Ansicht schnitt der Knopf *Schleichen* seine Beschriftung ab, wenn die Schrift des Geräts gross und breit ist.
+- *Tasten umbelegen* zeigte leere Tastenfelder, bis man die erste Taste änderte.
+- Knöpfe, Reiter und Kartenorte schnitten ihre Beschriftung ab, wenn die Schrift des Geräts gross und breit ist. Sie bricht jetzt um.
 - Der Vollbildknopf fehlt jetzt auf Geräten, die kein Vollbild anbieten. Vollbild, Touch und Folgen melden Vorleseprogrammen ihren Zustand nicht mehr doppelt.
 
 **Bekannte Grenzen**
