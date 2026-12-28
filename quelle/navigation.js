@@ -89,7 +89,7 @@ function overHill19(tgt,dx,dz,high){
  return high
 }
 function camera(dt){
- let f=zoom*(innerWidth/innerHeight<.8?1.33:1),co=Math.cos(pitch),tgt=[hero.x,hero.y+1.05,hero.z];
+ const dash=calm23.matches?0:rush23*rush23*(3-2*rush23);let f=zoom*(innerWidth/innerHeight<.8?1.33:1)*(1-.09*dash),co=Math.cos(pitch),tgt=[hero.x,hero.y+1.05,hero.z];
  let dx=-Math.sin(yaw),dz=Math.cos(yaw),span=f*co,hit=span;
  const deck=lookout18(hero);
  hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(pitch));
@@ -108,7 +108,8 @@ function camera(dt){
  high=overHill19(tgt,dx*hit,dz*hit,high);
  let ey=[hero.x+hit*dx,tgt[1]+high,hero.z+hit*dz];
  updateVeil18(ey,tgt,dt);
- // A sprint opens the view a little. The CPU view needs the same angle.
- const fov=(58+(calm23.matches?0:8*rush23*rush23*(3-2*rush23)))*PI/180;
+ // A sprint opens the view and brings it a little closer: the animal keeps its size while the world rushes past. The CPU view
+ // needs the same angle.
+ const fov=(58+10*dash)*PI/180;
  return {ey,tgt,tan:Math.tan(fov/2),mat:mul(persp(fov,vqAspect(),.09,1100),lookAt(ey,tgt))}
 }

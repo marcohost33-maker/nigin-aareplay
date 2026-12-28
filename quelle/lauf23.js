@@ -1,18 +1,26 @@
 // Movement with momentum. Speeds in m/s: the pace rises with the stick, the last quarter of its way is the sprint
 // and the full speed lies on the rim. Going up a jump is slower than coming down, which feels less like floating.
-const SPRINT23=11,JOG23=4.05,UP23=15,DOWN23=21,calm23=matchMedia('(prefers-reduced-motion: reduce)');
-const pace23=a=>a<=.74?JOG23*a/.74:lerp(JOG23,SPRINT23,((a-.74)/.26)**1.35);
+const JOG23=4.05,UP23=15,DOWN23=21,calm23=matchMedia('(prefers-reduced-motion: reduce)');
+const pace23=a=>a<=.74?JOG23*a/.74:lerp(JOG23,top25(),((a-.74)/.26)**1.35);
+// Full speed of the animal in play. A fox with a head start runs faster for a moment.
+const top25=()=>me25().top*(boost25>clock?1.12:1);
 // A short buzz on phones that can. Off with reduced motion, and there is a switch.
 let buzzOn23=!calm23.matches;
 function buzz23(ms){if(buzzOn23&&hud.classList.contains('touch'))try{navigator.vibrate?.(ms)}catch{}}
 let rush23=0,held23=false,rim23=0;
-// Chase the wanted velocity. Speeding up to a jog and turning are quick, only the sprint takes a run-up of half a second.
+// Chase the wanted velocity. Speeding up to a jog is quick, the sprint takes a run-up. How long, how tight the curves are and
+// how much speed is left after them depends on the animal.
 function drive23(p,wx,wz,dt){
- const now=Math.hypot(p.mx,p.mz),want=Math.hypot(wx,wz);
- const top=want>now?Math.min(want,Math.max(JOG23,now)+(p.air?5:17)*dt):want;
+ const now=Math.hypot(p.mx,p.mz),want=Math.hypot(wx,wz),m=me25();
+ // A great leap is not slowed down by the stick.
+ if(p.air&&surge25>0&&now>want&&want>0){wx*=now/want;wz*=now/want}
+ const top=want>now?Math.min(want,Math.max(JOG23,now)+(p.air?5:m.start*(boost25>clock?1.6:1))*dt):Math.max(want,surge25>0?now:0);
  if(want>top&&want>0){wx*=top/want;wz*=top/want}
- const dx=wx-p.mx,dz=wz-p.mz,d=Math.hypot(dx,dz),most=(p.air?13:want<.05?38:44)*dt,k=d>most?most/d:1;
- p.mx+=dx*k;p.mz+=dz*k
+ // Let go on top of a bale or rock and the claws hold: at full speed it would slide off the far side again.
+ const dx=wx-p.mx,dz=wz-p.mz,d=Math.hypot(dx,dz),most=(p.air?m.air:want<.05?(p.top?130:38):m.steer)*dt,k=d>most?most/d:1,along=p.mx*wx+p.mz*wz;
+ p.mx+=dx*k;p.mz+=dz*k;
+ // Good balance carries the speed round the bend.
+ const after=Math.hypot(p.mx,p.mz);if(!p.air&&now>JOG23+1&&top>=now-.01&&along>0&&after<now&&after>.1){const s=lerp(after,now,m.keep)/after;p.mx*=s;p.mz*=s}
 }
 // The nearest tree a cat could hold on to. With a heading, one in front wins over one at its side.
 function tree23(x,z,reach,h){
@@ -51,9 +59,9 @@ function trunkStep23(x,z,fast,dt){
  }
  if(jump>0){leapOff23(x,z);return}
  if(Math.hypot(x,z)>.3)k.auto=0;
- const fox=!isCat,up=fox?1:k.auto||clamp(z,-1,1),side=fox?0:k.auto?0:x*Math.sign(Math.sin(yaw-k.ang)||1),rate=fast?4.6:3;
+ const fox=!isCat,up=fox?1:k.auto||clamp(z,-1,1),side=fox?0:k.auto?0:x*Math.sign(Math.sin(yaw-k.ang)||1),rate=(fast?4.6:3)*me25().climb;
  k.in=Math.min(1,k.in+dt/.16);k.ang=wrap(k.ang+side*dt*2.4);
- k.run=Math.max(0,k.run-(fox?9.5:13)*dt);if(fox&&k.run<.5){slip24();return}
+ k.run=Math.max(0,k.run-(fox?me25().slow:13)*dt);if(fox&&k.run<.5){slip24();return}
  hero.y=clamp(hero.y+(fox?k.run:up>0?Math.max(up*rate,k.run):up*rate)*dt,Math.min(y0-.01,hero.y+6*dt),Math.max(t.y-.55,hero.y-6*dt));
  const X=t.x+t.R*Math.cos(k.ang),Z=t.z+t.R*Math.sin(k.ang);
  hero.x=lerp(k.from.x,X,k.in);hero.z=lerp(k.from.z,Z,k.in);hero.h=wrap(hero.h+clamp(wrap(Math.atan2(-Math.cos(k.ang),Math.sin(k.ang))-hero.h),-16*dt,16*dt));
@@ -121,7 +129,7 @@ function move(p,dx,dz,dt){
  if(p.y-y>(p.top||top?.r?.24:.1)+.75*Math.hypot(p.x-x,p.z-z))p.air=true;
  if(p.air){
   p.vy-=(p.vy>0?UP23:DOWN23)*dt;p.y+=p.vy*dt;
-  if(p.y<=y&&p.vy<=0){p.air=false;p.y=y;p.fell=-p.vy;p.dip=clamp((p.fell-5)/7,0,1);p.vy=0;p.top=top;p.coy=0}else{p.top=null;
+  if(p.y<=y&&p.vy<=0){p.air=false;p.y=y;p.fell=-p.vy;p.dip=clamp((p.fell-5)/7,0,1);p.vy=0;p.top=top;p.coy=0;const s=1-hard25(p.fell);p.mx*=s;p.mz*=s}else{p.top=null;
    // Jumping uphill the ground may rise faster than the leap: it carries the animal, which never sinks in.
    if(p.y<y)p.y=y}
  }else{p.y=y;p.top=top}
@@ -135,7 +143,10 @@ function blocked23(p,ux,uz,dt){
   if(t&&(t.x-p.x)*ux+(t.z-p.z)*uz>.72*t.R){grab23(t,want>6.5&&(!p.air||!isCat)?1:0,want>6.5?.92*want+.3*Math.max(0,p.vy):0);buzz23(12);return}
  }
  if(!isCat&&want>2&&!p.air&&!taught23.tree&&tree23(p.x,p.z,.16)){taught23.tree=true;tip('Mit vollem Anlauf rennt Nigin den Stamm hinauf.',2.6)}
- if(p.air&&w&&w.y>p.y&&w.y-p.y<=(isCat?.95:.72)&&want>.5){p.vy=Math.max(p.vy,Math.sqrt(2*UP23*(w.y-p.y+.13)));p.pull=true;return}
+ if(p.air&&w&&w.y>p.y&&w.y-p.y<=me25().pull&&want>.5){
+  // Hanging on the edge takes the run-up out of it. Otherwise the animal shoots across the top and lands behind it.
+  const k=Math.min(1,Math.max(4.4,p.speed)/want);if(p.speed<.5*want){p.mx*=k;p.mz*=k}
+  p.vy=Math.max(p.vy,Math.sqrt(2*UP23*(w.y-p.y+.13)));p.pull=true;return}
  p.mx=p.vx;p.mz=p.vz
 }
 // Looking ahead at speed: a low thing within a stride gets jumped, no key needed.
@@ -151,7 +162,9 @@ function stride23(){
 }
 function leap23(){
  const v=Math.hypot(hero.mx,hero.mz);
- beginLeap();hero.air=true;hero.vy=6.6+.9*clamp((v-JOG23)/(SPRINT23-JOG23),0,1);hero.rest=false;hero.top=null;hero.coy=0;prey23=reach23();hero.cutAt=held23===false?.08:0;jump=0
+ beginLeap();hero.air=true;hero.vy=me25().jump+.9*clamp((v-JOG23)/7,0,1);hero.rest=false;hero.top=null;hero.coy=0;prey23=reach23();hero.cutAt=held23===false?.08:0;jump=0
 }
+// The share of the pace a hard landing costs: from a bough or a stack of bales, never after a jump of its own on the flat.
+const hard25=fell=>clamp((fell-1.183*(me25().jump+1.7))/4,0,1)*me25().land;
 // Letting go early makes a shorter hop, but never a useless one.
 function release23(){held23=false;if(hero.air&&hero.vy>4.3&&!hero.trunk&&!assisted&&!climb)hero.vy=4.3}

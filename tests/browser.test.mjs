@@ -106,7 +106,8 @@ test('An der steilen Boeschung reichen die Beine beider Tiere bis zum Boden', op
   const {page, problems, close} = await open();
   for (const tier of ['katze', 'fuchs']) {
     const m = await page.evaluate(gang, {art: 'wenden', von: 911, bis: 912, tier}), text = tier + ' ' + JSON.stringify(m);
-    assert.ok(m.kontakt.paare > 150, text); assert.ok(m.spaltMm[0] > -25 && m.spaltMm[4] < 15, text);
+    // Im Galopp der Katze steht eine Pfote kuerzer als bis R24 im Trab: 140 statt gut 150 Paare in 150 Takten.
+    assert.ok(m.kontakt.paare > 120, text); assert.ok(m.spaltMm[0] > -25 && m.spaltMm[4] < 15, text);
   }
   assert.deepEqual(problems, []); await close();
 });
@@ -114,10 +115,12 @@ test('An der steilen Boeschung reichen die Beine beider Tiere bis zum Boden', op
 // Sechs feste Felder sind zu wenig: am Steilhang und an Stufen hing bis R20 jede achte Katzenpfote daneben, beim Fuchs die meisten.
 for (const tier of ['katze', 'fuchs']) test(`Pfoten an zufaelligen Orten (${tier}): auch am Steilhang und an Stufen satt am Boden`, opt, async () => {
   const {page, problems, close} = await open();
-  for (const [wo, art, von, bis] of [['steil', 'wenden', 100, 106], ['steil', 'halten', 106, 110], ['steil', 'springen', 110, 114], ['stufe', 'wenden', 100, 106], ['stufe', 'halten', 125, 129], ['alle', 'wenden', 100, 106]]) {
+  // Die Folgen ab 273 fuehren die Katze an die Stelle, an der eine haengende Pfote die drei anderen mitnaehme.
+  for (const [wo, art, von, bis] of [['steil', 'wenden', 100, 106], ['steil', 'halten', 106, 110], ['steil', 'springen', 110, 114], ['stufe', 'wenden', 100, 106], ['stufe', 'halten', 125, 129], ['alle', 'wenden', 100, 106], ...tier === 'katze' ? [['steil', 'halten', 273, 277]] : []]) {
     const m = await page.evaluate(gang, {art, von, bis, tier, wo}), text = art + ' ' + JSON.stringify(m), amBoden = m.tragendePfoten.reduce((a, b) => a + b, 0);
     assert.ok(m.daneben <= m.kontakt.paare * .002 && m.spaltMm[1] > -8 && m.spaltMm[3] < 15, text);
-    assert.ok(m.kontakt.ueber10mm <= m.kontakt.paare * .005, text); assert.ok(m.kontakt.paare > m.takte * (art === 'halten' ? 1.6 : art === 'wenden' ? 1 : .2), text);
+    // Seit R25 rennt die Katze 12 statt 11 m/s: im Sprint schwenkt das Gelenk schneller, die Sohle wandert dabei bis 15 mm in einem Takt von 200 mm.
+    assert.ok(m.kontakt.ueber10mm <= m.kontakt.paare * .025 && m.kontakt.maxMm < 18, text); assert.ok(m.kontakt.paare > m.takte * (art === 'halten' ? 1.6 : art === 'wenden' ? 1 : .2), text);
     assert.ok(m.tragendePfoten[0] < amBoden * .1, text); assert.ok(m.ruckMm[2] < 30, text); assert.ok(m.kippGrad[0] < (tier === 'katze' ? 14 : 4), text);
   }
   assert.deepEqual(problems, []); await close();
@@ -293,7 +296,7 @@ test('Gamepad im Menue: jedes Bedienelement ist erreichbar, auf jedem Bildschirm
         aus.push({titel, zahl: alle().length, fehlt: alle().filter(e => !war.has(e)).map(e => e.id || e.textContent)});
       };
       qa.act('p');
-      for (let t = 0; t < 4; t++) { document.querySelector('#tab' + t).click(); d.querySelectorAll('details').forEach(q => { q.open = true; }); pruefe('Reiter ' + t, '#tab' + t); }
+      for (let t = 0; t < 5; t++) { document.querySelector('#tab' + t).click(); d.querySelectorAll('details').forEach(q => { q.open = true; }); pruefe('Reiter ' + t, '#tab' + t); }
       document.querySelector('#apGo').click(); qa.act('m'); pruefe('Karte', '#mapClose'); return aus;
     }, gross);
     for (const q of seiten) { assert.ok(q.zahl >= 7, JSON.stringify(q)); assert.deepEqual(q.fehlt, [], `${width} x ${height} ${q.titel}`); }
@@ -308,7 +311,7 @@ test('Gamepad im Menue: waehlen, zurueck, Reiter, Karte, Halten; Sticks tauschen
   const stick = (achsen, ms) => page.evaluate(async ([a, ms]) => { pad.axes = a; const t = performance.now(); while (performance.now() - t < ms) { frame(); await new Promise(r => setTimeout(r, 8)); } pad.axes = [0, 0, 0, 0]; frame(); }, [achsen, ms]);
   await run(3); await druck(9); assert.equal((await lage()).dlg, true, 'Start oeffnet');
   // Was beim Oeffnen noch gehalten wird, waehlt nichts. Der Fokus ist zu sehen.
-  await druck(5); assert.equal(await fokus(), 'tab1', 'RB blaettert'); await druck(4); await druck(4); assert.equal(await fokus(), 'tab3', 'LB blaettert reihum'); await druck(4);
+  await druck(5); assert.equal(await fokus(), 'tab4', 'RB blaettert'); await druck(5); assert.equal(await fokus(), 'tab1'); await druck(4); await druck(4); await druck(4); assert.equal(await fokus(), 'tab3', 'LB blaettert reihum'); await druck(4);
   assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid', 'Rahmen um den Fokus');
   await druck(13); assert.equal(await fokus(), 'apRenderer'); await druck(13); await druck(15); assert.equal(await fokus(), 'apSun');
   await page.evaluate(() => { document.querySelector('#apSun').addEventListener('change', e => { window.gewechselt = e.target.selectedIndex; }); }); await druck(0); assert.equal(await page.evaluate(() => window.gewechselt), 1, 'A schaltet die Auswahl weiter');
@@ -404,7 +407,7 @@ test('axe-core findet keine Verstoesse gegen WCAG A und AA', {...opt, skip: opt.
     assert.ok(r.gut > 5, wo); assert.deepEqual(r.schlecht, [], wo);
   };
   await pruefe('Spiel', '#apHud');
-  for (const i of [0, 1, 2, 3]) {
+  for (const i of [0, 1, 2, 3, 4]) {
     await page.evaluate(i => { if (!probe().dlg) qa.act('p'); document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); if (i === 2) document.querySelector('#result20').hidden = false; }, i);
     await pruefe('Reiter ' + i, 'dialog[open]');
   }
@@ -461,7 +464,8 @@ test('Bedienung passt auf kleine und grosse Bildschirme, auch mit grosser und we
     }, [touch, schrift]);
     const pruefe = async wo => { const r = await page.evaluate(bedienbar); assert.ok(r.zahl > 3, ort + wo); assert.deepEqual(r.aus, [], ort + wo); };
     await pruefe('Spiel'); await page.evaluate(() => qa.act('p'));
-    for (const i of [0, 1, 2]) { await page.evaluate(i => { document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); document.querySelector('#result20').hidden = false; }, i); await pruefe('Reiter ' + i); }
+    for (const i of [0, 1, 2, 4]) { await page.evaluate(i => { document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); document.querySelector('#result20').hidden = false; }, i); await pruefe('Reiter ' + i); }
+    if (schrift !== 'weit') assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#gaben25 b')].filter(b => b.offsetHeight > 2.2 * parseFloat(getComputedStyle(b).fontSize) && !b.textContent.includes(' ')).map(b => b.textContent)), [], ort + 'Namen in einem Stueck');
     await page.evaluate(() => { document.querySelector('#apGo').click(); qa.act('m'); }); await pruefe('Karte');
     if (width === 390 && touch && !schrift) {
       // Gegenprobe: die Pruefung muss eingebaute Fehler auch melden.
@@ -556,6 +560,8 @@ test('Laufen ohne Dauerdruck: weiterlaufen, lenken, uebernehmen, einrasten; im S
 // Ein Hund auf freiem Feld, wach und ohne Vorwissen; alle anderen bleiben, wo sie sind.
 const hundHin = page => page.evaluate(() => {
   window.hundAuf = (d, x, z, h, state = 'streift') => Object.assign(d, {x, z, y: qa.floor(x, z), h, state, doubt: 0, calm: 0, knows: false, since: 0, t: 5, goal: null, plan: [], speed: 0, stuck: 0, last: null, sees: false});
+  // Das erste flache Feld mit so viel Platz ringsum.
+  window.freiesFeld = r => { for (let z = -300; z <= 300; z += 12) for (let x = -360; x <= 360; x += 12) { let ok = true; for (let q = 0; q <= r && ok; q += 1.5) for (let k = 0; k < 24 && ok; k++) { const X = x + q * Math.cos(k * Math.PI / 12), Z = z + q * Math.sin(k * Math.PI / 12); ok = qa.valid(X, Z, .3) && Math.abs(qa.floor(X, Z) - qa.floor(x, z)) < q * .12 + .1; } if (ok) return [x, z]; } throw Error('kein Feld'); };
   window.laufZu = (x, z) => { const q = qa.hero(); qa.aim(Math.atan2(x - q.x, q.z - z)); };
 });
 
@@ -570,7 +576,7 @@ test('Sprint: Tempo waechst mit dem Ausschlag, das Hoechste liegt aussen am Ring
       tempo.push(await page.evaluate(() => { let v = 0; for (let i = 0; i < 70; i++) { qa.run(1); v = Math.max(v, probe().hero.speed); } return v; })); await page.mouse.up(); await page.evaluate(() => qa.run(30));
     }
     const text = `${width}x${height} ` + tempo.map(v => v.toFixed(2)).join(' ');
-    assert.ok(tempo.every((v, i) => !i || v >= tempo[i - 1] - .01), text); assert.ok(tempo[2] < 4.2 && tempo[2] > 3.6 && tempo[4] < 9.5 && tempo[4] > 5 && tempo[5] > 10.9 && tempo[6] < 11.1, text);
+    assert.ok(tempo.every((v, i) => !i || v >= tempo[i - 1] - .01), text); assert.ok(tempo[2] < 4.2 && tempo[2] > 3.6 && tempo[4] < 9.5 && tempo[4] > 5 && tempo[5] > 12.9 && tempo[6] < 13.2, text);
     assert.equal(await page.evaluate(() => probe().hero.speed), 0, 'steht nach dem Loslassen'); assert.deepEqual(problems, []); await close();
   }
 });
@@ -599,6 +605,21 @@ test('Umwelt: beide Tiere springen auf jede Art von Ding, kurz gedrueckt springt
       if (probe().isCat !== cat) qa.act('x');
       for (const t of qa.tops.filter(t => t.kind === 'stroh' && t.y - qa.floor(t.x, t.z) > 2).slice(0, 4)) { let ok = 0; for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6, R = Math.max(t.a, t.b) + 3, x = t.x + R * Math.cos(w), z = t.z + R * Math.sin(w); if (!qa.valid(x, z, .2)) continue; qa.here(x, z); laufZu(t.x, t.z); qa.keys.clear(); qa.keys.add('w'); let j = 0; for (let i = 0; i < 150; i++) { if (!j && i > 12 && qa.hero().speed < 2) { qa.act(' '); j = 1; } qa.run(1); if (!qa.hero().air && Math.abs(qa.hero().y - t.y) < .12) { ok++; break; } } } out.zieh.push(ok); } qa.keys.clear();
     }
+    // Im vollen Sprint gegen einen hohen Ballen oder Fels: es zieht sich hoch und bleibt oben, sobald man loslaesst. Bis R24 schoss es darueber hinaus.
+    // Ohne Falter: sonst springt es nach ihnen statt auf den Fels.
+    out.bleibt = []; out.halt = []; for (const cat of [false, true]) {
+      qa.flies.forEach(b => { b.gone = 1e6; });
+      if (probe().isCat !== cat) qa.act('x'); let oben = 0, zahl = 0, halt = 0, dinge = qa.tops.filter(t => /stroh|fels/.test(t.kind) && t.y - qa.floor(t.x, t.z) > 1.3 && t.y - qa.floor(t.x, t.z) < 1.8 && !qa.tops.some(o => o !== t && o.y > t.y + .1 && Math.hypot(o.x - t.x, o.z - t.z) < 1.6)).slice(0, 8);
+      for (const t of dinge) for (let k = 0; k < 8; k++) {
+        const w = k * Math.PI / 4 + .3; let ok = true; for (let R = (t.r || Math.max(t.a, t.b)) + 1.6; R < 10 && ok; R += .5) ok = qa.valid(t.x + R * Math.cos(w), t.z + R * Math.sin(w), .3); if (!ok) continue;
+        qa.here(t.x + 9 * Math.cos(w), t.z + 9 * Math.sin(w)); qa.keys.clear(); qa.keys.add('w'); qa.keys.add('shift'); zahl++;
+        for (let i = 0; i < 150; i++) { const q = qa.hero(); laufZu(t.x, t.z); if (!q.air && i > 20 && Math.hypot(q.x - t.x, q.z - t.z) < 3.4) qa.act(' '); qa.run(1); if (!qa.hero().air && qa.hero().top && qa.hero().y > t.y - .2) break; if (i === 149) ok = false; }
+        qa.keys.clear(); qa.run(40); if (ok && qa.hero().top && qa.hero().y > t.y - .2) oben++;
+      }
+      // Oben auf einem Fels losgelassen: aus 9 m/s haelt es, bevor die Kante kommt.
+      for (const t of dinge.filter(t => t.kind === 'fels')) { qa.here(t.x, t.z); Object.assign(qa.hero(), {y: t.y, air: false}); qa.run(2); Object.assign(qa.hero(), {mx: 9, mz: 0}); qa.run(30); halt += qa.hero().top ? 1 : -99; }
+      out.bleibt.push([oben, zahl]); out.halt.push(halt);
+    }
     const hoch = halten => { qa.here(-70, 185); qa.run(5); const y = qa.hero().y; let m = 0; const e = t => document.dispatchEvent(new KeyboardEvent(t, {key: ' ', code: 'Space', bubbles: true})); e('keydown'); for (let i = 0; i < 80; i++) { if (i === halten) e('keyup'); qa.run(1); m = Math.max(m, qa.hero().y - y); } return m; };
     out.kurz = hoch(2); out.lang = hoch(60);
     // Im Sprint auf einen liegenden Stamm zu, ohne Sprungtaste.
@@ -607,7 +628,7 @@ test('Umwelt: beide Tiere springen auf jede Art von Ding, kurz gedrueckt springt
   }), text = JSON.stringify(r);
   assert.ok(Object.keys(r.auf).length >= 14, text); assert.deepEqual(Object.entries(r.auf).filter(([, v]) => !v), []);
   assert.ok(r.kurz > .4 && r.lang > r.kurz * 1.35 && r.lang < 1.9, text);
-  assert.ok(r.zieh.length === 8 && r.zieh.every(n => n >= 3), text);
+  assert.ok(r.zieh.length === 8 && r.zieh.every(n => n >= 3), text); assert.ok(r.bleibt.every(([oben, zahl]) => zahl > 20 && oben >= zahl * .9) && r.halt.every(n => n > 0), text);
   assert.ok(r.drueber.length >= 2 && r.drueber.every(([luft, weg]) => luft > .5 && weg < -2), text);
   assert.deepEqual(problems, []); await close();
 });
@@ -712,15 +733,124 @@ test('Klettern und springen ohne Ruck: kein Takt versetzt das Tier, am Weg zur L
   assert.deepEqual(problems, []); await close();
 });
 
-// Der Wunsch war: Hunde, vor denen man sich verstecken muss. In R23 hing man sie auch mit blossem Davonrennen immer ab.
-test('Hunde: davonrennen genuegt nicht, eine Zuflucht rettet beide Tiere, ein Haken im letzten Moment hilft; gemuetliche sind langsamer', opt, async () => {
+// Der Wunsch war erst: Hunde, vor denen man sich verstecken muss. Dann: sie sind zu schwer. Der Spieler hier braucht eine Sekunde, bis er
+// losrennt. Nur wegrennen reicht dann Nigin meistens, Digi Cat selten. Busch und Spezialfaehigkeit retten beide.
+test('Hunde: Spezialfaehigkeit und Versteck retten beide Tiere, auch wer spaet reagiert; scharfe sind schwerer, gemuetliche leichter', opt, async () => {
   const {page, problems, close} = await open(), aus = {};
-  for (const [name, art, hunde] of [['gerade', 'gerade', 'wach'], ['katze', 'zuflucht', 'wach'], ['fuchs', 'busch', 'wach'], ['baum', 'fuchsbaum', 'wach'], ['haken', 'haken', 'wach'], ['sanft', 'gerade', 'sanft']]) aus[name] = await page.evaluate(flucht, {art, hunde, folge: 3, zahl: 24});
+  for (const [name, art, tier, hunde] of [['rennt', 'gerade', 'fuchs', 'wach'], ['katze', 'gerade', 'katze', 'wach'], ['haken', 'gabe', 'fuchs', 'wach'], ['satz', 'gabe', 'katze', 'wach'], ['busch', 'busch', 'katze', 'wach'], ['oben', 'oben', 'fuchs', 'wach'], ['scharf', 'gerade', 'fuchs', 'scharf'], ['sanft', 'gerade', 'katze', 'sanft']]) aus[name] = await page.evaluate(flucht, {art, tier, hunde, folge: 3, zahl: art === 'gerade' && hunde === 'wach' ? 48 : 16, zoegern: 60});
   const text = JSON.stringify(aus), anteil = e => e.sicher / (e.sicher + e.erwischt);
-  for (const e of Object.values(aus)) assert.ok(e.sicher + e.erwischt >= 15, text);
-  assert.ok(anteil(aus.gerade) < .3, text); for (const n of ['katze', 'fuchs', 'baum']) assert.ok(anteil(aus[n]) > .7, text);
-  assert.ok(anteil(aus.haken) > anteil(aus.gerade) + .3, text); assert.ok(anteil(aus.sanft) > .7, text);
+  for (const e of Object.values(aus)) assert.ok(e.sicher + e.erwischt >= 11, text);
+  assert.ok(anteil(aus.rennt) > .5 && anteil(aus.katze) < .5 && anteil(aus.rennt) > anteil(aus.katze) + .2, text); for (const n of ['haken', 'satz', 'busch', 'oben', 'sanft']) assert.ok(anteil(aus[n]) > .8, n + ' ' + text);
+  assert.ok(anteil(aus.scharf) < anteil(aus.rennt) - .2, text);
   assert.deepEqual(problems, []); await close();
+});
+
+// Die Zahlen im Menue sind keine Verzierung: das Spiel rechnet damit. Hier werden sie in der Bewegung nachgemessen.
+test('Talente: gleich viele Punkte fuer beide Tiere, jede Stufe aendert etwas, Tempo, Antritt und Sprung stimmen mit der Anzeige ueberein', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(() => {
+    qa.dogMode('keine'); const T = qa.talente, S = a => a.reduce((x, y) => x + y, 0), $ = s => document.querySelector(s), out = {summe: T.base.map(S), gleich: T.base[0].filter((v, k) => v === T.base[1][k]).length, preis: T.perks.map((l, i) => S(l.map(p => p.at ? p.at - T.base[i][p.k] : 0))), stumm: [], falsch: []};
+    const zahl = (k, muster) => +$('#werte25').children[k].querySelector('p').firstChild.textContent.match(muster)[1].replace(',', '.');
+    const lesen = (i, werte) => { T.set(werte, 99999); if (!probe().dlg) qa.act('p'); $('#tab4').click(); $('#tier25' + i).click(); const l = [zahl(4, /([\d,]+)\u00a0km/) / 3.6, zahl(3, /([\d,]+)\u00a0s/), zahl(7, /([\d,]+)\u00a0m/)]; $('#apGo').click(); return l; };
+    for (const i of [0, 1]) {
+      if (+probe().isCat !== i) qa.act('x');
+      for (const mehr of [0, 3]) {
+        const werte = [0, 1].map(() => Array(10).fill(0)); werte[i][3] = werte[i][4] = werte[i][7] = mehr; const [tempo, antritt, hoch] = lesen(i, werte); if (!mehr || i || 1) {
+          qa.here(-70, 215); qa.run(20); const b = qa.floor(-70, 215); let h = 0; qa.act(' '); for (let n = 0; n < 60; n++) { qa.run(1); h = Math.max(h, qa.hero().y - b); }
+          qa.here(-70, 215); qa.aim(Math.PI); qa.keys.add('w'); qa.run(40); qa.keys.add('shift'); let t = 0, v = 0; while (t < 120 && qa.hero().speed < tempo - .05) { qa.run(1); t++; } for (let n = 0; n < 30; n++) { qa.run(1); v = Math.max(v, qa.hero().speed); } qa.keys.clear(); qa.run(30);
+          const soll = [tempo, antritt, hoch], ist = [v, t / 60, h]; if (ist.some((q, n) => Math.abs(q - soll[n]) > [.06, .05, .06][n])) out.falsch.push([i, mehr, soll, ist]);
+        }
+      }
+      // Jeder Druck auf + aendert den Text seines Talents, bis Stufe 10; danach und ohne freie Punkte geschieht nichts.
+      T.set(null, 99999); if (!probe().dlg) qa.act('p'); $('#tab4').click(); $('#tier25' + i).click();
+      for (let k = 0; k < 10; k++) { const li = $('#werte25').children[k], [weniger, mehr] = li.querySelectorAll('button'), p = li.querySelector('p').firstChild; if (weniger.getAttribute('aria-disabled') !== 'true') out.stumm.push([i, k, 'minus']); let n = 0; const alt = li.querySelector('p').firstChild.textContent; mehr.click(); if (li.querySelector('p').firstChild.textContent === alt) out.stumm.push([i, k]); if (T.level(i, k) !== T.base[i][k] + 1) out.stumm.push([i, k, T.level(i, k)]); while (n++ < 12) mehr.click(); if (T.level(i, k) > 10) out.stumm.push([i, k, 'ueber 10']); while (n-- > -9) weniger.click(); if (T.level(i, k) !== T.base[i][k]) out.stumm.push([i, k, 'zurueck']); }
+      // Der Vorschlag verteilt alles, Zuruecknehmen gibt alles zurueck.
+      T.set(null, 0); document.querySelector('#tier25' + i).click(); $('#vorschlag25').click(); const nachher = T.free(i), offen = [...document.querySelectorAll('#gaben25 .offen')].length; $('#leer25').click(); (out.vorschlag ??= []).push([nachher, offen, T.free(i)]); $('#apGo').click();
+    }
+    return out;
+  }), text = JSON.stringify(r);
+  assert.equal(r.summe[0], r.summe[1], text); assert.equal(r.preis[0], r.preis[1], text); assert.equal(r.gleich, 0, 'die Tiere unterscheiden sich in jedem Talent ' + text);
+  assert.deepEqual(r.stumm, [], text); assert.deepEqual(r.falsch, [], text); for (const [rest, offen, frei] of r.vorschlag) assert.ok(rest === 0 && offen >= 2 && frei === 5, text);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Talente: Punkte kommen aus dem Spiel, reisen im Spielstand mit; zu viele, falsche und alte Staende', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(async () => {
+    qa.dogMode('keine'); const T = qa.talente, out = {start: [T.free(0), T.free(1), document.querySelector('#punkte25').textContent]}, laden = async o => { const {sha256, ...rest} = o; try { return await qa.decode13(new File([await qa.encode8(rest)], 'a.json')); } catch (e) { return e.message; } };
+    out.ohne = qa.save13().revision; qa.book[2] = 1; out.falter = T.earned(); qa.book[2] = 30; out.viele = T.earned();
+    out.hunde = [0, 1, 3, 6, 10, 15, 99].map(n => { T.set(null, n); return T.earned(); });
+    const werte = [[0, 3, 0, 3, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 3, 0, 3]]; T.set(werte, 3); const stand = qa.save13(); out.rev = stand.revision; out.laenge = (await qa.encode8(stand)).length;
+    const gut = await laden(stand); out.gut = [gut.talente, gut.flucht, gut.falter];
+    const zuViel = werte.map(l => [...l]); zuViel[0][4] = 3; zuViel[0][0] = 4; const hoch = werte.map(l => [...l]); hoch[1][7] = 4; hoch[1][9] = 0;
+    out.kaputt = []; for (const v of [{talente: zuViel}, {talente: hoch}, {talente: [werte[0]]}, {talente: [[1], [1]]}, {talente: werte.map(l => l.map(v => v ? 1.5 : 0))}, {talente: werte.map(l => l.map((v, k) => k ? v : -1))}, {talente: 'x'}, {flucht: -1}, {flucht: 1.5}, {flucht: 1e6}, {flucht: undefined}, {talente: werte.map(l => l.map(() => 0)), flucht: 0}]) { const e = await laden({...stand, ...v}); out.kaputt.push(typeof e === 'string' ? 'nein' : 'geladen'); }
+    const {talente, flucht, ...alt} = stand; const a = await laden({...alt, revision: 7}); out.alt = [a.revision, a.talente];
+    // Ueber den Knopf laden: Talente gelten sofort, ein alter Stand setzt sie zurueck.
+    const knopf = async o => { const {sha256, ...rest} = o, dt = new DataTransfer(); dt.items.add(new File([await qa.encode8(rest)], 'a.json')); if (!probe().dlg) qa.act('p'); document.querySelector('#tab3').click(); const f = document.querySelector('#apFile'); f.files = dt.files; f.dispatchEvent(new Event('change')); for (let k = 0; k < 100 && !/übernehmen|laden\?|ersetzen/i.test(document.querySelector('#apLoad').textContent + document.querySelector('#apStatus').textContent); k++) await new Promise(r => setTimeout(r, 20)); document.querySelector('#apLoad').click(); return [T.level(0, 1), T.level(1, 7), T.count()]; };
+    T.set(null, 0); out.geladen = await knopf(stand); out.zurueck = await knopf({...alt, revision: 7}); return out;
+  }), text = JSON.stringify(r);
+  assert.deepEqual(r.start, [5, 5, '5'], text); assert.equal(r.ohne, 3, text); assert.equal(r.falter, 6, text); assert.equal(r.viele, 8, text); assert.deepEqual(r.hunde, [8, 9, 10, 11, 12, 13, 13], text);
+  assert.equal(r.rev, 8, text); assert.ok(r.laenge < 2048, text); assert.deepEqual(r.gut, [[[0, 3, 0, 3, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 3, 0, 3]], 3, [0, 0, 30, 0, 0, 0]], text);
+  assert.ok(r.kaputt.every(m => m === 'nein'), text); assert.equal(r.alt[0], 7, text); assert.ok(!r.alt[1], text); assert.deepEqual(r.geladen, [9, 10, 3], text); assert.deepEqual(r.zurueck, [6, 7, 0], text);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Spezialfaehigkeiten: Haken und Riesensatz mit Pause, freigeschaltete wirken, gesperrte nicht', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(() => {
+    const T = qa.talente, W = a => Math.atan2(Math.sin(a), Math.cos(a)), D = Math.hypot, out = {}, [X, Z] = freiesFeld(24), nichts = () => [0, 1].map(() => Array(10).fill(0)), mit = (i, k, n) => { const w = nichts(); w[i][k] = n; return w; };
+    const start = (i, werte, n = 50) => { qa.keys.clear(); qa.here(X, Z); qa.run(2); if (+probe().isCat !== i) qa.act('x'); T.set(werte, 9999); qa.aim(Math.PI); qa.keys.add('w'); qa.keys.add('shift'); qa.run(n); }, knopf = () => { frame(); return document.querySelector('#apAct').textContent; };
+    qa.dogMode('keine'); start(0, null, 0); out.stand = knopf(); start(0); out.fuchs = knopf(); { const a = Math.atan2(qa.hero().mx, -qa.hero().mz); qa.act('e'); let min = 99; for (let i = 0; i < 9; i++) { qa.run(1); min = Math.min(min, qa.hero().speed); } out.haken = [Math.abs(W(Math.atan2(qa.hero().mx, -qa.hero().mz) - a)), min]; const b = Math.atan2(qa.hero().mx, -qa.hero().mz); qa.run(20); out.danach = Math.abs(W(Math.atan2(qa.hero().mx, -qa.hero().mz) - b)); qa.act('e'); qa.run(9); out.pause = [Math.abs(W(Math.atan2(qa.hero().mx, -qa.hero().mz) - b)), knopf()]; }
+    start(1); out.katze = knopf(); { const q = qa.hero(), v = [q.x, q.z]; qa.act('e'); let n = 0, weit = 0; while (n++ < 120 && (n < 3 || qa.hero().air)) { qa.run(1); if (qa.hero().air) weit = D(qa.hero().x - v[0], qa.hero().z - v[1]); } out.satz = weit; }
+    // Doppelsprung: nur frei, und nur einmal je Flug.
+    out.doppel = [0, 3].map(n => { qa.keys.clear(); if (!probe().isCat) qa.act('x'); T.set(mit(1, 7, n), 9999); qa.here(X, Z); qa.run(20); qa.act(' '); qa.run(18); const a = qa.hero().vy; qa.act(' '); qa.run(2); const b = qa.hero().vy; qa.run(14); const c = qa.hero().vy; qa.act(' '); qa.run(2); const d = qa.hero().vy; qa.run(120); return [b > a + 2, d > c]; });
+    // Samtpfoten: im Trab lautlos, im Sprint halb so laut.
+    out.samt = [0, 3].map(n => { start(1, mit(1, 9, n)); const s = T.noise(); qa.keys.delete('shift'); qa.run(40); return [T.noise(), s]; });
+    // Weiter als 108 m von daheim gibt ein Hund auf: er wohnt jetzt hier.
+    qa.dogMode('wach'); const d = Object.assign(qa.dogs[0], {hx: X, hz: Z}), jagt = (dx, dz) => { const q = qa.hero(); hundAuf(d, q.x + dx, q.z + dz, Math.PI, 'jagt'); Object.assign(d, {knows: true, doubt: 1, hot: true, lost: 0}); };
+    // Blitzstart: beginnt eine Jagd, rennt Nigin schneller als sonst.
+    out.blitz = [0, 3].map(n => { start(0, mit(0, 3, n), 60); const q = qa.hero(); hundAuf(d, q.x, q.z - 14, Math.PI, 'horcht'); d.doubt = 1.2; let v = 0; for (let i = 0; i < 100; i++) { qa.run(1); v = Math.max(v, qa.hero().speed); } return v / T.me().top; });
+    // Rempler: der Hund rutscht weg, ohne zu springen, das Herz bleibt.
+    out.rempler = [0, 3].map(n => { start(0, mit(0, 1, n), 60); const herz = T.hearts[0]; let ruck = 0, weg = 0; for (let i = 0; i < 50 && T.hearts[0] === herz && !d.slip; i++) { jagt(0, 1); qa.run(1); } let alt = [d.x, d.z]; for (let i = 0; i < 40; i++) { qa.run(1); ruck = Math.max(ruck, D(d.x - alt[0], d.z - alt[1])); weg += D(d.x - alt[0], d.z - alt[1]); alt = [d.x, d.z]; } return [T.hearts[0] - herz, ruck < .3, weg > .8]; });
+    // Feine Nase: ein Hund in 50 m steht in der Anzeige.
+    out.nase = [0, 4].map(n => { qa.keys.clear(); if (probe().isCat) qa.act('x'); T.set(mit(0, 6, n), 9999); qa.here(d.hx, d.hz); qa.run(2); hundAuf(d, d.hx + 50, d.hz, 0, 'ruht'); for (const e of qa.dogs) if (e !== d) Object.assign(e, {far: true}); frame(); const w = document.querySelector('#wach23'); return w.hidden ? '' : w.textContent.trim(); });
+    // Herzen: jeder Fang kostet eines, erst das letzte laesst Falter ziehen. Neun Leben rettet es einmal.
+    const fang = () => { const vor = T.hearts[+probe().isCat]; for (let i = 0; i < 90 && T.held() <= 0; i++) { jagt(0, 1); qa.run(1); } const n = T.hearts[+probe().isCat]; for (let i = 0; i < 400 && T.held() > 0; i++) qa.run(1); hundAuf(d, d.hx, d.hz, 0, 'streift'); d.calm = 9; return [vor, n]; };
+    out.herzen = [0, 1].map(i => { qa.keys.clear(); if (+probe().isCat !== i) qa.act('x'); T.set(null, 0); qa.here(X, Z); qa.bag().length = 0; for (let k = 0; k < 4; k++) qa.bag().push({...qa.flies[0]}); const l = []; for (let k = 0; k < (i ? 3 : 4); k++) { qa.here(X, Z); l.push(...fang(), qa.bag().length); } return l; });
+    if (!probe().isCat) qa.act('x'); T.set(mit(1, 8, 4), 9999); T.hearts[1] = 1; qa.here(X, Z); const e1 = fang(); qa.here(X, Z); out.neun = [e1, fang(), T.me().hearts];
+    // Heilen: Ruhe dreimal so schnell wie Laufen.
+    qa.dogMode('keine'); T.set(null, 0); T.hearts[1] = 1; qa.here(X, Z); let n = 0; while (T.hearts[1] < 2 && n < 6000) { qa.run(1); n++; } out.heilt = [n / 60, T.me().heal]; return out;
+  }), text = JSON.stringify(r);
+  assert.equal(r.stand, 'Spur', text); assert.equal(r.fuchs, 'Haken', text); assert.equal(r.katze, 'Satz', text); assert.ok(r.haken[0] > 1.1 && r.haken[0] < 1.4 && r.haken[1] > 12, text); assert.ok(r.danach < .1 && r.pause[0] < .1 && /^Haken \d$/.test(r.pause[1]), text);
+  assert.ok(r.satz > 12 && r.satz < 17, text); assert.deepEqual(r.doppel, [[false, false], [true, false]], text); assert.ok(r.samt[0][0] > 5 && r.samt[1][0] === 0 && Math.abs(r.samt[1][1] / r.samt[0][1] - .5) < .1, text);
+  assert.ok(r.blitz[0] < 1.01 && r.blitz[1] > 1.1, text); assert.deepEqual(r.rempler[1], [0, true, true], text); assert.equal(r.rempler[0][0], -1, text); assert.equal(r.nase[0], '', text); assert.match(r.nase[1], / 50 m$/, text);
+  assert.deepEqual(r.herzen, [[4, 3, 4, 3, 2, 4, 2, 1, 4, 1, 4, 1], [3, 2, 4, 2, 1, 4, 1, 3, 1]], text); assert.deepEqual(r.neun, [[1, 1], [1, 5], 5], text); assert.ok(r.heilt[0] > r.heilt[1] * .3 && r.heilt[0] < r.heilt[1] * 1.05, text);
+  assert.deepEqual(problems, []); await close();
+});
+
+// Galopp statt schnellem Trab: hinten stossen beide Pfoten kurz nacheinander ab, vorne ebenso, dazwischen fliegt das Tier. Der Rumpf wippt mit.
+test('Sprint sieht nach Sprint aus: Galopp mit wippendem Rumpf, Wind und weiter Blick; bei reduzierter Bewegung ohne Wind und Blick', opt, async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const {page, problems, close} = await open({reducedMotion});
+    const r = await page.evaluate(() => {
+      qa.dogMode('keine'); const out = [];
+      for (const cat of [false, true]) {
+        if (probe().isCat !== cat) qa.act('x'); qa.here(-70, 215); qa.aim(Math.PI); const ruhe = qa.camera(0).tan; qa.keys.add('w'); const teil = {};
+        for (const [name, taste] of [['trab', 0], ['galopp', 1]]) {
+          if (taste) qa.keys.add('shift'); qa.run(45); let hinten = 0, schraeg = 0, zahl = 0, luft = 0, hoch = -9, tief = 9, wind = 0;
+          for (let i = 0; i < 48; i++) { qa.run(1); const h = qa.hero(), s = h.paws.map(p => p.stance); zahl++; if (s[2] === s[3] && s[0] === s[1]) hinten++; if (s[0] === s[3] && s[1] === s[2]) schraeg++; if (!s.some(Boolean)) luft++; hoch = Math.max(hoch, h.pitch); tief = Math.min(tief, h.pitch); wind = Math.max(wind, qa.talente.wind()); }
+          teil[name] = {paar: hinten / zahl, schraeg: schraeg / zahl, luft: luft / zahl, wippt: hoch - tief, wind};
+        }
+        teil.blick = qa.camera(0).tan / ruhe; qa.keys.clear(); qa.run(40); out.push(teil);
+      }
+      return out;
+    }), text = JSON.stringify([reducedMotion, r]);
+    for (const t of r) {
+      assert.ok(t.trab.schraeg > .8 && t.galopp.paar > t.galopp.schraeg + .2 && t.galopp.luft > .1 && t.galopp.luft < .45, text); assert.ok(t.galopp.wippt > .1 && t.trab.wippt < .06 && !t.trab.wind, text);
+      if (reducedMotion === 'reduce') assert.ok(!t.galopp.wind && Math.abs(t.blick - 1) < 1e-6, text); else assert.ok(t.galopp.wind > 4 && t.blick > 1.12 && t.blick < 1.3, text);
+    }
+    assert.deepEqual(problems, []); await close();
+  }
 });
 
 test('Staub: beim Sprint, bei der harten Landung und unter dem rutschenden Hund; bei reduzierter Bewegung keiner', opt, async () => {

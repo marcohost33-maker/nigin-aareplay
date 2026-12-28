@@ -1,7 +1,8 @@
 // Standalone save. Preserve the exact revision 1 wire format for R22A. Revision 4 is revision 3 plus
 // a changed key or button mapping, revision 5 the same with the sticks swapped. A file always takes the
 // lowest revision that holds it, so older versions read what they can. Revision 6 adds walking on without
-// holding: its key, its button and the switch. Revision 7 adds the butterfly book.
+// holding: its key, its button and the switch. Revision 7 adds the butterfly book, revision 8 the talents and
+// the dogs left behind.
 function body8(marks,bonus,animal){
  if(!Number.isInteger(marks)||marks<0||marks>6||!Number.isInteger(bonus)||bonus<0||bonus>7||!['fox','cat'].includes(animal))throw Error('Unbekannter Spielstand.');
  return {type:'NIGIN-Aareplay',revision:2,marks,bonus,animal}
@@ -42,8 +43,8 @@ function station15(n){
 }
 function stable15(){return !hero.perch&&!climb&&!hero.trunk&&!hero.air&&!logAt(hero.x,hero.z)&&!!free23(hero.x,hero.z)}
 function save13(){
- const place=spot20(),map=mapping20(),book=book23.some(Boolean);
- return map||book?{...place,revision:book?7:level22(map),...map&&{map},...book&&{falter:[...book23]}}:place
+ const place=spot20(),map=mapping20(),book=book23.some(Boolean),grown=flights25>0||add25.some(l=>l.some(Boolean));
+ return map||book||grown?{...place,revision:grown?8:book?7:level22(map),...map&&{map},...book&&{falter:[...book23]},...grown&&{talente:add25.map(l=>[...l]),flucht:flights25}}:place
 }
 function spot20(){
  const b=body8(stage,[...logsCleared].reduce((m,i)=>m|(1<<i),0),isCat?'cat':'fox');
@@ -59,13 +60,19 @@ async function decode13(file){
  if(!file||file.size<1||file.size>2048)throw Error('Unbekannte Dateigrösse.');
  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
  let n;try{n=JSON.parse(raw)}catch{}
- if(![3,4,5,6,7].includes(n?.revision))return decode8(file);
+ if(![3,4,5,6,7,8].includes(n?.revision))return decode8(file);
  const {x,z,yaw,quest}=n;
  if(!open23(x,z)||logAt(x,z)||!free23(x,z)||!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI||typeof quest!=='boolean')throw Error('Ungültiger Ort oder Blickwinkel.');
  const b={...body8(n.marks,n.bonus,n.animal),revision:n.revision,x,z,yaw,quest};if(n.revision>3&&(n.revision<7||'map' in n))b.map=checkMapping20(n.map,n.revision);
- if(n.revision===7){
+ if(n.revision===7||n.revision===8&&'falter' in n){
   if(!Array.isArray(n.falter)||n.falter.length!==6||!n.falter.every(v=>Number.isInteger(v)&&v>=0&&v<=9999)||!n.falter.some(Boolean))throw Error('Ungültiges Falterbuch.');
   b.falter=[...n.falter]
+ }
+ if(n.revision===8){
+  // Never more points than this very game has earned, and no talent beyond its top.
+  const bonus=[0,1,2].filter(i=>n.bonus&(1<<i)).length,most=Number.isInteger(n.flucht)&&n.flucht>=0&&n.flucht<=9999?points25(n.marks,bonus,b.falter||[],n.flucht):-1;
+  if(!Array.isArray(n.talente)||n.talente.length!==2||!n.talente.every((l,i)=>Array.isArray(l)&&l.length===10&&l.every((v,k)=>Number.isInteger(v)&&v>=0&&base25[i][k]+v<=TOP25)&&l.reduce((a,b)=>a+b,0)<=most)||!n.flucht&&!n.talente.flat().some(Boolean))throw Error('Ungültige Talente.');
+  b.talente=n.talente.map(l=>[...l]);b.flucht=n.flucht
  }
  if(raw!==await encode8(b))throw Error('Spielstand verändert oder beschädigt.');
  return b

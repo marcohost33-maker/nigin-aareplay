@@ -18,7 +18,7 @@ function menuPad21(pad){
  if(press.includes(9)){close();return}
  if(press.includes(1)){if(!stopListen18())close();return}
  const side=press.includes(5)-press.includes(4);
- if(side){if(map)magnify14(side>0);else selectTab((activeTab+side+tabs.length)%tabs.length,true)}
+ if(side){if(map)magnify14(side>0);else selectTab(besides25($('tab'+activeTab),side),true)}
  if(press.includes(0)){choose21(map);return}
  if(roll)scroller21()?.scrollBy(0,roll*dt*1100);
  if(map&&(x||y)){
@@ -54,7 +54,7 @@ function next21(from,way,list,place=e=>e.getBoundingClientRect()){
 function move21(way){
  if(waiting18)listen18(waiting18);
  const all=controls21(),from=document.activeElement,i=tabs.indexOf(from),down=way==='down'?1:way==='up'?-1:0;
- if(i>=0&&!down){selectTab((i+(way==='right'?1:-1)+tabs.length)%tabs.length,true);return}
+ if(i>=0&&!down){selectTab(besides25(from,way==='right'?1:-1),true);return}
  if(!dlg.contains(from)||from===dlg||!from.getClientRects().length){focus21(all[0]);return}
  const box=scrolls21(from),own=box?all.filter(e=>e!==box&&box.contains(e)):[];
  let to=box&&next21(from,way,own);

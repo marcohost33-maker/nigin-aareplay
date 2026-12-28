@@ -4,7 +4,7 @@
 //   node tests/messen.mjs sicht                                                     freie Sicht auf das Tier an den drei Hochsitzen
 //   node tests/messen.mjs garten [lagen] [folge]                                    freie Sicht auf den Fuchs im Garten des Atelierhauses
 //   node tests/messen.mjs hang                                                      beide Tiere quer am Hang
-//   node tests/messen.mjs flucht [zuflucht|busch|gras|oben|baum|fuchsbaum|gerade|haken|rennen|gehen] [folge]   48 Begegnungen mit einem Hund
+//   node tests/messen.mjs flucht [zuflucht|busch|gras|oben|baum|fuchsbaum|gerade|haken|gabe|rennen|gehen] [folge] [hunde] [tier]   48 Begegnungen mit einem Hund
 //   node tests/messen.mjs gelaende [raster in m]                                    Kamera und Sichtlinie ueber dem Boden
 // AARE_FILE=<pfad> misst eine andere Fassung, AARE_BROWSER=chromium|firefox|webkit waehlt den Browser.
 // Braucht das Paket playwright, laeuft mit Software-Rendering.
@@ -233,9 +233,10 @@ export function gelaende({raster = 60}) {
 // es auf die gewaehlte Weise los und aendert den Plan nicht mehr: ein einfacher Spieler, kein guter. `sicher` heisst, der Hund gibt
 // auf oder hat in 22 Sekunden nichts erreicht, `ungesehen` zaehlt Begegnungen, in denen er gar nicht jagte. Jede Weise trifft
 // auf dieselben Begegnungen. `zuflucht` nimmt das Naechste aus Busch, hohem Platz und Baum, `gerade` rennt nur davon.
-export function flucht({art = 'busch', folge = 1, zahl = 48, hunde = 'wach'}) {
+// `zoegern` sind die Takte bis dahin. `gabe` rennt davon und drueckt die Spezialfaehigkeit, sobald der Hund dicht dran ist. `werte` sind verteilte Punkte je Tier.
+export function flucht({art = 'busch', folge = 1, zahl = 48, hunde = 'wach', tier = '', werte, zoegern = 30}) {
   let s = folge * 7919 + 13; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const D = Math.hypot, busch = qa.hides.filter(t => t.kind === 'busch'), oben = qa.tops.filter(t => t.kind !== 'ast' && t.kind !== 'stamm' && t.y - qa.floor(t.x, t.z) > 1.06), katze = art === 'baum' || art === 'zuflucht';
+  const D = Math.hypot, busch = qa.hides.filter(t => t.kind === 'busch'), oben = qa.tops.filter(t => t.kind !== 'ast' && t.kind !== 'stamm' && t.y - qa.floor(t.x, t.z) > 1.06), katze = tier ? tier === 'katze' : art === 'baum' || art === 'zuflucht';
   const ziele = {busch, gehen: busch, gras: qa.hides.filter(t => t.kind === 'gras'), oben, baum: qa.climbs, fuchsbaum: qa.climbs, zuflucht: [...busch, ...oben, ...qa.climbs]}[art], aus = {art, folge, hunde, sicher: 0, erwischt: 0, ungesehen: 0, sekunden: 0};
   const frei = (q, a, weit) => { let m = 0; while (m < weit && qa.valid(q.x + m * Math.sin(a), q.z - m * Math.cos(a), .2)) m += .5; return m; };
   qa.dogMode(hunde); qa.keys.clear(); if (probe().isCat !== katze) qa.act('x');
@@ -245,10 +246,10 @@ export function flucht({art = 'busch', folge = 1, zahl = 48, hunde = 'wach'}) {
       const w = r() * 6.283, weit = 9 + 9 * r(), x = d.hx + 18 * (r() - .5), z = d.hz + 18 * (r() - .5), X = x + weit * Math.cos(w), Z = z + weit * Math.sin(w);
       if (qa.valid(x, z, .3) && qa.valid(X, Z, .3) && qa.visible13({x, z}, {x: X, z: Z})) { ort = [x, z]; Object.assign(d, {x: X, z: Z, y: qa.floor(X, Z), h: Math.atan2(x - X, Z - z), state: 'streift', t: 9, doubt: 0, calm: 0, knows: false, since: 0, goal: null, plan: [], speed: 0, stuck: 0, lost: 0, sees: false}); }
     }
-    if (!ort) continue; qa.here(...ort); let jagd = -1, ziel = null, ende = '', kurs = 0, haken = 0;
+    if (!ort) continue; qa.here(...ort); qa.talente?.set(werte); let jagd = -1, ziel = null, ende = '', kurs = 0, haken = 0;
     for (let i = 0; i < 1320 && !ende; i++) {
       if (d.state === 'jagt' && jagd < 0) jagd = i; const q = qa.hero(), nah = D(q.x - d.x, q.z - d.z);
-      if (jagd >= 0 && i > jagd + 30 && !ziel) { kurs = Math.atan2(q.x - d.x, d.z - q.z); ziel = !ziele ? {} : ziele.map(t => ({t, a: D(t.x - q.x, t.z - q.z), b: D(t.x - d.x, t.z - d.z)})).filter(e => e.a < e.b + 3).sort((a, b) => a.a - b.a)[0]?.t || {x: q.x + 9 * (q.x - d.x), z: q.z + 9 * (q.z - d.z)}; }
+      if (jagd >= 0 && i > jagd + zoegern && !ziel) { kurs = Math.atan2(q.x - d.x, d.z - q.z); ziel = !ziele ? {} : ziele.map(t => ({t, a: D(t.x - q.x, t.z - q.z), b: D(t.x - d.x, t.z - d.z)})).filter(e => e.a < e.b + 3).sort((a, b) => a.a - b.a)[0]?.t || {x: q.x + 9 * (q.x - d.x), z: q.z + 9 * (q.z - d.z)}; }
       if (ziel) {
         qa.keys.add('w'); if (art !== 'gehen') qa.keys.add('shift');
         if (art === 'rennen') { if (i % 12 === 0) { let best = 0, blick = 0; for (let a = 0; a < 6.28; a += .3927) { const m = frei(q, a, 24), v = Math.min(m, 14) + .8 * D(q.x + m * Math.sin(a) - d.x, q.z - m * Math.cos(a) - d.z); if (v > best) { best = v; blick = a; } } qa.aim(blick); } }
@@ -256,7 +257,8 @@ export function flucht({art = 'busch', folge = 1, zahl = 48, hunde = 'wach'}) {
           // Geradeaus, um Hindernisse herum. Mit `haken` schlaegt das Tier zur Seite aus, sobald der Hund dicht dran ist.
           if (art === 'haken' && nah < 6 && i > haken + 30) { haken = i; const l = frei(q, kurs - 1.3, 12), m = frei(q, kurs + 1.3, 12); kurs += m >= l ? 1.3 : -1.3; }
           if (frei(q, kurs, 5) < 5) kurs += [.4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1].find(a => frei(q, kurs + a, 7) >= 7) || 0;
-          qa.aim(kurs);
+          if (art === 'gabe' && nah < 5 && !q.air && qa.talente.ready()) { haken = i; qa.act('e'); }
+          if (haken && i === haken + 9) kurs = Math.atan2(q.mx, -q.mz); if (art !== 'gabe' || !haken || i > haken + 8) qa.aim(kurs);
         } else {
           const l = D(ziel.x - q.x, ziel.z - q.z), hoch = ziel.y !== undefined && ziel.R === undefined; qa.aim(Math.atan2(ziel.x - q.x, q.z - ziel.z));
           if (ziel.kind && !hoch && l < .6 || q.top === ziel || q.trunk || q.top?.kind === 'ast') qa.keys.clear(); else if (hoch && !q.air && l < 4 && q.speed < 3) qa.act(' ');
@@ -275,6 +277,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const browser = await starten(createRequire(import.meta.url)('playwright'));
   const page = await browser.newPage({viewport: {width: 640, height: 400}});
   await page.addInitScript(vorbereiten); await page.goto(FILE);
-  console.log(JSON.stringify(was === 'gang' ? await page.evaluate(gang, {art, von: +von, bis: +bis, tier, wo}) : was === 'sicht' ? await page.evaluate(sicht, {}) : was === 'garten' ? await page.evaluate(sicht, {garten: +art || 600, folge: +von}) : was === 'hang' ? await page.evaluate(hang, {}) : was === 'flucht' ? await page.evaluate(flucht, {art: art === 'wenden' ? 'busch' : art, folge: process.argv[4] ? +von : 1, hunde: process.argv[5] || 'wach'}) : await page.evaluate(gelaende, {raster: +art || 30}), null, 1));
+  console.log(JSON.stringify(was === 'gang' ? await page.evaluate(gang, {art, von: +von, bis: +bis, tier, wo}) : was === 'sicht' ? await page.evaluate(sicht, {}) : was === 'garten' ? await page.evaluate(sicht, {garten: +art || 600, folge: +von}) : was === 'hang' ? await page.evaluate(hang, {}) : was === 'flucht' ? await page.evaluate(flucht, {art: art === 'wenden' ? 'busch' : art, folge: process.argv[4] ? +von : 1, hunde: process.argv[5] || 'wach', tier: process.argv[6] || ''}) : await page.evaluate(gelaende, {raster: +art || 30}), null, 1));
   await browser.close();
 }

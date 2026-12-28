@@ -16,7 +16,7 @@ function toggleWalk22(){
 // was chosen has to be let go once before the next one counts as taking over.
 // `stick` is the deflection of the touch field: its pace grows steadily, keys and gamepad know jog and sprint.
 function drive22of(x,z,run,stick,dt){
- const len=Math.hypot(x,z),own=len>.05,pace=run?SPRINT23*Math.min(1,len):stick>.05?pace23(Math.min(1,stick)):JOG23*Math.min(1,len);
+ const len=Math.hypot(x,z),own=len>.05,pace=run?top25()*Math.min(1,len):stick>.05?pace23(Math.min(1,stick)):JOG23*Math.min(1,len);
  drive22={x,z,run:pace>JOG23+1,pace};
  if(walk22&&(climb||hero.perch||hero.trunk||following))stopWalk22();
  if(!walk22)return drive22;
@@ -25,7 +25,7 @@ function drive22of(x,z,run,stick,dt){
  // Creeping along a wall at a crawl counts as standing still.
  stuck22=hero.speed<.15*walk22.pace&&!hero.air?stuck22+dt:Math.max(0,stuck22-2*dt);
  if(stuck22>.6){stopWalk22('Hier geht es nicht weiter.');return drive22}
- return {x:walk22.x,z:walk22.z,run:run||walk22.run,pace:run?SPRINT23:walk22.pace}
+ return {x:walk22.x,z:walk22.z,run:run||walk22.run,pace:run?top25():walk22.pace}
 }
 function setLatch22(on){
  latch22=on;if(!on){sprint22=false;stopWalk22()}

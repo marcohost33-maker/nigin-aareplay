@@ -26,9 +26,23 @@ function rustle23(){
 function chime23(n){
  voice23((s,t)=>{for(let i=0;i<3;i++){const o=s.createOscillator(),g=s.createGain(),at=t+i*.075;o.type='sine';o.frequency.value=[660,784,880,988,1175,1319][Math.min(5,n-1)]*[1,1.25,1.5][i];g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.07,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+.5);o.connect(g).connect(s.destination);o.start(at);o.stop(at+.52)}})
 }
+// Air rushing past at a hook or a great leap.
+function whoosh25(gain){
+ voice23((s,t)=>{const n=s.createBufferSource(),f=s.createBiquadFilter(),g=s.createGain();n.buffer=noiseOf23(s);f.type='bandpass';f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(1900,t+.12);f.frequency.exponentialRampToValueAtTime(600,t+.34);f.Q.value=1.1;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.15*gain,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.38);n.connect(f).connect(g).connect(s.destination);n.start(t);n.stop(t+.4)})
+}
+// Soft paw beats at a gallop, one for the hind pair and one for the fore pair. Nigin sounds lower, velvet paws hardly at all.
+function beat25(k){
+ if(!enabled||!sound||sound.state!=='running')return;
+ try{const s=sound,t=s.currentTime+.005,o=s.createOscillator(),g=s.createGain(),low=isCat?190:150;o.type='sine';o.frequency.setValueAtTime(low*1.5,t);o.frequency.exponentialRampToValueAtTime(low*.6,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05*k,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.085);o.connect(g).connect(s.destination);o.start(t);o.stop(t+.09)}catch{}
+}
+let paws25=0,beatAt25=0;
+function beatTick25(){
+ let now=0;hero.paws?.forEach((p,i)=>{if(p.stance)now|=1<<i});
+ if(hero.speed>8.5&&!hero.air&&!hero.trunk&&!climb&&now&~paws25&&clock>beatAt25){beatAt25=clock+.055;beat25(has25('samt')?.25:1)}paws25=now
+}
 /*STAUB24*/
 function beastTick23(dt){
- held23s=Math.max(0,held23s-dt);chase23(dt);dustTick24(dt);dogs23tick(dt);flies23tick(dt);panel23()
+ held23s=Math.max(0,held23s-dt);chase23(dt);beatTick25();dustTick24(dt);windTick25(dt);talentTick25(dt);dogs23tick(dt);flies23tick(dt);panel23()
 }
 const beast23near=(x,z,cam,far)=>{
  const dx=x-hero.x,dz=z-hero.z;return dx*dx+dz*dz<far*far&&(dx*Math.sin(yaw)-dz*Math.cos(yaw)>-zoom*1.5-3)
@@ -66,7 +80,7 @@ function beasts23(o){
  for(const d of dogs23)if(!d.far&&beast23near(d.x,d.z,0,95)){dogMesh23(scratch,at23,d);sign23(d)}
  for(const b of flies23)if(!(b.gone>0)&&beast23near(b.x,b.z,0,58))flyMesh23(b);
  for(const b of bag23)flyMesh23(b,.8);for(const b of free23fly)flyMesh23(b,.9);
- dustMesh24();
+ dustMesh24();windMesh25();
  for(const h of hearts23)if(h.t>0){
   const s=.13*Math.min(1,h.t*5)*(h.t>1.2?1-(h.t-1.2)*2:1),x=h.x+.16*Math.sin(h.w+h.t*4),y=h.y+h.t*.85,z=h.z,cs=Math.cos(yaw)*s,sn=Math.sin(yaw)*s,n=[0,1,0],P=(u,v)=>[x+cs*u,y+s*v,z+sn*u],c=rgb23('#f4506c');
   wingTri23(P(0,-1),P(1,.25),P(-1,.25),c,n);wingTri23(P(-1,.25),P(0,.25),P(-.5,.85),c,n);wingTri23(P(0,.25),P(1,.25),P(.5,.85),c,n)
@@ -77,7 +91,7 @@ function beasts23(o){
 let panelState23='';
 const count23=()=>book23.reduce((a,b)=>a+b,0);
 function panel23(){
- const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+' jagt dich!':d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':' wartet draussen'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':name+' in der Nähe';
+ const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+' jagt dich!':d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':' wartet draussen'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':d.doubt>.08?name+' in der Nähe':name+' · '+Math.round(Math.hypot(d.x-hero.x,d.z-hero.z)/5)*5+' m';
  const mood=!d?'gut':d.state==='jagt'?'rot':d.state==='sucht'||d.state==='horcht'?'gelb':'gut',hidden=!!cover23&&!!d&&!d.knows&&d.state!=='jagt';
  const total=count23(),near=flies23.some(b=>!(b.gone>0)&&Math.hypot(b.x-hero.x,b.z-hero.z)<20),flies=bag23.length?bag23.length+' dabei'+(total?' · '+total+' im Buch':''):total?total+' im Buch':near?'Falter in der Nähe':'';
  const text=word+(hidden?' · versteckt':''),state=text+'|'+mood+'|'+flies;
@@ -85,12 +99,20 @@ function panel23(){
   panelState23=state;$('wach23').hidden=!text;$('wach23').dataset.mood=mood;label('wachText23',text);$('wachPfeil23').style.display=d?'':'none';
   $('beute23').hidden=!flies;label('beuteText23',flies);$('beute23').setAttribute('aria-label',bag23.length+' Falter fliegen mit, '+total+' im Falterbuch')
  }
+ showHearts25(d);
  if(d){const a=Math.round(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw)*180/pi/4)*4;if(d.arrow!==a){d.arrow=a;$('wachPfeil23').style.transform='rotate('+a+'deg)'}}
+}
+let heartState25='';
+function showHearts25(d){
+ const i=+isCat,n=hearts25[i],all=me25().hearts,on=n<all||!!d&&(d.state==='jagt'||d.state==='sucht'),state=on?n+'/'+all:'';
+ if(state===heartState25)return;heartState25=state;const box=$('herz25');box.hidden=!on;if(!on)return;
+ box.setAttribute('aria-label',n+' von '+all+' Herzen');
+ box.replaceChildren(...Array.from({length:all},(_,k)=>{const e=document.createElement('i');e.className=k<n?'voll':'';return e}))
 }
 function showBook23(){
  const box=$('buch23');box.replaceChildren(...kinds23.map((k,i)=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span');b.textContent=book23[i]?k.name:'Noch unbekannt';t.textContent=book23[i]?book23[i]+'×':'–';li.className=book23[i]?'yes':'';li.style.setProperty('--falter','rgb('+k.a.map(v=>Math.round(v*255)).join(' ')+')');li.append(b,t);return li}));
  label('buchZahl23',book23.filter(Boolean).length+' von 6 Arten · '+count23()+' Falter')
 }
-$('hunde23').onchange=e=>{dogMode23=e.target.value;for(const d of dogs23){d.doubt=0;d.knows=false;set23(d,'streift',.5)}};
+$('hunde23').onchange=e=>{dogMode23=e.target.value;for(const d of dogs23){d.doubt=0;d.knows=d.hot=false;set23(d,'streift',.5)}mercy25=0};
 const buzzLabel23=()=>{const b=$('summ23');b.setAttribute('aria-pressed',String(buzzOn23));b.textContent=buzzOn23?'Vibration an':'Vibration aus'};buzzLabel23();
 $('summ23').hidden=!navigator.vibrate;$('summ23').onclick=()=>{buzzOn23=!buzzOn23;buzzLabel23();buzz23(20)};

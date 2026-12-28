@@ -6,7 +6,7 @@ from pathlib import Path
 import re,base64,hashlib,json,sys
 if sys.argv[1:] not in ([],['--pruefen']):sys.exit('Aufruf: build.py [--pruefen]')
 D=Path(__file__).resolve().parent
-STAND='R24' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
+STAND='R25' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
 read=lambda f:(D/f).read_text(encoding='utf-8')
 a=read('aarewelt.html')
 cat=read('katze.js')
@@ -111,12 +111,14 @@ js=edit(js,'return {legs,map,tail,bob,drop,pitch,pivot};','return {legs,map,tail
 js=edit(js,'pc=Math.cos(p.pitch),ps=Math.sin(p.pitch);let o=0;','pc=Math.cos(p.pitch),ps=Math.sin(p.pitch),rc=Math.cos(p.roll),rs=Math.sin(p.roll);let o=0;')
 # Paws turn with the ground under them.
 js=edit(js,'const lx=v[i]+anchor[0];let ly=','let lx=v[i]+anchor[0],ly=')
-js=edit(js,"const paw=part.id.startsWith('paw'),","const paw=part.id.startsWith('paw'),flat=paw?p.legs[part.id[3]].normal:null,")
+js=edit(js,"const paw=part.id.startsWith('paw'),","const paw=part.id.startsWith('paw'),dash=paw||part.id==='body'?0:input.dash||0,ear=/^(ear|inner)/.test(part.id)?dash:0,ec=Math.cos(ear),es=Math.sin(ear),flat=paw?p.legs[part.id[3]].normal:null,")
 js=edit(js,'nz=v[i+5];const nx=v[i+3];','nz=v[i+5],nx=v[i+3];\n    if(flat){const [a,b,c]=flat,k=(a*v[i]+c*v[i+2])/(1+b),q=(a*nx+c*nz)/(1+b),y=v[i+1],m=ny,u=nx,w=nz;lx=anchor[0]+v[i]-a*k+a*y;ly=anchor[1]+b*y-a*v[i]-c*v[i+2];lz=anchor[2]+v[i+2]-c*k+c*y;nx=u-a*q+a*m;ny=b*m-a*u-c*w;nz=w-c*q+c*m;}')
 js=edit(js,'ny=oldny*pc-nz*ps;nz=oldny*ps+nz*pc;}','ny=oldny*pc-nz*ps;nz=oldny*ps+nz*pc;}\n    if(!paw&&p.roll!==0){const dy=ly-p.pivot,oldx=lx,oldnx=nx;lx=oldx*rc-dy*rs;ly=p.pivot+oldx*rs+dy*rc;nx=oldnx*rc-ny*rs;ny=oldnx*rs+ny*rc;}')
 js=edit(js,'if(p.pitch!==0)for(let i=0;i<tailPts.length;i++){const q=tailPts[i],dy=q[1]-p.pivot,z=q[2];q[1]=p.pivot+dy*pc-z*ps;q[2]=dy*ps+z*pc;}','if(p.pitch!==0||p.roll!==0)for(let i=0;i<tailPts.length;i++)tailPts[i]=p.tilt(tailPts[i]);')
 js=edit(js,'{mesh,pose,solve,vertexCount:count','{mesh,pose,solve,indices,slots,pawSlots,vertexCount:count')
 js=edit(js,'indices,slots,pawSlots,vertexCount:count,byteLength:out.byteLength','indices,slots,pawSlots,vertexCount:count,byteLength:expanded.byteLength')
+# At a sprint the fox stretches its neck forward and lays its ears back.
+js=edit(js,'    if(!paw&&p.pitch!==0){const dy=ly-p.pivot,oldz=lz','    if(ear){const y=ly-anchor[1]-1.27,z=lz+.62,m=ny,w=nz;ly=anchor[1]+1.27+y*ec-z*es;lz=z*ec+y*es-.62;ny=m*ec-w*es;nz=w*ec+m*es;}\n    if(dash){ly-=.09*dash;lz-=.07*dash;}\n    if(!paw&&p.pitch!==0){const dy=ly-p.pivot,oldz=lz')
 exec(read('backend9.py'))
 exec(read('fast10.py'))
 exec(read('fast17.py'))
@@ -126,6 +128,7 @@ ap=edit(ap,'/*LENS14*/',read('lens14.js'))
 ap=edit(ap,'/*SCHWANZ23*/',read('schwanz23.js'))
 ap=edit(ap,'/*SICHT18*/',read('sicht18.js'))
 ap=edit(ap,'/*BODEN23*/',read('boden23.js'))
+ap=edit(ap,'/*TALENTE25*/',read('talente25.js'))
 ap=edit(ap,'/*MOVE23*/',read('lauf23.js'))
 ap=edit(ap,'/*HUNDBILD23*/',read('hundbild23.js'))
 ap=edit(ap,'/*TIERE23*/',read('hunde23.js')+read('falter23.js')+read('tiere23.js'))
@@ -143,12 +146,12 @@ ap=edit(ap,'/*EDGE14*/',json.dumps(net['runs'],separators=(',',':')))
 if ap.count('@STAND@')<2:raise ValueError('STAND fehlt')
 ap=ap.replace('@STAND@',STAND)
 js+='\nconst AP=(()=>{\n'+ap+'\n})();\n})();'
-css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')+read('pruef20.css')+read('spiel23.css')
+css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')+read('pruef20.css')+read('spiel23.css')+read('talente25.css')
 intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);"""
 js=intro+'\n'+js
 head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
 head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
-html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>'+js+'</script></body></html>'
+html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui')).replace('<!--TALENTE25-->',read('talente25.ui')).replace('@STAND@',STAND)+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>'+js+'</script></body></html>'
 ziel=D.parent/('NIGIN_Aareplay_'+STAND+'.html')
 neu=html.encode('utf-8')
 if sys.argv[1:]:

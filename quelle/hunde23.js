@@ -1,13 +1,19 @@
 // Six dogs, each with its own meadow. They see in a cone, hear footsteps, grow suspicious step by step,
 // search where they last noticed something and give chase. Nobody gets hurt.
-// A chase: half a second of warning, a burst faster than any sprint, then the dog tires. At that speed it runs wide
-// curves and answers a moment late, so a sharp turn right before its nose makes it overshoot. Running straight on
-// does not help for long, hiding, climbing and turning do.
+// A chase: a moment of warning, a burst, then the dog tires. At that speed it runs wide curves and answers a moment
+// late, so a sharp turn right before its nose makes it overshoot. With a good start a runner gets away on a straight
+// line, close by only hiding, climbing and turning help. A catch costs a heart, butterflies go with the last one.
 // Rules for the player: high up is safe, and no dog pushes into a bush, it waits outside for a while.
 // Tall grass hides you only from those who did not see you go in.
 const homes23=[[-72,206],[-2,-66],[-222,258],[126,98],[256,-250],[-306,-130]];
-const WARN24=.5,BURST24=14.6,GRIP24=11,LATE24=17;
-let past24=[];
+const GRIP24=11,LATE24=17;
+// How the dogs behave in each mode: burst speed in m/s and for how long, share of the warning, how far they see, how fast
+// they grow suspicious, seconds of peace afterwards.
+const modes25={wach:{burst:15,rush:7,warn:1,see:.82,grow:.8,calm:15},scharf:{burst:15.6,rush:7,warn:.6,see:1,grow:1,calm:9},sanft:{burst:8.7,rush:11,warn:1,see:.82,grow:.8,calm:15}};
+const mode25=()=>modes25[dogMode23]||modes25.wach;
+// Caught again and again, they ease off a little. Shaking one off takes that back.
+const burst25=()=>mode25().burst*(1-.04*mercy25);
+let past24=[],shove25=0,nine25=0;
 // Where the dog believes you are: what it saw a moment ago, carried on in a straight line. A sharp turn proves it wrong.
 function guess24(){
  const n=past24.length,a=past24[0],b=past24[Math.min(3,n-1)];if(n<5)return hero;
@@ -85,7 +91,7 @@ function search23(d){
 }
 function perceive23(d,q,dt){
  const calm=d.calm>0?.3:1,off=Math.abs(wrap(Math.atan2(hero.x-d.x,d.z-hero.z)-d.h-d.look*.8));
- let reach=(hero.sneak||hero.rest?10.5:hero.speed>6?30:22)*(off<.95?1:off<1.75?.42:.13)*calm;
+ let reach=(hero.sneak||hero.rest?10.5:hero.speed>6?30:22)*(off<.95?1:off<1.75?.42:.13)*calm*me25().seen*mode25().see;
  if(q<3&&!cover23)reach=Math.max(reach,3);
  // Dogs rarely look up.
  if(highUp23(hero))reach*=.4;
@@ -94,7 +100,7 @@ function perceive23(d,q,dt){
  // In a chase it keeps its eyes on you further round and further away.
  if(d.state==='jagt'&&!(cover23&&!d.knows)&&!d.calm)reach=Math.max(reach,off<1.9?32:9);
  d.sees=d.open&&q<reach;
- if(d.sees){d.seen=clock;d.last={x:hero.x,z:hero.z};d.doubt+=dt*lerp(3.4,.62,Math.min(1,q/reach))*(cover23&&!d.knows?.34:1)*calm}
+ if(d.sees){d.seen=clock;d.last={x:hero.x,z:hero.z};d.doubt+=dt*lerp(3.4,.62,Math.min(1,q/reach))*(cover23&&!d.knows?.34:1)*calm*mode25().grow}
  else{
   if(noise23>q&&d.calm<=0){d.doubt=Math.max(d.doubt,Math.min(.72,d.doubt+dt*lerp(1.5,.5,q/noise23)));d.last={x:hero.x,z:hero.z};d.heard=clock}
   else d.doubt=Math.max(0,d.doubt-dt*(d.state==='sucht'?.05:.17))
@@ -106,7 +112,7 @@ function hunt23(d,q,dt){
  if(d.sees)d.lost=0;else d.lost=(d.lost||0)+dt;
  if(cover23&&d.lost<.35&&q<7)d.knows=true;
  // Tired, too far from home, or nothing left to follow.
- if(d.since>19||Math.hypot(d.x-d.hx,d.z-d.hz)>108){bark23(d);set23(d,'heim');d.doubt=0;d.calm=9;d.knows=false;return}
+ if(d.since>19||Math.hypot(d.x-d.hx,d.z-d.hz)>108){bark23(d);set23(d,'heim');d.doubt=0;d.calm=mode25().calm;d.knows=false;return}
  if(high&&q<5.2&&(d.sees||q<3)){set23(d,'bellt',6.5);return}
  if(bush23in()&&d.knows&&q<cover23.r+1.5){set23(d,'bellt',5.5);return}
  if(d.lost>2.6&&!d.knows){d.doubt=.7;set23(d,'sucht',13);d.plan=search23(d);return}
@@ -115,34 +121,52 @@ function hunt23(d,q,dt){
  if(!flat){for(let i=crumbs23.length-1;i>=0;i--)if(Math.hypot(crumbs23[i].x-d.x,crumbs23[i].z-d.z)<26&&visible13(d,crumbs23[i])){to=crumbs23[i];break}}
  const t=d.since;
  // The warning: it stops, stares and barks before it runs.
- if(t<WARN24&&q>2.4)face23to(d,hero.x,hero.z,dt);
- else trot23(d,to.x,to.z,dogMode23==='sanft'?t<11?8.7:lerp(8.7,6.6,(t-11)/8):t<7?BURST24:t<10?lerp(BURST24,8.4,(t-7)/3):lerp(8.4,6,Math.min(1,(t-10)/6)),dt);
+ const m=mode25(),top=burst25(),low=Math.min(top,8.2);
+ // Baffled by a great leap or pushed aside: it slides to a stop and looks.
+ if(d.awe>0){d.awe-=dt;d.skid=d.speed>5;d.speed=Math.max(0,d.speed-26*dt);d.hold=0;const X=d.x+Math.sin(d.h)*d.speed*dt,Z=d.z-Math.cos(d.h)*d.speed*dt;if(d.speed>.4&&dogOk23(X,Z)){d.x=X;d.z=Z}else d.speed=0;return}
+ if(t<me25().warn*m.warn&&q>2.4)face23to(d,hero.x,hero.z,dt);
+ else trot23(d,to.x,to.z,t<m.rush?top:t<m.rush+3?lerp(top,low,(t-m.rush)/3):lerp(low,6,Math.min(1,(t-m.rush-3)/6)),dt);
  if(d.stuck>1.4){set23(d,'bellt',3);return}
- if(q<1.5&&Math.abs(hero.y-d.y)<1&&!safe23())caught23(d)
+ // It has to get hold first: a heavy animal slips away from a short touch.
+ if(q<1.5&&Math.abs(hero.y-d.y)<1&&!safe23()&&!held23s){d.hold=(d.hold||0)+dt;if(d.hold>=me25().grip)caught23(d)}else d.hold=Math.max(0,(d.hold||0)-2*dt)
 }
 function visibleWay23(d){
  if((d.way=(d.way||0)-1)<=0){d.way=9;const p=d.sees||d.knows?hero:d.last;d.clear=!!p&&!logAt(p.x,p.z)&&valid(p.x,p.z)&&visible13(d,p,.05)}
  return d.clear
 }
 function caught23(d){
- const n=Math.min(2,bag23.length),b=breeds23[d.breed];for(let i=0;i<n;i++)lose23();
- tip(b.name+' hat dich erwischt und schleckt dich ab!'+(n?' '+(n>1?'Zwei Falter entwischen.':'Ein Falter entwischt.'):''),2.6);
- held23s=1.15;hero.mx=hero.mz=0;stopWalk22();buzz23([30,50,30]);bark23(d,2,.7);
+ const b=breeds23[d.breed],i=+isCat;d.hold=0;
+ if(has25('rempler')&&hero.speed>8&&shove25<=clock){
+  // Shoulder first: the dog slides off to the side and needs a moment.
+  const s=Math.sign(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-hero.h))||1;d.slip={x:s*Math.cos(hero.h),z:s*Math.sin(hero.h),v:7};
+  shove25=clock+15;d.speed=0;d.awe=1.6;bark23(d,1,.6);buzz23(35);puff24(d.x,d.y,d.z,10,.2,2);whoosh25(.6);tip('Rempler! '+b.name+' kugelt zur Seite.',1.8);return
+ }
+ let left=--hearts25[i];d.hot=false;mercy25=Math.min(3,mercy25+1);heal25=0;
+ if(left<1&&has25('neun')&&nine25<=clock){left=hearts25[i]=1;nine25=clock+90;tip('Neun Leben! '+b.name+' schleckt dich ab, das letzte Herz bleibt.',2.8)}
+ else if(left>0)tip(b.name+' hat dich erwischt und schleckt dich ab! Noch '+(left>1?left+' Herzen.':'ein Herz.')+(left===1?' Ruhen und Verstecke heilen.':''),2.8);
+ else{
+  // The last heart: a nap, and what flew along flies off. Nobody loses more than that.
+  const n=Math.min(3,bag23.length);for(let k=0;k<n;k++)lose23();hearts25[i]=me25().hearts;
+  tip(b.name+' hat dich erwischt! '+(isCat?'Digi Cat':'Nigin')+' verschnauft.'+(n?' '+(n>1?n+' Falter entwischen.':'Ein Falter entwischt.'):''),3)
+ }
+ held23s=me25().hold+(left>0?0:.9);hero.mx=hero.mz=0;hook25=null;stopWalk22();buzz23([30,50,30]);bark23(d,2,.7);
  for(let i=0;i<7;i++)hearts23.push({x:(hero.x+d.x)/2+.5*(dice23()-.5),y:hero.y+.7+.3*dice23(),z:(hero.z+d.z)/2+.5*(dice23()-.5),t:-.12*i,w:dice23()*6});
- for(const e of dogs23)if(e!==d&&e.state==='jagt')set23(e,'heim');
- set23(d,'froh',5);d.doubt=0;d.calm=17;d.knows=false
+ for(const e of dogs23)if(e!==d&&e.state==='jagt'){e.hot=false;e.doubt=0;e.calm=9;set23(e,'heim')}
+ set23(d,'froh',5);d.doubt=0;d.calm=mode25().calm+9;d.knows=false
 }
 function dogStep23(d,dt){
- const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';if(d.far){
+ const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';if(d.hot&&!d.far&&(d.state==='heim'||d.state==='streift'))shaken25(d);if(d.far){d.hot=false;
   if(d.state!=='streift'||Math.hypot(d.x-d.hx,d.z-d.hz)>30){const f=free23(d.hx,d.hz);d.x=f.x;d.z=f.z;d.y=floorAt(d.x,d.z);d.air=false;d.doubt=0;d.knows=false;set23(d,'streift',1)}
   return
  }
  d.time+=dt;d.since+=dt;d.t-=dt;d.skid=false;d.calm=Math.max(0,d.calm-dt);const was=d.state;let nod=0,look=0,jaw=0,mood=.4,wag=.25,alert=0,sit=0,lie=0,dig=false;
  const tame=dogMode23==='zahm';
+ if(d.slip){const X=d.x+d.slip.x*d.slip.v*dt,Z=d.z+d.slip.z*d.slip.v*dt;if(dogOk23(X,Z)){d.x=X;d.z=Z}d.slip.v-=18*dt;if(d.slip.v<=0)d.slip=null}
+ if(d.state!=='jagt')d.awe=0;
  if(d.state==='froh')d.doubt=0;else if(!tame)perceive23(d,q,dt);
  const calmState=d.state==='streift'||d.state==='heim'||d.state==='ruht'||d.state==='schnuppert';
  if(!tame&&calmState&&d.doubt>.33){set23(d,'horcht',2.1);bark23(d,1,.5);if(!taught23.dog){taught23.dog=true;tip(breeds23[d.breed].name+' hat etwas bemerkt. '+(isCat?'Versteck dich im Busch oder klettere auf einen Baum.':'Versteck dich im Busch, oder renn mit Anlauf auf einen Baum.'),3.2)}}
- if(!tame&&d.doubt>=1&&d.state!=='jagt'&&d.state!=='bellt'&&d.state!=='froh'){set23(d,'jagt');d.lost=0;bark23(d,2);buzz23(28);if(cover23&&q<2.6)d.knows=true}
+ if(!tame&&d.doubt>=1&&d.state!=='jagt'&&d.state!=='bellt'&&d.state!=='froh'){set23(d,'jagt');d.lost=0;d.hot=true;d.hold=0;if(has25('blitz'))boost25=clock+2.5;bark23(d,2);buzz23(28);if(cover23&&q<2.6)d.knows=true}
  if(tame&&calmState&&q<13&&q>1.8&&!highUp23(hero)&&d.calm<=0&&line23(d))set23(d,'freund',9);
  switch(d.state){
   case 'streift':
@@ -198,8 +222,8 @@ function dogs23tick(dt){
  const old=cover23;cover23=coverAt23(hero);
  if(cover23&&!old){rustle23();if(!dogs23.some(d=>!d.far&&(d.state==='jagt'||d.state==='sucht')))tip(cover23.kind==='busch'?'Im Busch versteckt. Hier kommt kein Hund hinein.':'Im hohen Gras versteckt. Bleib ruhig.',1.8);
   else if(cover23.kind==='gras'&&!taught23.grass&&dogs23.some(d=>!d.far&&d.state==='jagt'&&d.sees)){taught23.grass=true;tip('Der Hund hat dich gesehen, da hilft hohes Gras nicht. Lauf zu einem Busch oder nach oben.',2.6)}}
- const v=hero.speed;noise23=hero.trunk||hero.top?0:cover23?(v>2.6?6:0):hero.sneak||hero.rest?.8:v<.4?0:v<5.2?7.5:v<8?13:17.5;
- if(hero.fell>5.5&&!hero.sneak)noise23=Math.max(noise23,9);hero.fell=0;
+ const v=hero.speed,m=me25(),soft=has25('samt');noise23=(hero.trunk||hero.top?0:cover23?(v>2.6?6:0):hero.sneak||hero.rest?.8:v<.4?0:v<5.2?(soft?0:7.5):(v<8?13:17.5)*(soft?.5:1))*m.loud;
+ if(hero.fell>5.5&&!hero.sneak)noise23=Math.max(noise23,1+13*m.land);hero.fell=0;
  if(call23>0){noise23=Math.max(noise23,42);call23=0;for(const d of dogs23)if(!d.far&&Math.hypot(hero.x-d.x,hero.z-d.z)<42&&d.calm<=0&&dogMode23!=='zahm'){d.doubt=Math.max(d.doubt,.62);d.last={x:hero.x,z:hero.z}}}
  for(const d of dogs23)dogStep23(d,dt);
  for(const h of hearts23)h.t+=dt;hearts23=hearts23.filter(h=>h.t<1.7)
@@ -207,10 +231,11 @@ function dogs23tick(dt){
 let call23=0;
 // The most pressing dog, for the display.
 function alarm23(){
- let best=null,rank=0;
+ const nose=has25('nase');let best=null,rank=0,near=70;
  for(const d of dogs23){
-  if(d.far)continue;const r=d.state==='jagt'?5:d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:d.state==='freund'||d.state==='froh'?1.2:d.doubt>.08?1:0;
-  if(r>rank&&(r!==1.2||Math.hypot(hero.x-d.x,hero.z-d.z)<12)){rank=r;best=d}
+  if(d.far)continue;const r=d.state==='jagt'?5:d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:d.state==='freund'||d.state==='froh'?1.2:d.doubt>.08?1:nose&&Math.hypot(hero.x-d.x,hero.z-d.z)<near?.5:0;
+  if(r>rank&&(r!==1.2||Math.hypot(hero.x-d.x,hero.z-d.z)<12)){rank=r;best=d}else if(r===.5&&rank===.5)best=d;
+  if(r===.5)near=Math.hypot(hero.x-d.x,hero.z-d.z)
  }
  return best
 }

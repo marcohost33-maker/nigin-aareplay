@@ -5,7 +5,7 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),n
 const cat={};for(let [k,T] of [['v',Float32Array],['n',Float32Array],['c',Float32Array],['j',Uint8Array],['w',Float32Array],['f',Uint16Array]])cat[k]=skinDecode(skinAsset.high[k],T);
 /*SCHWANZ23*/
 cat.out=new Float32Array(cat.v.length);cat.normal=new Float32Array(cat.v.length);
-const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9),sc=1.63;
+const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9);let sc=1.63;
 /*INDEXED*/
 function drawCat(p,raise=null,gpu=false,swingPass=0){
  const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=lowOf21(p)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
@@ -14,8 +14,8 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  const lean=p.climbing?0:p.pitch||0,ls=Math.sin(lean),lc=Math.cos(lean),mid=.43+bias;
  // Across the slope the same trunk rolls about its long axis, positive = right side up.
  const roll=p.climbing?0:p.roll||0,rs=Math.sin(roll),rc=Math.cos(roll),bent=(y,z,x=0)=>{const h=(y-mid)*lc-z*ls;return [x*rc-h*rs,mid+x*rs+h*rc,(y-mid)*ls+z*lc]};
- const trunk=(y,z)=>{const o=bent(y,z);return lean||roll?skinFrame(o,[o[0]-lc*rs,o[1]+lc*rc,o[2]+ls]):skinFrame(o)},skull=bent(.62+bias,-.53);
- let fr=[trunk(.43+bias,-.22),trunk(.46+bias+.004*Math.sin(p.time*4),0),trunk(.43+bias,.24),skinFrame(skull,[skull[0]-.5*rs,skull[1]+1,skull[2]+tilt+.5*ls])];
+ const trunk=(y,z)=>{const o=bent(y,z);return lean||roll?skinFrame(o,[o[0]-lc*rs,o[1]+lc*rc,o[2]+ls]):skinFrame(o)},dash=p.dash||0,arch=p.air||p.climbing?0:.035*dash*Math.cos(p.phase-.46*TAU),skull=bent(.62+bias-.05*dash,-.53-.04*dash);
+ let fr=[trunk(.43+bias,-.22),trunk(.46+bias+arch+.004*Math.sin(p.time*4),0),trunk(.43+bias,.24),skinFrame(skull,[skull[0]-.5*rs,skull[1]+1,skull[2]+tilt+.5*ls])];
  for(let i=0;i<4;i++){
   let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,paw=p.paws?.[i],stance=paw?paw.stance:t<duty,r=paw?paw.u:stance?t/duty:(t-duty)/(1-duty);
   let hip=bent(.4+bias,.30*f,side*.145),stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);
@@ -97,7 +97,7 @@ function label(id,value){const e=$(id);if(e.textContent!==value)e.textContent=va
 function refresh(){
  const j=target(),d=j?dist(j,hero):0;
  if(!taught23.fly&&clock>1&&reach23()){taught23.fly=true;tip('Ein Schmetterling! «Haschen» springt nach ihm.',2.6)}
- const skill=hero.perch||hero.trunk||hero.top?.kind==='ast'?'Abstieg':isCat?'Klettern':'Spur',leap=reach23()?'Haschen':'Sprung';
+ const move=move25(),skill=hero.perch||hero.trunk||hero.top?.kind==='ast'?'Abstieg':move?quickLabel25():isCat?'Klettern':'Spur',leap=reach23()?'Haschen':'Sprung';
  const state=[isCat,skill,leap,following,hero.sneak,hero.rest,!!j,!!walk22&&(walk22.run?2:1),sprint22].join();
  if(state!==hudState){
   hudState=state;hud.classList.toggle('cat',isCat);$('apGuide').classList.toggle('on',following);
@@ -106,7 +106,7 @@ function refresh(){
 
  $('sneakKey').setAttribute('aria-pressed',String(hero.sneak));
  $('apName').textContent=isCat?'Digi Cat':'Nigin';$('apFace').setAttribute('fill',isCat?'#ebc492':'#ff9e50');
- $('apVoice').textContent=isCat?'Miau':'Ruf';$('apAct').textContent=skill;$('jumpLabel').textContent=leap;
+ $('apVoice').textContent=isCat?'Miau':'Ruf';$('apAct').textContent=skill;$('ability').classList.toggle('schnell25',move);$('ability').classList.toggle('wartet25',move&&!ready25());$('jumpLabel').textContent=leap;
  }
  const toward=following&&trail.length?trail[0]:j;
  bearing(toward?wrap(Math.atan2(toward.x-hero.x,hero.z-toward.z)-yaw):-yaw);
@@ -151,6 +151,7 @@ function award(){
 }
 function special(){
  if(hero.trunk){if(!hero.trunk.over)hero.trunk.auto=-1;return}
+ if(move25()&&special25())return;
  if(hero.air||climb)return;
  if(hero.top?.kind==='ast'&&descend23())return;
  if(hero.perch){let j=hero.perch;hero.perch=null;climb={t:j,start:clock,x:j.x,z:j.z+2.68,down:true,up:0};hero.air=hero.climbing=true;return}
@@ -173,11 +174,11 @@ function act(k){
  if(k==='g'){toggleGuide();if(dlg.open)return}
  else if(k==='x'){
   if(hero.air||hero.perch||climb||hero.trunk||hero.top?.kind==='ast'){tip('Zum Wechseln zuerst auf den Boden.');return}
-  isCat=!isCat;hero.paws=null;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert auf Bäume':'Nigin · liest Spuren, rennt mit Anlauf auf Bäume',1.65)
+  isCat=!isCat;hero.paws=null;hook25=null;quick25=0;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert auf Bäume':'Nigin · liest Spuren, rennt mit Anlauf auf Bäume',1.65)
  }else if(k==='b')toggleWalk22();
  else if(k==='shift'){if(latch22){sprint22=!sprint22;if(sprint22)hero.sneak=false;tip(sprint22?'Sprint ein':'Sprint aus')}}
  else if(k==='e')special();
- else if(k===' '&&!climb){jump=.15;held23=null}
+ else if(k===' '&&!climb){jump=me25().early;held23=null}
  else if(k==='q'){if(!target()){yaw=hero.h;tip('Blick in Laufrichtung. Auf der Karte ein Ziel wählen.');return}sense=clock+8;guide();let q=trail[0]||target();if(q&&dist(hero,q)>1)yaw=Math.atan2(q.x-hero.x,hero.z-q.z);tip('Die Pfoten zeigen den Weg. Mein Ziel liegt '+(target()?Math.ceil(dist(hero,target()))+' m entfernt.':'hier.'),1.8)}
  else if(k==='f')voice();
  else if(k==='c'){hero.sneak=!hero.sneak;if(hero.sneak)sprint22=false;tip(hero.sneak?'Schleichen':'Normaler Gang')}
@@ -190,6 +191,7 @@ function act(k){
  refresh()
 }
 function logAt(x,z){return apLogs.find(t=>Math.abs(x-t.x)<=1.87&&Math.abs(z-t.z)<=.53)}
+/*TALENTE25*/
 /*MOVE23*/
 function step(dt){
  if(dlg.open||lost)return;
@@ -227,22 +229,25 @@ function step(dt){
   if(progress>=1&&climb.down){climb=null;hero.air=hero.climbing=false;hero.speed=hero.vx=hero.vz=0}
   else if(progress>=1){climb=null;hero.air=hero.climbing=false;hero.perch=t;hero.speed=hero.vx=hero.vz=0;if(quest13&&jobs[stage]?.t===t)award();else tip('Aussichtspunkt · '+press24('e','Abstieg')+' führt hinunter')}
  }else{
-  if(!hero.air)hero.coy=.1;else hero.coy=Math.max(0,hero.coy-dt);
+  if(!hero.air)hero.coy=me25().coyote;else hero.coy=Math.max(0,hero.coy-dt);
   if(jump>0&&(!hero.air||hero.coy>0)){
    assisted=!!ready()&&len<=.05;const from=hero.perch;hero.perch=null;
    leap23();if(from){hero.launch={z:hero.z,t:0};hero.h=pi;flight=null}
+  }else if(jump>0&&hero.air&&!twice25&&has25('doppel')&&!assisted&&hero.vy<4.5&&hero.y-shade23(hero)>.45){
+   twice25=true;hero.vy=.92*me25().jump;jump=0;hero.cutAt=0;puff24(hero.x,hero.y,hero.z,6,.1,1.2);whoosh25(.5);prey23=reach23()||prey23
   }
   jump=Math.max(0,jump-dt);
   if(hero.cutAt>0&&(hero.cutAt-=dt)<=0)release23();
   if(assisted&&len>.05)assisted=false;
   if(assisted){hero.mx=0;hero.mz=-JOG23;move(hero,0,-JOG23*dt,dt);if(!hero.air){assisted=false;hero.mz=0}}
   else if(!hero.perch){
-   if(snap){hero.mx=ux*pace;hero.mz=uz*pace}else drive23(hero,ux*pace,uz*pace,dt);
+   want25=len>.05?Math.atan2(ux,-uz):null;
+   if(hookStep25(dt));else if(snap){hero.mx=ux*pace;hero.mz=uz*pace}else drive23(hero,ux*pace,uz*pace,dt);
    stride23();move(hero,hero.mx*dt,hero.mz*dt,dt)
   }
   if(len>.25&&!hero.speed&&!hero.air&&!hero.perch&&clock>msg)tip(logAt(hero.x+Math.sin(yaw)*.25,hero.z-Math.cos(yaw)*.25)?'Spring über den Stamm oder lauf aussen vorbei.':'Hier geht es seitlich weiter.',1.3)
  }
- rush23+=(clamp((hero.speed-5)/6,0,1)-rush23)*Math.min(1,dt*(hero.speed>5?3.2:5));
+ rush23+=(clamp((hero.speed-5)/8,0,1)-rush23)*Math.min(1,dt*(hero.speed>5?3.2:5));
  tip24(dt);scoreLeap();beastTick23(dt);hero.gait=isCat?GAIT18:FOX19;planPaws(hero);
  S.p=[hero.x,hero.y,hero.z];S.velocity=[hero.vx,hero.vz];S.heading=yaw;
  r100LifeTick(dt);refresh()
@@ -253,7 +258,7 @@ const ringX=Array.from({length:13},(_,i)=>Math.cos(i*TAU/12)),ringZ=Array.from({
 const scratch=new Float32Array(384000);
 // Turn the finished fox up along a trunk, about a point in its chest: the paws then face the bark.
 function upright24(p,n){
- const a=1.18*p.up,cp=Math.cos(a),sp=Math.sin(a),cs=Math.cos(p.heading),sn=Math.sin(p.heading),mid=p.y+.72;
+ const a=1.18*p.up,cp=Math.cos(a),sp=Math.sin(a),cs=Math.cos(p.heading),sn=Math.sin(p.heading),mid=p.y+.72*FOX19.sc;
  for(let i=0;i<n;i+=9)for(const [k,X,Y,Z] of [[i,p.x,mid,p.z],[i+3,0,0,0]]){
   const x=scratch[k]-X,y=scratch[k+1]-Y,z=scratch[k+2]-Z,lx=x*cs+z*sn,lz=z*cs-x*sn,v=y*sp+lz*cp;
   scratch[k]=X+lx*cs-v*sn;scratch[k+1]=Y+y*cp-lz*sp;scratch[k+2]=Z+lx*sn+v*cs
@@ -271,6 +276,8 @@ function mesh(packed=false,omitCat=false){
   fp.contacts=foxPaws19(fp);actor=r95FoxRig.mesh(fp,packed)
  }
  scratch.set(actor);let o=actor.length;
+ // The fox is built in its first size. Points in size make it bigger, about the spot it stands on.
+ if(!isCat&&FOX19.sc!==1)for(let i=0;i<o;i+=9)for(const [k,m] of [[i,fp.x],[i+1,fp.y],[i+2,fp.z]])scratch[k]=m+(scratch[k]-m)*FOX19.sc;
  if(!isCat&&fp.up>0)upright24(fp,o);
  for(let i=4;i<o;i+=9)scratch[i]+=80;
  function v(x,y,z,color){scratch[o++]=x;scratch[o++]=y;scratch[o++]=z;scratch[o++]=0;scratch[o++]=1;scratch[o++]=0;for(let a of color)scratch[o++]=a}
@@ -325,13 +332,13 @@ $('apSave').onclick=()=>{
 function forget(){revision++;pending=null;$('apLoad').textContent='Stand laden';$('apStatus').textContent='';$('apFile').value=''}
 $('apLoad').onclick=()=>{
  if(pending===null){$('apFile').click();return}
- logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.map)useMapping20(r.map);if(r.revision>=3){const f=free23(r.x,r.z);hero=fresh(f.x,f.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];refresh()}else quest13=r.marks<6;for(let i=0;i<6;i++)book23[i]=r.falter?.[i]||0;bag23=[];refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
+ logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.map)useMapping20(r.map);if(r.revision>=3){const f=free23(r.x,r.z);hero=fresh(f.x,f.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];refresh()}else quest13=r.marks<6;for(let i=0;i<6;i++)book23[i]=r.falter?.[i]||0;bag23=[];set25(r.talente,r.flucht);refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
 };
 $('apFile').onchange=async e=>{
  let ticket=++revision;pending=null;$('apLoad').textContent='Stand laden';
  try{
   let n=await decode13(e.target.files[0]);if(ticket!==revision||!dlg.open)return;
-  pending=n;$('apLoad').textContent='Übernehmen';$('apStatus').textContent=n.marks+' von 6 Zeichen · '+(n.revision===1?'Uferbuch ohne Bonus.':(n.animal==='fox'?'Nigin':'Digi Cat')+' · '+[1,2,4].filter(i=>i&n.bonus).length+' Sprünge'+(n.map?' · eigene Belegung':'')+(n.falter?' · '+n.falter.reduce((a,b)=>a+b,0)+' Falter':'')+' · Prüfsumme stimmt.')+' Übernehmen ersetzt deinen aktuellen Stand ('+stage+' von 6). Schliessen bricht ab.'
+  pending=n;$('apLoad').textContent='Übernehmen';$('apStatus').textContent=n.marks+' von 6 Zeichen · '+(n.revision===1?'Uferbuch ohne Bonus.':(n.animal==='fox'?'Nigin':'Digi Cat')+' · '+[1,2,4].filter(i=>i&n.bonus).length+' Sprünge'+(n.map?' · eigene Belegung':'')+(n.falter?' · '+n.falter.reduce((a,b)=>a+b,0)+' Falter':'')+(n.talente?' · '+n.talente.flat().reduce((a,b)=>a+b,0)+' Talentpunkte verteilt':'')+' · Prüfsumme stimmt.')+' Übernehmen ersetzt deinen aktuellen Stand ('+stage+' von 6). Schliessen bricht ab.'
  }catch(err){if(ticket===revision&&dlg.open)$('apStatus').textContent=err.message}
  e.target.value=''
 };
@@ -371,13 +378,13 @@ function menu(win=false){
  $('apHeading').textContent=win?'Sechs Uferzeichen!':'Uferpause';
  $('apStory').textContent=win?'Vom Kies bis zum Wehr. Nigin hat drei Fährten gelesen, Digi Cat alle drei Hochsitze erklommen. Erkunde weiter oder beginne von vorn.':'Nigin nimmt an der goldenen Fährte mit '+press24('e','Spur')+' die Spur auf. Wechsle mit '+press24('x','⇄')+' zu Digi Cat und klettere mit '+press24('e','Klettern')+' am Baum hoch. '+press24('e','Abstieg')+' bringt dich wieder hinunter. Drei Stationen warten am Fluss.';
  rasterInfo();
- journey();showBook23();selectTab(0);showTimes();dlg.showModal();dlg.scrollTop=0
+ journey();showBook23();showTalents25();selectTab(0);showTimes();dlg.showModal();dlg.scrollTop=0
 }
 function close(){hideMap13();stopListen18();if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();dlg.classList.remove('pad21');zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
 function back(){
  pin13=null;quest13=false;
  clearDetour();
- flight=null;
+ flight=null;hook25=null;boost25=quick25=0;for(const d of dogs23)d.hot=false;
  const z=station15(stage).z;
  hero=fresh(apRoad(z),z);trail=[];nextCheck=0;sense=clock+6;msg=0;climb=null;yaw=.09;pitch=.215;zero();refresh()
 }
@@ -415,7 +422,7 @@ $('apFull').onclick=$('apFS').onclick=full;
 $('apFull').hidden=$('apFS').hidden=!document.fullscreenEnabled;
 $('apWho').onclick=()=>act('x');$('apMenu').onclick=()=>menu();$('apClose').onclick=$('apGo').onclick=close;
 dlg.oncancel=e=>{e.preventDefault();if(!stopListen18())close()};
-$('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;book23.fill(0);bag23=[];back();close()};
+$('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;book23.fill(0);bag23=[];set25();back();close()};
 $('apBack').onclick=()=>{back();close()};
 $('apRes').onchange=e=>{automatic=e.target.value==="auto";S.quality=automatic?top22():Number(e.target.value);pace22=pacer22();resize();resetTimes();rasterInfo()};
 $('apSun').onchange=e=>S.day=e.target.selectedIndex;
@@ -463,10 +470,10 @@ function applyType(){
 $('apType').onclick=()=>{root8.classList.toggle('doubleType');applyType();$('apType').scrollIntoView({block:'nearest'})};
 if(window.ResizeObserver)new ResizeObserver(applyType).observe($('apTypeProbe'));
 applyType();
-$('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;window.apReady=true;
+$('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;badge25();window.apReady=true;
 if(window.__AP_TEST__===true){
  window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
- window.qa={tail23,dust:()=>dust24.length,dogs:dogs23,flies:flies23,bag:()=>bag23,book:book23,dogMode:m=>{$('hunde23').value=m;$('hunde23').onchange({target:{value:m}})},hero:()=>hero,cover:()=>cover23,alarm:alarm23,floor:floorAt,sole:(x,z,y)=>{level23=y;return sole23(x,z)},climbs:climbs23,hides:hides23,tops:tops23,spots:spots23,world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
+ window.qa={talente:{level:level25,set:set25,free:free25,earned:earned25,me:()=>me25(),hearts:hearts25,has:has25,rest:rest25,ready:()=>ready25(),base:base25,perks:perks25,plus:plus25,count:()=>flights25,wind:()=>wind25.length,noise:()=>noise23,held:()=>held23s,mercy:()=>mercy25},tail23,dust:()=>dust24.length,dogs:dogs23,flies:flies23,bag:()=>bag23,book:book23,dogMode:m=>{$('hunde23').value=m;$('hunde23').onchange({target:{value:m}})},hero:()=>hero,cover:()=>cover23,alarm:alarm23,floor:floorAt,sole:(x,z,y)=>{level23=y;return sole23(x,z)},climbs:climbs23,hides:hides23,tops:tops23,spots:spots23,world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
   classic17=classic;
   reference10=ref;bypassCache=true;S.motionPaused=false;S.wind=w;S.time=t;
   return softDraw(camera(0))
