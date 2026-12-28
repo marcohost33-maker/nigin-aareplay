@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R21.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R21 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R22.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R22 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
@@ -23,6 +23,7 @@ Sei **Nigin**, der Fuchs, oder **Digi Cat**, die Katze, und streife frei durch e
 |---|---|---|---|
 | Laufen | **W A S D** | linkes Steuerfeld | linker Stick |
 | Sprinten | **Umschalt** | linkes Steuerfeld ganz auslenken | RB |
+| Von selbst weiterlaufen, anhalten | **B** | mit *Einrasten*: Steuerfeld loslassen, antippen | Steuerkreuz unten |
 | Umsehen | **Pfeiltasten** | Maus ziehen; rechtes Steuerfeld | rechter Stick |
 | Springen | **Leertaste** | *Sprung* | A |
 | Fähigkeit: Spur lesen (Nigin), klettern (Digi Cat) | **E** | *Spur* oder *Klettern* | B |
@@ -37,9 +38,11 @@ Auf der Flusskarte wählst du einen Ort oder einen eigenen Punkt und bestätigst
 
 Mit dem Gamepad bewegst du dich im Menü per Steuerkreuz oder linkem Stick. **A** wählt, **B** geht zurück, **LB** und **RB** wechseln den Reiter, der rechte Stick blättert. Auf der Karte verschiebt der linke Stick den Ausschnitt, LB und RB zoomen, A wählt die Mitte. Diese Menüknöpfe bleiben gleich, auch wenn du die Knöpfe im Spiel anders belegst. Nur das Vollbild und die Dateiauswahl öffnet der Browser nicht per Gamepad.
 
-Alle Tasten in dieser Tabelle ausser **P** und **Esc** kannst du unter *Uferpause → Steuerung → Tasten umbelegen* ändern. Ein Knopf stellt um auf Laufen mit den Pfeiltasten, einer stellt den Standard wieder her. Direkt darunter liegt *Gamepad umbelegen* für alle Knöpfe ausser Start, dort lassen sich auch die beiden Sticks tauschen. Das Spiel speichert nichts im Browser: Die Belegung gilt bis zum Neuladen und steht im Spielstand, wenn du ihn unter *Uferpause → Spielstand* sicherst.
+**Ohne Dauerdruck:** Nach **B** läuft das Tier von selbst weiter, und du lenkst nur noch mit dem Blick. Der nächste eigene Schritt, nochmals **B**, Ruhen, Klettern, das Menü oder ein Hindernis hält es an. Schaltest du unter *Uferpause → Steuerung* zusätzlich *Einrasten* ein, genügt für den Sprint ein Druck statt Halten, und das Steuerfeld zum Laufen bleibt nach dem Loslassen in seiner Richtung, bis du es antippst.
 
-Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone der beiden Steuerfelder ist, und probierst sie bei *Beide Daumen testen* aus. Ruckelt das Bild, hilft unter *Bild & Ton* ein leichterer Grafikmodus oder eine kleinere Auflösung. Welcher Modus auf deinem Gerät am schnellsten ist, misst dort *Gerät prüfen* in rund 25 Sekunden. Ohne WebGL zeichnet das Spiel auf dem Prozessor; auf langsamen Geräten kann das stark ruckeln.
+Alle Tasten in dieser Tabelle ausser **P** und **Esc** kannst du unter *Uferpause → Steuerung → Tasten umbelegen* ändern. Ein Knopf stellt um auf Laufen mit den Pfeiltasten, einer stellt den Standard wieder her. Direkt darunter liegt *Gamepad umbelegen* für alle Knöpfe ausser Start, dort tauschst du auch Laufen und Blick, am Gamepad und bei den Steuerfeldern zugleich. Das Spiel speichert nichts im Browser: Die Belegung gilt bis zum Neuladen und steht im Spielstand, wenn du ihn unter *Uferpause → Spielstand* sicherst.
+
+Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone der beiden Steuerfelder ist, und probierst sie bei *Beide Daumen testen* aus. Ruckelt das Bild, verkleinert das Spiel die Auflösung von selbst und behält das nur bei, wenn die Bilder dadurch wirklich schneller kommen. Unter *Bild & Ton* kannst du Auflösung und Grafikmodus auch fest wählen. Welcher Modus auf deinem Gerät am schnellsten ist, misst dort *Gerät prüfen* in rund 25 Sekunden. Ohne WebGL oder mit sehr langsamer Grafik zeichnet das Spiel auf dem Prozessor; auf langsamen Geräten kann das ruckeln.
 
 ## Barrierefreiheit
 
@@ -49,12 +52,13 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 - **Gamepad:** Alle Knöpfe ausser Start sind frei belegbar, die Sticks tauschbar. Menü und Karte lassen sich ganz mit dem Gamepad bedienen, der Fokus ist deutlich umrandet.
 - **Hoher Kontrast:** Gewählte Reiter und eingeschaltete Knöpfe bleiben im Kontrastmodus des Systems erkennbar.
 - **Kamera:** drei Geschwindigkeiten, senkrechte Achse umkehrbar.
-- **Noch nicht:** Sprinten und Laufen gehen am Gamepad nur mit gehaltenem Knopf oder Stick, eine Einrasten-Option fehlt.
+- **Ohne Dauerdruck und mit einer Hand:** Laufen und Sprinten gehen mit einzelnen Drücken, an Tastatur, Gamepad und Steuerfeld. Beim Weiterlaufen lenkt ein einziger Daumen, und die Steuerfelder lassen sich tauschen.
+- **Noch nicht:** Umsehen braucht weiterhin eine gehaltene Taste, einen Stick oder einen Finger.
 
 ## Was es ist und was (noch) nicht
 
 - Die Landschaft ist an die Aare angelehnt, aber frei modelliert. Es sind keine Geodaten, Fotos oder fremden Bilder eingebaut.
-- **Keine Gerätetests:** R21 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
+- **Keine Gerätetests:** R22 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt; die automatische Auflösung ist an nachgebildeten Geräten erprobt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
 - **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. In 2 bis 7 % der Bilder berührt keine den Boden.
 - **Hang:** Der Rumpf neigt sich in Laufrichtung zu drei Vierteln (am Steilhang fast ganz) und quer dazu zur Hälfte mit, den Rest gleichen die Beine aus. Ab etwa 17° ducken sich beide Tiere etwas. Die Pfoten legen sich an den Boden, bei Digi Cat bleibt am Steilhang ein Winkel von rund 10°. Vereinzelt berührt dort eine Katzenpfote beim Landen den Boden nicht, und eine tragende rückt in einem von 1000 Takten 1 cm. An einer senkrechten Stufe kann eine Sohle seitlich hineinragen.
 - **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Das gilt auch für Hecken und Blumen am Atelierhaus. Über Gelände steigt die Kamera hinweg. Dicht an Häusern verdecken Hausteile das Tier noch selten: in 2 von 12 000 zufälligen Lagen zu mehr als der Hälfte.
@@ -72,7 +76,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-755143fe7f829b82be2c1df0fd3fee2c465cb5f85f56268f8035bf32d0dc15d0  NIGIN_Aareplay_R21.html
+a1c341c3ba5e47417a7255eef99e87589028b344c4bf91ba43a98f10cdad2cc1  NIGIN_Aareplay_R22.html
 ```
 
 ## Bauen und prüfen
@@ -88,12 +92,32 @@ node tests/gegenprobe.mjs                 # baut Fehler ein und prüft, ob die B
 ```
 
 - Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme.
-- `tests/module/test_schritt.mjs` lädt Schrittplaner und Sichtkorridor direkt aus `quelle/`. Die übrigen Dateien in `tests/module/` sind herausgelöste Rechenmodule (Steuerfelder, Projektion, Wegsuche, Spielmodus). `kontakt.mjs` und `plant16.mjs` beschreiben zum Teil den älteren Schrittplaner bis R17. Sie prüfen Rechenregeln, nicht die Spieldatei.
-- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten, Springen, quer am Hang, an einer steilen Böschung und an zufälligen Orten samt Steilhang und Stufen, das Ausruhen, die Schrittfolge beim Schleichen, die Kamera im Gelände, am Hochsitz und am Atelierhaus, Gamepad im Spiel, im Menü (jedes Bedienelement auf drei Bildschirmgrössen erreichbar) und auf der Karte, die Belegung im Spielstand, *Gerät prüfen*, Barrieren nach WCAG A und AA mit axe-core, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
+- `tests/module/test_schritt.mjs` lädt Schrittplaner und Sichtkorridor direkt aus `quelle/`, `test_tempo.mjs` ebenso die automatische Auflösung und lässt sie auf zwölf nachgebildeten Geräten je zehn Minuten laufen. Die übrigen Dateien in `tests/module/` sind herausgelöste Rechenmodule (Steuerfelder, Projektion, Wegsuche, Spielmodus). `kontakt.mjs` und `plant16.mjs` beschreiben zum Teil den älteren Schrittplaner bis R17. Sie prüfen Rechenregeln, nicht die Spieldatei.
+- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten, Springen, quer am Hang, an einer steilen Böschung und an zufälligen Orten samt Steilhang und Stufen, das Ausruhen, die Schrittfolge beim Schleichen, die Kamera im Gelände, am Hochsitz und am Atelierhaus, Gamepad im Spiel, im Menü (jedes Bedienelement auf drei Bildschirmgrössen erreichbar) und auf der Karte, die Belegung im Spielstand, Weiterlaufen und Einrasten an Tastatur, Gamepad und Steuerfeld, die automatische Auflösung, *Gerät prüfen*, Barrieren nach WCAG A und AA mit axe-core, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
 - `tests/gegenprobe.mjs` prüft die Prüfungen. Jeder der eingebauten Fehler muss genau den Test rot machen, der ihn finden soll; Abstürze und Zeitüberschreitungen zählen nicht.
 - `node tests/messen.mjs gang wenden 420 444 fuchs`, dasselbe mit `steil`, `stufe` oder `alle` am Ende, `node tests/messen.mjs hang`, `node tests/messen.mjs garten 600 1`, `node tests/messen.mjs gelaende 25` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabellen aus. Mit `AARE_FILE=<pfad>` messen sie auch eine ältere Fassung. Ist dabei die Zahl `bahn` gleich, laufen beide Fassungen denselben Weg und unterscheiden sich nur im Bild.
 
-### Messwerte R20 und R21
+### Automatische Auflösung in R22
+
+Je zehn Minuten auf nachgebildeten Telefonen mit 60 Bildern pro Sekunde, beide Fassungen auf denselben Geräten (Median aus fünf Folgen). Das Modell kennt eine feste Zeit je Bild, einen Anteil, der mit der Bildfläche wächst, und einzelne Aussetzer. Es ersetzt keinen Test auf echten Geräten.
+
+| R21 → R22 | übliche Zeit je Bild | Anteil der Zeit mit Bildern über 29 ms | mittlere Auflösung (100 % = volle Stufe) | Wechsel in 10 Minuten |
+|---|---|---|---|---|
+| schnelles Gerät | 17 → 17 ms | 2 → 2 % | 100 → 100 % | 2 → 0 |
+| Browser zeichnet nur 30-mal pro Sekunde (Stromsparmodus) | 33 → 33 ms | 100 → 100 % | 70 → 99 % | 4 → 9 |
+| Prozessor bremst, nicht die Grafik | 50 → 50 ms | 100 → 100 % | 70 → 99 % | 4 → 9 |
+| Grafik knapp zu langsam | 17 → 17 ms | 48 → 5 % | 72 → 71 % | 82 → 19 |
+| Grafik langsam | 50 → 33 ms | 100 → 100 % | 70 → 57 % | 4 → 23 |
+| ohne Grafikkarte | 33 → 17 ms | 100 → 5 % | 70 → 53 % | 5 → 24 |
+| schnelles Gerät, das beim Start stockt | 33 → 17 ms | 100 → 4 % | 70 → 95 % | 5 → 12 |
+| Gerät wird nach zwei Minuten warm | 33 → 17 ms | 81 → 49 % | 76 → 58 % | 7 → 3 |
+| Szene wechselt zwischen leicht und schwer | 17 → 17 ms | 44 → 5 % | 84 → 56 % | 83 → 21 |
+
+Der Preis steht in der vierten Spalte: Wo die Grafik bremst, wird das Bild unschärfer als in R21, dafür flüssiger. Wer lieber scharf spielt, wählt die Auflösung unter *Bild & Ton* fest.
+
+### Messwerte R20 bis R22
+
+R22 ändert an Gang, Pfoten und Kamera nichts: `gang` liefert für beide Tiere dieselben Zahlen wie R21.
 
 **Korrektur:** Bis R20 stand hier, keine tragende Katzenpfote stehe höher als 7 mm. Das stimmt nur für die sechs festen Felder, auf denen gemessen wurde. An zufälligen Orten, am Steilhang und an Stufen lagen Pfoten in R20 bis 25 cm über und 28 cm im Boden. Darum misst `gang` jetzt auch dort.
 
@@ -118,12 +142,12 @@ Auf den sechs Feldern von eben bis steil (Folgen 420 bis 443, je Zeile 3600 Takt
 | Neigung des Rumpfs bei 25 bis 45° Steigung | 18° und 17° | 18° und 18° |
 | grösste Höhe tragender Katzenpfoten auf der Talseite, 25 bis 45° | 38 mm | 6 mm |
 
-| Garten am Atelierhaus (1200 zufällige Lagen) | R19 | R20 und R21 |
+| Garten am Atelierhaus (1200 zufällige Lagen) | R19 | R20 bis R22 |
 |---|---|---|
 | Fuchs zu mehr als der Hälfte verdeckt | 58 | 0 |
 | davon ganz oder fast ganz | 36 | 0 |
 
-| Kamera im Gelände (24 528 Einstellungen) | R18 | R19 bis R21 |
+| Kamera im Gelände (24 528 Einstellungen) | R18 | R19 bis R22 |
 |---|---|---|
 | Auge im Boden oder weniger als 12 cm darüber | 242 | 0 |
 | Gelände verdeckt die Rumpfmitte | 230 | 3 |

@@ -8,3 +8,6 @@
 #keys18 kbd,#pads20 kbd{margin-left:auto;min-width:26px;text-align:center;white-space:nowrap}
 #keys18 button.waits,#pads20 button.waits{border-color:var(--gold);background:#5a4517}
 #keyNote18,#padNote20{min-height:1.4em;color:#ffdc9c;font-weight:650}
+.touch.swap22 #apMoves{flex-direction:row-reverse}
+.touch.swap22 #leftHand{align-items:flex-end}
+.touch.swap22 #rightHand{align-items:flex-start}

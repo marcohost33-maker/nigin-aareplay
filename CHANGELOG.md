@@ -6,7 +6,29 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R21.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R22.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R22 · gegenüber R21
+
+**Hinzugefügt**
+
+- *Weiterlaufen* mit **B** oder dem Steuerkreuz nach unten: Ein Druck genügt, danach lenkt der Blick. Der nächste eigene Schritt, ein zweiter Druck, Ruhen, Klettern, das Menü oder ein Hindernis hält an.
+- *Einrasten* unter *Uferpause → Steuerung*: Ein Druck schaltet den Sprint ein und der nächste wieder aus, und das Steuerfeld zum Laufen bleibt nach dem Loslassen in seiner Richtung, bis du es antippst.
+- *Sticks tauschen* tauscht jetzt auch die beiden Steuerfelder auf dem Bildschirm.
+- `tests/module/test_tempo.mjs` lässt die automatische Auflösung auf zwölf nachgebildeten Geräten laufen. Dazu drei Browsertests und sieben eingebaute Fehler in der Gegenprobe.
+
+**Geändert**
+
+- Die automatische Auflösung ist auf allen Geräten die Vorgabe, bisher nur auf Telefonen und Tablets. Sie misst über die Zeit statt über 90 Bilder und reagiert darum auch auf langsamen Geräten innert Sekunden. Jede Änderung ist ein Versuch: Kommen die Bilder dadurch nicht schneller, kehrt das scharfe Bild zurück.
+- Auf Telefonen mit hoher Pixeldichte darf die Auflösung tiefer sinken als bisher, aber nicht wesentlich unter einen Bildpunkt je CSS-Pixel.
+- Der Spielstand schreibt Revision 6, wenn *Einrasten* eingeschaltet oder *Weiterlaufen* umbelegt ist, sonst bleibt das Format gleich. Alte Stände laden weiter. Lag darin schon etwas auf **B** oder dem Steuerkreuz unten, behält es seinen Platz, und *Weiterlaufen* bekommt eine freie Taste.
+
+**Behoben**
+
+- Drei lange Bilder nacheinander, etwa beim Start, schalteten für den Rest der Sitzung auf die CPU-Ansicht. Jetzt bleibt sie nur, wenn sie klar schneller ist, und das Spiel prüft später WebGL erneut.
+- Zeichnet ein Telefon im Stromsparmodus nur 30-mal pro Sekunde, blieb das Bild unscharf, ohne dass es etwas brachte.
+- An der Grenze zwischen flüssig und ruckelnd wechselte die Auflösung ständig hin und her, in der Nachbildung alle sieben Sekunden.
+- *Gerät prüfen* liess auf sehr langsamen Geräten einzelne Ansichten als *nicht gemessen* stehen. Es genügen jetzt drei Bilder, der Text nennt wie bisher ihre Zahl.
 
 ### R21 · gegenüber R20
 

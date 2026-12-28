@@ -1,16 +1,16 @@
 // Shared scene and camera, optional CPU colour and inverse-depth buffers.
 // No game state lives in this renderer.
 const softCanvas=$('softView');
-let renderer=cpuOnly?'cpu':'auto',softOn=false,autoSlow=false,lateFrames=0,renderSwaps=0,cpuFailure=false;
+let renderer=cpuOnly?'cpu':'auto',softOn=false,autoSlow=false,renderSwaps=0,cpuFailure=false;
 const preferLight=()=>renderer==='light'||renderer==='auto'&&S.quality<1.3;
 const renderStatus=()=>cpuOnly||softOn?'cpu':xa25Active?'light':'full';
 function updateMode(){
- const note=cpuOnly?'CPU-Ansicht aktiv. WebGL steht hier nicht zur Verfügung.':cpuFailure?'CPU nicht verfügbar. WebGL bleibt aktiv.':renderer==='cpu'?'Direkte 3D-Ansicht mit vereinfachter Beleuchtung.':renderer==='auto'?(autoSlow?'CPU aktiv nach langen Bildpausen.':'Leicht, bei Ultra mit allen Details. Bei langen Pausen übernimmt die CPU.'):renderer==='light'?(xa25Failed?'Detail aktiv. Leicht ist nicht verfügbar.':'Einfachere Oberflächen und Spiegelungen.'):'Alle Materialien und Lichteffekte.';
+ const note=cpuOnly?'CPU-Ansicht aktiv. WebGL steht hier nicht zur Verfügung.':cpuFailure?'CPU nicht verfügbar. WebGL bleibt aktiv.':renderer==='cpu'?'Direkte 3D-Ansicht mit vereinfachter Beleuchtung.':renderer==='auto'?(autoSlow?'CPU aktiv, hier schneller als WebGL.':'Leicht, bei Ultra mit allen Details. Ist die CPU hier schneller, übernimmt sie.'):renderer==='light'?(xa25Failed?'Detail aktiv. Leicht ist nicht verfügbar.':'Einfachere Oberflächen und Spiegelungen.'):'Alle Materialien und Lichteffekte.';
  label('apRenderInfo',note)
 }
 $('apRenderer').onchange=e=>{
  if(cpuOnly){e.target.value='cpu';return}
- renderer=e.target.value;autoSlow=false;lateFrames=0;renderSwaps=0;
+ renderer=e.target.value;autoSlow=false;renderSwaps=0;pace22=pacer22();
  resetTimes();updateMode();label('apPerf','Die neue Einstellung gilt ab dem nächsten Bild.')
 };
 const cpuStats={hits:0,misses:0,bytes:0,groups:0,omitted:0,submitted:0};
@@ -300,11 +300,7 @@ const softDraw=(()=>{
  return scene
 })();
 let lastSoftFaces=0;
-function software(camera,elapsed){
- if(renderer==='auto'&&!photo&&!autoSlow&&elapsed>0){
-  lateFrames=elapsed>.18?lateFrames+1:0;
-  if(lateFrames>=3){autoSlow=true;renderSwaps++;tip('CPU-Ansicht aktiv · Grafikmodus im Menü',2.1)}
- }
+function software(camera){
  const want=renderer==='cpu'||renderer==='auto'&&autoSlow;
  let painted=false;
  if(want&&!cpuFailure){

@@ -25,14 +25,21 @@ const FEHLER = [
   ['Stamm am Hochsitz bleibt dicht', 'Hochsitz', 'v.bark=go(v.bark,high?1:0)', 'v.bark=0'],
   ['Auge darf hinter einen Huegel', 'Kamera: Auge', 'high=overHill19(tgt,dx*hit,dz*hit,high);', ''],
   ['Schleichen im Trab', 'Schleichen ist', 'walk=p.walkMix&&i>1?.25*p.walkMix:0', 'walk=0'],
-  ['Geraetetest wartet nicht auf die Grafik', 'Geraet pruefen', 'gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,t.pixel);', ';'],
-  ['Geraetetest misst ohne Ruhe davor', 'Geraet pruefen', 'if(now-t.since<300*span20)return true;', ''],
-  ['Geraetetest verstellt die Kamera', 'Geraet pruefen', '({hero,yaw,pitch,zoom,', '({hero,yaw,zoom,'],
+  ['Geraetetest wartet nicht auf die Grafik', 'Geraet pruefen: misst', 'gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,t.pixel);', ';'],
+  ['Geraetetest laesst langsame Geraete aus', 'Geraet pruefen: auch bei', 'q=>q.work.length>=3', 'q=>q.work.length>=5'],
+  ['Geraetetest misst ohne Ruhe davor', 'Geraet pruefen: misst', 'if(now-t.since<300*span20)return true;', ''],
+  ['Geraetetest verstellt die Kamera', 'Geraet pruefen: misst', '({hero,yaw,pitch,zoom,', '({hero,yaw,zoom,'],
   ['Belegung aus der Datei gilt nicht', 'Gamepad umbelegen', 'if(r.map)useMapping20(r.map);', ''],
   ['Doppelte Taste in der Datei bleibt unbemerkt', 'Gamepad umbelegen', 'raws.size!==keys.size||', ''],
   ['Reiter mit Text laesst sich nicht betreten', 'Gamepad im Menue: jedes', 'inside.length&&!seen.length?', 'false?'],
   ['Gehaltener Knopf waehlt nach dem Oeffnen', 'Gamepad im Menue: waehlen', 'nav21.down=now;nav21.id=pad.index', 'nav21.down=null;nav21.id=pad.index'],
-  ['Vertauschte Sticks fehlen im Spielstand', 'Gamepad im Menue: waehlen', ',pads,...swapped21&&{sticks:true}}', ',pads}'],
+  ['Kleinere Aufloesung bleibt, auch wenn sie nichts bringt', 'Automatische Aufloesung', 'if(avg<=t.avg*.88||t.late>.12&&late<=t.late*.5&&avg<=t.avg){ref=0;return null}', 'if(true){ref=0;return null}'],
+  ['CPU-Ansicht wird nie gegengeprueft', 'Automatische Aufloesung', 'if(now.soft&&now.cpu&&glWait&&!--glWait)', 'if(false)'],
+  ['Feste Aufloesung wird veraendert', 'Automatische Aufloesung', 'soft:autoSlow,res:automatic,', 'soft:autoSlow,res:true,'],
+  ['Eigener Schritt beendet das Weiterlaufen nicht', 'Laufen ohne Dauerdruck', 'if(own){if(walk22.armed)stopWalk22();return drive22}', 'if(own)return drive22;'],
+  ['Losgelassenes Steuerfeld rastet nicht ein', 'Laufen ohne Dauerdruck', 'if(go)startWalk22(go,true)', ''],
+  ['Alte Belegung von B wird verdraengt', 'Laufen ohne Dauerdruck', "make22(keyOf18,'b');", ''],
+  ['Vertauschte Sticks fehlen im Spielstand', 'Gamepad im Menue: waehlen', ',pads,...swapped21&&{sticks:true},', ',pads,'],
   ['Tastenfelder am Anfang leer', 'Tasten umbelegen', '// Fill in the key caps once at start; until then the list showed empty ones.\nshowKeys18();', ''],
   ['Punkte ohne Rolle fuer Vorlesehilfen', 'axe-core', "dots.setAttribute('role','img');", ''],
   ['Hoher Kontrast ohne Kennzeichen', 'Hoher Kontrast', '@media(forced-colors:active){button[', '@media(forced-colors:active){x['],
@@ -42,10 +49,13 @@ const FEHLER = [
 
 const wort = (process.argv[2] || '').toLowerCase(), wahl = FEHLER.filter(f => f[0].toLowerCase().includes(wort));
 if (!wahl.length) throw Error('Kein Fehler heisst so.');
-const spiel = readFileSync(join(ROOT, GAME), 'utf8'), ordner = mkdtempSync(join(tmpdir(), 'aare-'));
+const spiel = readFileSync(join(ROOT, GAME), 'utf8');
+// Zuerst alle Stellen suchen: eine verschobene soll nicht erst nach Minuten auffallen.
+const weg = FEHLER.filter(([, , stelle]) => spiel.split(stelle).length !== 2).map(([name]) => name);
+if (weg.length) throw Error('Stelle nicht genau einmal im Spiel: ' + weg.join(', '));
+const ordner = mkdtempSync(join(tmpdir(), 'aare-'));
 let offen = 0;
 function laufen([name, zeuge, stelle, ersatz], nr) {
-  if (spiel.split(stelle).length !== 2) throw Error(`${name}: Stelle ${spiel.split(stelle).length - 1}-mal statt einmal gefunden`);
   let html = spiel.replace(stelle, () => ersatz);
   for (const tag of ['script', 'style']) html = html.replace(new RegExp(`${tag}-src '[^;]*'`), `${tag}-src ${inline(html, tag).join(' ')}`);
   const datei = join(ordner, nr + '.html'); writeFileSync(datei, html);

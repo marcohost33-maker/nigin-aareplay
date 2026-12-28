@@ -1,4 +1,4 @@
-// Aareplay R21. Catlands R23.2u mesh, bind frames and linear skinning.
+// Aareplay R22. Catlands R23.2u mesh, bind frames and linear skinning.
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),norm=a=>{let d=Math.hypot(...a)||1;return a.map(v=>v/d)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],boneBind=i=>skinBind[i],digitWeights=m=>m;
 /*RIG*/
 /*RECORD*/
@@ -75,6 +75,7 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  return catOut
 }
 const hud=$('apHud'),dlg=$('apDialog'),keys=new Set(),pi=Math.PI,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/*TEMPO22*/
 /*STRIDE*/
 /*WORLD13*/
 const jobs=apTrees.flatMap((t,i)=>[{x:apRoad(t.z+9),z:t.z+9,cat:false,area:xaStops[i].name},{x:t.x,z:t.z+2.61,cat:true,area:xaStops[i].name,t}]);
@@ -92,10 +93,10 @@ let hudState='';
 function label(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value}
 function refresh(){
  const j=target(),d=j?dist(j,hero):0;
- const state=[isCat,!!hero.perch,following,hero.sneak,hero.rest,!!j].join();
+ const state=[isCat,!!hero.perch,following,hero.sneak,hero.rest,!!j,!!walk22&&(walk22.run?2:1),sprint22].join();
  if(state!==hudState){
   hudState=state;hud.classList.toggle('cat',isCat);$('apGuide').classList.toggle('on',following);
-  label('scanLabel',j?'Spüren':'Blick');label('apGText',following?'Stopp':j?'Folgen':'Karte');label('apMode',hero.rest?'Ruhe':hero.sneak?'Leise':following?'Geführt':j?'Aareplay':'Freilauf');
+  label('scanLabel',j?'Spüren':'Blick');label('apGText',following?'Stopp':j?'Folgen':'Karte');label('apMode',hero.rest?'Ruhe':hero.sneak?'Leise':following?'Geführt':walk22?sprint22||walk22.run?'Läuft · Sprint':'Läuft':sprint22?'Sprint':j?'Aareplay':'Freilauf');
   $('apWho').setAttribute('aria-label','Aareplay · '+(isCat?'Digi Cat':'Nigin')+' · Figur wechseln');
 
  $('sneakKey').setAttribute('aria-pressed',String(hero.sneak));
@@ -165,12 +166,14 @@ function act(k){
  else if(k==='x'){
   if(hero.air||hero.perch||climb){tip('Zum Wechseln zuerst auf den Boden.');return}
   isCat=!isCat;hero.paws=null;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert am Hochsitz':'Nigin · liest Fährten',1.65)
- }else if(k==='e')special();
+ }else if(k==='b')toggleWalk22();
+ else if(k==='shift'){if(latch22){sprint22=!sprint22;if(sprint22)hero.sneak=false;tip(sprint22?'Sprint ein':'Sprint aus')}}
+ else if(k==='e')special();
  else if(k===' '&&!climb)jump=.15;
  else if(k==='q'){if(!target()){yaw=hero.h;tip('Blick in Laufrichtung. Auf der Karte ein Ziel wählen.');return}sense=clock+8;guide();let q=trail[0]||target();if(q&&dist(hero,q)>1)yaw=Math.atan2(q.x-hero.x,hero.z-q.z);tip('Die Pfoten zeigen den Weg. Mein Ziel liegt '+(target()?Math.ceil(dist(hero,target()))+' m entfernt.':'hier.'),1.8)}
  else if(k==='f')voice();
- else if(k==='c'){hero.sneak=!hero.sneak;tip(hero.sneak?'Schleichen':'Normaler Gang')}
- else if(k==='r'&&!hero.air){hero.rest=!hero.rest;tip(hero.rest?'Pause im Gras · laufen zum Aufstehen':'Weiter')}
+ else if(k==='c'){hero.sneak=!hero.sneak;if(hero.sneak)sprint22=false;tip(hero.sneak?'Schleichen':'Normaler Gang')}
+ else if(k==='r'){stopWalk22();if(!hero.air){hero.rest=!hero.rest;tip(hero.rest?'Pause im Gras · laufen zum Aufstehen':'Weiter')}}
  else if(k==='t'){yaw=hero.h;pitch=.215}
  else if(k==='h'){yaw=wrap(yaw+pi)}
  else if('1234'.includes(k)&&k.length===1)zoom=[4.4,6.15,8.5,11][Number(k)-1];
@@ -211,6 +214,7 @@ function step(dt){
  pitch=clamp(pitch+dt*(Number(keys.has('arrowdown'))-Number(keys.has('arrowup'))+(pad.ry+cy)*cameraSpeed*(invertY?-1:1)),.04,.95);
  let x=Number(keys.has('d'))-Number(keys.has('a'))+sx+pad.x,z=Number(keys.has('w'))-Number(keys.has('s'))-sy-pad.y;
  if(Math.hypot(x,z)>.05)stopGuide();
+ const go=drive22of(x,z,!latch22&&(keys.has('shift')||pad.run)||sprint22||Math.hypot(sx,sy)>.87,dt);x=go.x;z=go.z;
  if(following){
   while(trail.length&&dist(trail[0],hero)<.09)trail.shift();
   if(!trail.length||!target()||dist(target(),hero)<(waypoint ? .12 : .78)){stopGuide();if(ready())align();else tip('Am Zeichen · Spezialaktion wählen.')}
@@ -222,7 +226,7 @@ function step(dt){
    if(stuck>.4){stopGuide();tip('Weg blockiert. Bitte selbst weiterlaufen.')}
   }
  }else if(sense>clock&&clock>=nextCheck)guide();
- let len=Math.hypot(x,z),v=(hero.sneak?1.52:keys.has('shift')||pad.run||Math.hypot(sx,sy)>.87?7.6:4.05)/Math.max(1,len);
+ let len=Math.hypot(x,z),v=(hero.sneak?1.52:go.run?7.6:4.05)/Math.max(1,len);
  if(climb){
   let {t,start,x:X,y:Y,z:Z}=climb,progress=clamp((clock-start)/1.9,0,1),tau=climb.down?1-progress:progress,u=clamp(tau*4,0,1),w=clamp((tau-.24)/.58,0,1),end=clamp((tau-.82)/.18,0,1);
   hero.x=lerp(X,t.x,u);hero.z=lerp(Z,t.z+2.68,u)-1.54*end;hero.h=0;
@@ -337,7 +341,7 @@ function gamepad(){
  if(activePad!==p.index+'|'+p.id){activePad=p.index+'|'+p.id;oldButtons=[];padReady=false}
  let buttons=p.buttons.map(b=>b.pressed),axis=i=>{let a=p.axes[i]||0;return Math.sign(a)*Math.max(0,Math.abs(a)-.17)/.83};
  if(!padReady){padReady=!buttons.some(Boolean)&&p.axes.every(a=>Math.abs(a)<=.17);return idle}
- for(const [k,i] of [...padOf20,['p',9]])if(k!=='shift'&&buttons[i]&&!oldButtons[i])act(k);
+ for(const [k,i] of [...padOf20,['p',9]])if(buttons[i]&&!oldButtons[i])act(k);
  oldButtons=buttons;if(dlg.open)dlg.classList.add('pad21');
  const walk=swapped21?2:0;return {x:axis(walk),y:axis(walk+1),rx:axis(2-walk),ry:axis(3-walk),run:!!buttons[padOf20.get('shift')]}
 }
@@ -345,7 +349,7 @@ hud.addEventListener('click',e=>{if(e.target.closest('button')&&!dlg.open)c.focu
 let lookEl=$('apLook');
 function zero(){
  clearMapInput15();
- stopGuide();oldButtons=[];cadence.window.length=0;
+ stopGuide();stopWalk22();oldButtons=[];
  releaseSticks();keys.clear();jump=0;padReady=false;nav21.down=null;nav21.way='';last=accumulator=0
 }
 function menu(win=false){
@@ -399,15 +403,16 @@ $('apWho').onclick=()=>act('x');$('apMenu').onclick=()=>menu();$('apClose').oncl
 dlg.oncancel=e=>{e.preventDefault();if(!stopListen18())close()};
 $('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;back();close()};
 $('apBack').onclick=()=>{back();close()};
-$('apRes').onchange=e=>{automatic=e.target.value==="auto";S.quality=automatic?1:Number(e.target.value);resize();resetTimes();rasterInfo()};
+$('apRes').onchange=e=>{automatic=e.target.value==="auto";S.quality=automatic?top22():Number(e.target.value);pace22=pacer22();resize();resetTimes();rasterInfo()};
 $('apSun').onchange=e=>S.day=e.target.selectedIndex;
 $('apAudio').onclick=e=>{enabled=!enabled;e.currentTarget.setAttribute('aria-pressed',enabled);e.currentTarget.textContent=enabled?'Ton an':'Ton aus';if(!enabled)sound?.suspend().catch(()=>{});else audioStart()};
 const windLabel=()=>{const b=$('apMotion');b.textContent=S.motionPaused?'Wind aus':'Wind an';b.setAttribute('aria-pressed',!S.motionPaused)};windLabel();
 $('apMotion').onclick=()=>{S.motionPaused=!S.motionPaused;windLabel()};
 $('apTouch').onclick=()=>{releaseSticks();forcedTouch=true;touch(!hud.classList.contains('touch'))};
 /*TASTEN18*/
+/*LAUF22*/
 /*PAD21*/
-for(let [k,label] of [['x','Wechsel'],['c','Schleichen'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['q','Spüren'],['1','Nah'],['2','Normal'],['3','Weit'],['4','Panorama']]){
+for(let [k,label] of [['b','Weiterlaufen'],['x','Wechsel'],['c','Schleichen'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['q','Spüren'],['1','Nah'],['2','Normal'],['3','Weit'],['4','Panorama']]){
  let b=document.createElement('button'),key=document.createElement('kbd');key.textContent=k.toUpperCase();b.append(key,label);if(keyOf18.has(k))b.dataset.action=k;b.onclick=()=>{close();act(k)};$('apGrid').append(b)
 }
 window.apKey=e=>{
@@ -421,7 +426,7 @@ window.apKey=e=>{
  if(dlg.open){if(mapKey14(e))return;if(k==='m'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(dlg.classList.contains('mapOpen'))close();else if(!photo)openMap13();return}if(k==='v'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.target.closest?.('select,input')){e.preventDefault();full()}else menuKeys(e);return}
  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
  if(raw===' '&&e.target.matches?.('button:focus-visible')&&e.target===document.activeElement)return;
- if(!['m','g','w','a','s','d','shift','arrowleft','arrowright','arrowup','arrowdown',' ','e','x','q','r','f','c','t','h','1','2','3','4','v','p','escape'].includes(k))return;
+ if(!['m','g','b','w','a','s','d','shift','arrowleft','arrowright','arrowup','arrowdown',' ','e','x','q','r','f','c','t','h','1','2','3','4','v','p','escape'].includes(k))return;
  e.preventDefault();if(e.repeat)return;keys.add(k);act(k)
 };
 /*TWIN*/
@@ -444,7 +449,7 @@ function applyType(){
 $('apType').onclick=()=>{root8.classList.toggle('doubleType');applyType();$('apType').scrollIntoView({block:'nearest'})};
 if(window.ResizeObserver)new ResizeObserver(applyType).observe($('apTypeProbe'));
 applyType();
-$('start').click();S.mode='follow';S.autoQuality=false;automatic=innerWidth<=932&&matchMedia('(pointer:coarse)').matches;S.quality=automatic?1:1.25;$('apRes').value=automatic?'auto':'1.25';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;window.apReady=true;
+$('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;window.apReady=true;
 if(window.__AP_TEST__===true){
  window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
  window.qa={world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{

@@ -1,6 +1,6 @@
 // Free key mapping. The game keeps its fixed action names (the default keys); only the
 // step from the pressed key to the action changes. The save file carries the choice along.
-const actions18=[['w','Vorwärts'],['s','Zurück'],['a','Links'],['d','Rechts'],['shift','Sprinten'],[' ','Springen'],['e','Spur · Klettern'],['x','Tier wechseln'],['c','Schleichen'],['q','Spüren'],['g','Folgen'],['m','Karte'],['f','Ruf · Miau'],['arrowleft','Blick links'],['arrowright','Blick rechts'],['arrowup','Blick hoch'],['arrowdown','Blick runter'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['v','Vollbild']];
+const actions18=[['w','Vorwärts'],['s','Zurück'],['a','Links'],['d','Rechts'],['shift','Sprinten'],['b','Weiterlaufen'],[' ','Springen'],['e','Spur · Klettern'],['x','Tier wechseln'],['c','Schleichen'],['q','Spüren'],['g','Folgen'],['m','Karte'],['f','Ruf · Miau'],['arrowleft','Blick links'],['arrowright','Blick rechts'],['arrowup','Blick hoch'],['arrowdown','Blick runter'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['v','Vollbild']];
 const reserved18=['p','escape','tab','enter','1','2','3','4','meta','control','alt','altgraph','capslock','dead','process','unidentified','contextmenu'];
 const names18={' ':'Leertaste',shift:'⇧',arrowleft:'←',arrowright:'→',arrowup:'↑',arrowdown:'↓',backspace:'⌫',delete:'Entf',insert:'Einfg',home:'Pos1',end:'Ende',pageup:'Bild ↑',pagedown:'Bild ↓'};
 const keyOf18=new Map(actions18.map(([k])=>[k,k])),actionOf18=new Map(keyOf18);
@@ -60,7 +60,7 @@ showKeys18();
 
 // The same for gamepad buttons, named as on an Xbox pad. Start stays pause, the sticks can only trade places.
 const padNames20=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→'];
-const padBase20=[[' ',0],['e',1],['q',2],['r',3],['c',4],['shift',5],['x',8],['f',10],['t',11],['g',12],['m',-1],['h',-1]];
+const padBase20=[[' ',0],['e',1],['q',2],['r',3],['c',4],['shift',5],['x',8],['f',10],['t',11],['g',12],['b',13],['m',-1],['h',-1]];
 const padOf20=new Map(padBase20),title18=k=>actions18.find(v=>v[0]===k)[1];
 let waiting20=null,armed20=false;
 function assignPad20(action,i){
@@ -100,23 +100,32 @@ showPads20();
 // What differs from the standard, for the save file. Null while nothing does.
 function mapping20(){
  const keys=actions18.map(([k])=>[k,keyOf18.get(k)]).filter(([k,v])=>k!==v),pads=padBase20.map(([k])=>[k,padOf20.get(k)]).filter(([k,v],i)=>v!==padBase20[i][1]);
- return keys.length||pads.length||swapped21?{keys,codes:[...codes18].filter(([,raw])=>actionOf18.has(raw)),pads,...swapped21&&{sticks:true}}:null
+ return keys.length||pads.length||swapped21||latch22?{keys,codes:[...codes18].filter(([,raw])=>actionOf18.has(raw)),pads,...swapped21&&{sticks:true},...latch22&&{latch:true}}:null
 }
+// Revision 4 knows neither swapped sticks nor walking on, revision 5 only the sticks, revision 6 both.
+const level22=m=>m.latch||m.keys.concat(m.pads).some(v=>v[0]==='b')?6:m.sticks?5:4;
 // A file is outside input: every action known, every key and button free and used once.
-function checkMapping20(m,sticks=false){
+function checkMapping20(m,level){
  const bad=()=>{throw Error('Ungültige Tastenbelegung.')},pairs=v=>Array.isArray(v)&&v.length<=40&&v.every(q=>Array.isArray(q)&&q.length===2);
- if(!m||sticks!==(m.sticks===true)||!pairs(m.keys)||!pairs(m.codes)||!pairs(m.pads)||new Set(m.keys.map(v=>v[0])).size!==m.keys.length||new Set(m.pads.map(v=>v[0])).size!==m.pads.length)bad();
+ if(!m||!pairs(m.keys)||!pairs(m.codes)||!pairs(m.pads)||['sticks','latch'].some(k=>k in m&&m[k]!==true)||level22(m)!==level||new Set(m.keys.map(v=>v[0])).size!==m.keys.length||new Set(m.pads.map(v=>v[0])).size!==m.pads.length)bad();
  const keys=new Map(actions18.map(([k])=>[k,k])),pads=new Map(padBase20);
+ if(level<6){keys.delete('b');pads.delete('b')}
  for(const [k,v] of m.keys){if(!keys.has(k)||typeof v!=='string'||!v||v.length>20||v!==v.toLowerCase()||reserved18.includes(v))bad();keys.set(k,v)}
  for(const [k,v] of m.pads){if(!pads.has(k)||!Number.isInteger(v)||v<-1||v>15||v===9)bad();pads.set(k,v)}
  const used=[...pads.values()].filter(v=>v>=0),raws=new Set(keys.values());
  if(raws.size!==keys.size||new Set(used).size!==used.length)bad();
  for(const [code,raw] of m.codes)if(typeof code!=='string'||!/^[A-Za-z0-9]{1,24}$/.test(code)||!raws.has(raw))bad();
- return {keys:m.keys,codes:m.codes,pads:m.pads,...sticks&&{sticks}}
+ return {keys:m.keys,codes:m.codes,pads:m.pads,...m.sticks&&{sticks:true},...m.latch&&{latch:true}}
+}
+// In an older file B or the lower cross button may belong to another action. That choice wins, and walking on
+// moves to a key or button the file leaves free.
+function make22(all,home){
+ const taken=new Set([...all].filter(([k])=>k!=='b').map(v=>v[1]));
+ if(taken.has(all.get('b')))all.set('b',(home===13?padBase20:actions18).map(v=>home===13?v[1]:v[0]).find(v=>v!==-1&&!taken.has(v))??-1)
 }
 function useMapping20(m){
  stopListen18();resetKeys18();actionOf18.clear();
- for(const [k,v] of m.keys)keyOf18.set(k,v);for(const [k,v] of keyOf18)actionOf18.set(v,k);for(const [c,raw] of m.codes)codes18.set(c,raw);
- for(const [k,i] of padBase20.concat(m.pads))padOf20.set(k,i);
- swapSticks21(!!m.sticks);showKeys18();showPads20()
+ for(const [k,v] of m.keys)keyOf18.set(k,v);make22(keyOf18,'b');for(const [k,v] of keyOf18)actionOf18.set(v,k);for(const [c,raw] of m.codes)codes18.set(c,raw);
+ for(const [k,i] of padBase20.concat(m.pads))padOf20.set(k,i);make22(padOf20,13);
+ swapSticks21(!!m.sticks);setLatch22(!!m.latch);showKeys18();showPads20()
 }

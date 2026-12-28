@@ -91,6 +91,10 @@ function choose21(map){
  e.click();
  if(map&&dlg.open&&e.dataset.place&&!$('mark13').disabled)focus21($('mark13'))
 }
-function swapSticks21(on){swapped21=on;$('padsSwap21').setAttribute('aria-pressed',String(on));label('swapState21',on?'Ein':'Aus')}
+// One choice for the gamepad sticks and the two touch pads: walking right, looking left.
+function swapSticks21(on){
+ swapped21=on;hud.classList.toggle('swap22',on);$('apPad').setAttribute('aria-label','Laufen · '+(on?'rechter':'linker')+' Stick');$('apCam').setAttribute('aria-label','Umsehen · '+(on?'linker':'rechter')+' Stick');
+ $('padsSwap21').setAttribute('aria-pressed',String(on));label('swapState21',on?'Ein':'Aus')
+}
 $('padsSwap21').onclick=()=>swapSticks21(!swapped21);
 dlg.addEventListener('pointerdown',()=>dlg.classList.remove('pad21'),true);

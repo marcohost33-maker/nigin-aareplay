@@ -1,6 +1,7 @@
 // Standalone save. Preserve the exact revision 1 wire format for R22A. Revision 4 is revision 3 plus
 // a changed key or button mapping, revision 5 the same with the sticks swapped. A file always takes the
-// lowest revision that holds it, so older versions read what they can.
+// lowest revision that holds it, so older versions read what they can. Revision 6 adds walking on without
+// holding: its key, its button and the switch.
 function body8(marks,bonus,animal){
  if(!Number.isInteger(marks)||marks<0||marks>6||!Number.isInteger(bonus)||bonus<0||bonus>7||!['fox','cat'].includes(animal))throw Error('Unbekannter Spielstand.');
  return {type:'NIGIN-Aareplay',revision:2,marks,bonus,animal}
@@ -41,7 +42,7 @@ function station15(n){
 }
 function stable15(){return !hero.perch&&!climb&&!hero.air&&!logAt(hero.x,hero.z)&&valid(hero.x,hero.z)}
 function save13(){
- const place=spot20(),map=mapping20();return map?{...place,revision:map.sticks?5:4,map}:place
+ const place=spot20(),map=mapping20();return map?{...place,revision:level22(map),map}:place
 }
 function spot20(){
  const b=body8(stage,[...logsCleared].reduce((m,i)=>m|(1<<i),0),isCat?'cat':'fox');
@@ -56,10 +57,10 @@ async function decode13(file){
  if(!file||file.size<1||file.size>2048)throw Error('Unbekannte Dateigrösse.');
  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
  let n;try{n=JSON.parse(raw)}catch{}
- if(![3,4,5].includes(n?.revision))return decode8(file);
+ if(![3,4,5,6].includes(n?.revision))return decode8(file);
  const {x,z,yaw,quest}=n;
  if(!valid(x,z)||logAt(x,z)||!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI||typeof quest!=='boolean')throw Error('Ungültiger Ort oder Blickwinkel.');
- const b={...body8(n.marks,n.bonus,n.animal),revision:n.revision,x,z,yaw,quest};if(n.revision>3)b.map=checkMapping20(n.map,n.revision===5);
+ const b={...body8(n.marks,n.bonus,n.animal),revision:n.revision,x,z,yaw,quest};if(n.revision>3)b.map=checkMapping20(n.map,n.revision);
  if(raw!==await encode8(b))throw Error('Spielstand verändert oder beschädigt.');
  return b
 }

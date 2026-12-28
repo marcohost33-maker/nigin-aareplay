@@ -26,12 +26,14 @@ function stickDriver(el,base,apply,practice=false){
   }else if(dlg.open)return;
   e.preventDefault();
   try{el.setPointerCapture(e.pointerId)}catch{return}
+  if(el.id==='apPad')stopWalk22();
   owner=e.pointerId;el.classList.add('pressed');update(e);if(!practice)c.focus({preventScroll:true})
  };
  el.onpointermove=update;
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
   if(owner!==e.pointerId)return;
-  reset(e.pointerId);if(practice)inspect17(e)
+  const len=Math.hypot(sx,sy),go=latch22&&el.id==='apPad'&&e.type==='pointerup'&&len>=.5&&{x:sx,z:-sy,run:len>.87};
+  reset(e.pointerId);if(practice)inspect17(e);if(go)startWalk22(go,true)
  };
  el.oncontextmenu=e=>e.preventDefault();
  return {reset,get active(){return owner!==null}}

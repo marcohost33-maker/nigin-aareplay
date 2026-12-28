@@ -202,7 +202,7 @@ test('Tasten umbelegen, tauschen und zuruecksetzen', opt, async () => {
   await page.keyboard.press('p'); await klick('#tab1');
   const kappen = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#keys18 [data-key]')].map(b => [b.dataset.key, b.querySelector('kbd').textContent])));
   const anfang = await kappen(); assert.deepEqual([anfang.w, anfang.space, anfang.shift, anfang.arrowup], ['W', 'Leertaste', '⇧', '↑'], 'Tasten stehen schon vor dem ersten Umbelegen da');
-  assert.ok(Object.keys(anfang).length === 21 && Object.values(anfang).every(Boolean), 'jede Aktion zeigt ihre Taste');
+  assert.ok(Object.keys(anfang).length === 22 && anfang.b === 'B' && Object.values(anfang).every(Boolean), 'jede Aktion zeigt ihre Taste');
   await klick('[data-key=space]');
   await page.keyboard.press('1'); assert.match(await hinweis(), /fest vergeben/);
   await page.keyboard.press('j'); assert.match(await hinweis(), /Springen: J/);
@@ -382,6 +382,19 @@ test('Geraet pruefen: misst fertige Bilder, stellt das Spiel wieder her, bricht 
 });
 
 // axe-core findet nur einen Teil moeglicher Huerden (Namen, Rollen, Kontraste), das aber zuverlaessig bei jeder Aenderung.
+// Mit vorgestellter Uhr: jedes Bild der Grafikkarte kostet dreieinhalb Sekunden. Die Pruefung darf solche Geraete nicht auslassen.
+test('Geraet pruefen: auch bei dreieinhalb Sekunden je Bild steht hinter jeder Ansicht eine Zeit', opt, async () => {
+  const {page, problems, close} = await open({viewport: {width: 320, height: 240}});
+  const text = await page.evaluate(() => {
+    let vor = 0; const echt = performance.now.bind(performance); performance.now = () => echt() + vor; const lesen = WebGLRenderingContext.prototype.readPixels; WebGLRenderingContext.prototype.readPixels = function (...a) { vor += 3500; return lesen.apply(this, a); };
+    frame(); qa.act('p'); document.querySelector('#tab2').click(); document.querySelector('#start20').click();
+    for (let k = 0; k < 2000 && !document.querySelector('#check20').hidden; k++) { vor += 17; frame(); }
+    return document.querySelector('#text20').value;
+  });
+  assert.doesNotMatch(text, /nicht gemessen|unvollständig/, text); assert.equal((text.match(/ \(\d+\)$/gm) || []).length, modi().length * 3, text);
+  if (webgl) assert.ok(Number(text.match(/Leicht[^]*?Kiesweg  (\d+)/)[1]) >= 3500, text);
+  assert.deepEqual(problems, []); await close();
+});
 test('axe-core findet keine Verstoesse gegen WCAG A und AA', {...opt, skip: opt.skip || (axe ? false : 'axe-core nicht installiert')}, async () => {
   const {page, problems, close} = await open({viewport: {width: 900, height: 700}}); await page.evaluate(() => frame()); await page.evaluate(axe);
   const pruefe = async (wo, ziel) => {
@@ -491,4 +504,68 @@ test('Ohne JavaScript erklaert die Datei, was fehlt; ohne Vollbild-Funktion fehl
   const spiel = await open();
   const lage = await spiel.page.evaluate(() => { frame(); return [document.fullscreenEnabled === true, document.querySelector('#apFull').getClientRects().length > 0]; });
   assert.equal(lage[0], lage[1]); await spiel.close();
+});
+
+test('Laufen ohne Dauerdruck: weiterlaufen, lenken, uebernehmen, einrasten; im Spielstand und mit alten Staenden', opt, async () => {
+  const {page, problems, close} = await open(); await mitPad(page);
+  const klick = s => page.evaluate(s => document.querySelector(s).click(), s), run = n => page.evaluate(n => qa.run(n), n), modus = () => page.textContent('#apMode');
+  const lage = () => page.evaluate(() => { const p = probe(); return {x: p.hero.x, z: p.hero.z, v: p.hero.speed, h: p.hero.h, yaw: p.yaw, sneak: p.hero.sneak, dlg: p.dlg}; }), tempo = async (n = 20) => { await run(n); return (await lage()).v; };
+  // Ein ebenes freies Feld von 28 mal 28 Metern.
+  const mitte = await page.evaluate(() => { for (let x = -260; x < 260; x += 8) for (let z = -260; z < 260; z += 8) { const h = qa.height(x, z); let frei = true; for (let a = -14; a <= 14 && frei; a += 1) for (let b = -14; b <= 14 && frei; b += 1) frei = qa.valid(x + a, z + b) && Math.abs(qa.height(x + a, z + b) - h) < .08; if (frei && !qa.logs.some(l => Math.hypot(l.x - x, l.z - z) < 20)) return [x, z]; } return null; });
+  assert.ok(mitte, 'freies Feld'); const platz = () => page.evaluate(([x, z]) => { qa.here(x, z); qa.aim(0); }, mitte); await platz();
+  // Ein Druck genuegt, der Blick lenkt, ein zweiter haelt an.
+  await page.keyboard.press('b'); assert.ok(Math.abs(await tempo() - 4.05) < .1, 'laeuft von selbst'); assert.equal(await modus(), 'Läuft');
+  await page.keyboard.down('ArrowRight'); await run(40); await page.keyboard.up('ArrowRight'); await run(40); { const l = await lage(); assert.ok(l.yaw > 1 && Math.abs(l.h - l.yaw) < .1, 'Blick lenkt'); }
+  await page.keyboard.press('b'); assert.equal(await tempo(), 0, 'nochmals B haelt an');
+  // Eine gehaltene Richtung laeuft nach dem Loslassen weiter, der naechste eigene Schritt uebernimmt.
+  await platz(); await page.keyboard.down('a'); await run(5); await page.keyboard.press('b'); await run(5); await page.keyboard.up('a'); { const a = await lage(); assert.ok(await tempo() > 4); const b = await lage(); assert.ok(b.x < a.x - .5 && Math.abs(b.z - a.z) < .1, 'behaelt die Richtung nach links'); }
+  await page.keyboard.down('d'); await run(5); await page.keyboard.up('d'); assert.equal(await tempo(), 0, 'eigener Schritt uebernimmt');
+  // Ruhen, Pause und ein Hindernis halten an.
+  await platz(); await page.keyboard.press('b'); await run(5); await page.keyboard.press('r'); assert.equal(await tempo(), 0, 'Ruhen'); await page.keyboard.press('b'); await run(5); await page.keyboard.press('p'); await klick('#apGo'); assert.equal(await tempo(), 0, 'Pause');
+  await page.evaluate(([x, z]) => { while (qa.valid(x, z - .1)) z -= .1; qa.here(x, z); qa.aim(0); }, mitte); await page.keyboard.press('b'); await run(50); assert.equal(await modus() === 'Läuft', false, 'Hindernis'); assert.match(await page.textContent('#apNote'), /nicht weiter|seitlich/);
+  // Ohne Einrasten sprintet nur die gehaltene Taste, mit Einrasten schaltet ein Druck. Schleichen loest den Sprint ab.
+  await platz(); await page.keyboard.press('b'); await page.keyboard.press('Shift'); assert.ok(await tempo() < 4.2, 'ohne Einrasten kein Sprint'); await page.keyboard.down('Shift'); assert.ok(await tempo() > 7, 'gehalten schon'); await page.keyboard.up('Shift');
+  await page.keyboard.press('p'); await klick('#latch22'); assert.equal(await page.getAttribute('#latch22', 'aria-pressed'), 'true'); await klick('#apGo'); await platz();
+  await page.keyboard.press('b'); await page.keyboard.press('Shift'); assert.ok(await tempo() > 7, 'eingerastet'); assert.equal(await modus(), 'Läuft · Sprint'); await page.keyboard.press('Shift'); assert.ok(await tempo() < 4.2, 'und wieder aus');
+  await page.keyboard.press('Shift'); await page.keyboard.press('c'); assert.ok(await tempo() < 1.6, 'Schleichen geht vor'); await page.keyboard.press('Shift'); assert.ok(await tempo() > 7 && !(await lage()).sneak, 'Sprint beendet das Schleichen'); await page.keyboard.press('Shift'); await page.keyboard.press('b');
+  // Gamepad: Steuerkreuz nach unten laeuft weiter, RB rastet ein.
+  await platz(); await run(3); await page.evaluate(() => druck(13)); assert.ok(Math.abs(await tempo() - 4.05) < .1, 'Steuerkreuz'); await page.evaluate(() => druck(5)); assert.ok(await tempo() > 7, 'RB'); await page.evaluate(() => { druck(5); druck(13); }); assert.equal(await tempo(), 0);
+  // Steuerfeld: loslassen laeuft weiter, antippen haelt an. Ein kleiner Ausschlag rastet nicht ein.
+  await page.evaluate(() => { if (!document.querySelector('#apHud').classList.contains('touch')) document.querySelector('#apTouch').click(); }); await platz();
+  const feld = async (dx, dy) => { const r = await page.locator('#apPad').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await page.mouse.move(x, y); await page.mouse.down(); if (dx || dy) await page.mouse.move(x + dx * r.width, y + dy * r.height); await run(3); await page.mouse.up(); };
+  await feld(0, -.45); assert.ok(await tempo() > 7, 'Steuerfeld eingerastet'); await feld(0, 0); assert.equal(await tempo(), 0, 'antippen haelt an'); await feld(0, -.13); assert.equal(await tempo(), 0, 'kleiner Ausschlag');
+  // Getauscht liegt das Feld zum Laufen rechts.
+  await page.keyboard.press('p'); await klick('#padsSwap21'); await klick('#apGo'); const [lauf, blick] = [await page.locator('#apPad').boundingBox(), await page.locator('#apCam').boundingBox()]; assert.ok(lauf.x > blick.x + 200, 'Steuerfelder getauscht'); assert.match(await page.getAttribute('#apPad', 'aria-label'), /rechter/);
+  // Spielstand: die niedrigste Fassung, die alles fasst. Aeltere Dateien duerfen B anders belegt haben.
+  const lies = await page.evaluate(async () => {
+    const f = async (map, revision) => { const b = {...qa.save13(), revision, map}; try { return (await qa.decode13(new File([await qa.encode8(b)], 'a.json'))).map; } catch (e) { return e.message; } }, stand = () => { const b = qa.save13(); return {rev: b.revision, map: b.map}; };
+    const r = {jetzt: stand()}; qa.useMapping20({keys: [], codes: [], pads: [], latch: true}); r.nur = stand(); qa.useMapping20({keys: [], codes: [], pads: []}); r.standard = stand();
+    const alt = {keys: [['f', 'b']], codes: [], pads: [['f', 13], ['g', -1]]}; r.alt = await f(alt, 4); qa.useMapping20(r.alt); r.danach = stand(); r.rund = await f(r.danach.map, 6);
+    r.falsch = [await f({keys: [], codes: [], pads: [], latch: true}, 5), await f({keys: [], codes: [], pads: [], latch: 1}, 6), await f({keys: [['f', 'b']], codes: [], pads: []}, 6), await f({keys: [['f', 'b'], ['b', 'b']], codes: [], pads: []}, 6)];
+    const tasten = ['w', 's', 'a', 'd', 'shift', 'b', ' ', 'e', 'x', 'c', 'q', 'g', 'm', 'f', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'r', 't', 'h', 'v'], fern = tasten.map((k, i) => [k, i ? tasten[i - 1] : 'v']); r.gross = (await qa.encode8({...qa.save13(), revision: 6, map: {keys: fern, codes: fern.map(([, v], i) => ['NumpadSubtract' + i, v]), pads: r.danach.map.pads, sticks: true, latch: true}})).length;
+    return r;
+  });
+  assert.deepEqual([lies.jetzt.rev, lies.jetzt.map.latch, lies.jetzt.map.sticks], [6, true, true]); assert.deepEqual([lies.nur.rev, lies.nur.map.sticks], [6, undefined]); assert.deepEqual([lies.standard.rev, lies.standard.map], [3, undefined]);
+  assert.deepEqual(lies.alt, {keys: [['f', 'b']], codes: [], pads: [['f', 13], ['g', -1]]}, 'alter Stand laedt'); assert.equal(lies.danach.rev, 6); assert.deepEqual(new Map(lies.danach.map.keys).get('b'), 'f', 'Weiterlaufen bekommt die frei gewordene Taste'); assert.deepEqual(new Map(lies.danach.map.pads).get('b'), 10); assert.deepEqual(lies.rund, lies.danach.map);
+  assert.deepEqual(lies.falsch, Array(4).fill('Ungültige Tastenbelegung.')); assert.ok(lies.gross < 2048, 'groesste Datei ' + lies.gross);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Automatische Aufloesung: hilft sie nicht, kommt das scharfe Bild zurueck; feste Wahl bleibt fest', opt, async () => {
+  const {page, problems, close} = await open({viewport: {width: 1000, height: 600}, hasTouch: false});
+  const zeit = (ms, sekunden) => page.evaluate(([ms, s]) => { for (let t = 0; t < s * 1000; t += ms) qa.timeSample(ms); frame(); const r = qa.reportTimes(); return {q: r.quality, breite: document.querySelector('#view').width, art: probe().renderer, art2: r.mode}; }, [ms, sekunden]);
+  const waehle = (id, v) => page.evaluate(([id, v]) => { const e = document.querySelector(id); e.value = v; e.dispatchEvent(new Event('change')); }, [id, v]);
+  const start = await zeit(16.7, 10); assert.deepEqual([start.q, start.art2, await page.inputValue('#apRes')], [1.25, 'auto', 'auto'], 'fluessig bleibt es beim besten Bild');
+  const klein = await zeit(60, 2.2); assert.ok(klein.q < 1 && klein.breite < start.breite * .8, 'langsam: kleiner gezeichnet ' + JSON.stringify(klein));
+  const besser = await zeit(16.7, 3); assert.equal(besser.q, klein.q, 'es half, also bleibt es');
+  await waehle('#apRes', '1.25'); await waehle('#apRes', 'auto'); assert.equal((await zeit(33.3, 12)).q, 1.25, 'immer 30 Bilder: das scharfe Bild kommt zurueck');
+  await waehle('#apRes', '1.25'); for (let k = 0; k < 6; k++) assert.equal((await zeit(60, 1.3)).q, 1.25, 'feste Wahl, auch nicht als Versuch');
+  if (webgl) {
+    // Drei sehr lange Bilder: Versuch mit der CPU. Er bleibt nur, wenn sie schneller ist, und wird nach zehn Sekunden gegengeprueft.
+    assert.equal((await zeit(300, 1.6)).art, 'cpu', 'Versuch'); assert.equal((await zeit(290, 5)).art, 'light', 'half nicht');
+    await waehle('#apRenderer', 'light'); await waehle('#apRenderer', 'auto'); assert.equal((await zeit(300, 1.6)).art, 'cpu'); assert.equal((await zeit(30, 6)).art, 'cpu', 'half');
+    let gegenprobe = false; for (let k = 0; k < 30 && !gegenprobe; k++) gegenprobe = (await zeit(30, .6)).art === 'light'; assert.ok(gegenprobe, 'Gegenprobe mit WebGL'); assert.equal((await zeit(17, 30)).art, 'light', 'WebGL ist jetzt schnell genug');
+    await waehle('#apRenderer', 'full'); assert.equal((await zeit(300, 3)).art, 'full', 'fester Grafikmodus');
+  }
+  assert.deepEqual(problems, []); await close();
 });

@@ -5,7 +5,7 @@
 <div id="keys18"></div>
 </details>
 <details id="padMap20"><summary>Gamepad umbelegen</summary>
-<p>Aktion wählen, dann den Knopf am Gamepad drücken. Die Namen gelten für einen Xbox-Controller. Links läufst du, rechts schaust du dich um. Beides lässt sich tauschen. Start pausiert.</p>
+<p>Aktion wählen, dann den Knopf am Gamepad drücken. Die Namen gelten für einen Xbox-Controller. Start pausiert. Der Tausch gilt für beide Sticks und für die Steuerfelder auf dem Bildschirm.</p>
 <div class="apSettings"><button id="padsSwap21" aria-pressed="false">Sticks tauschen · <span id="swapState21">Aus</span></button><button id="padsReset20">Standard</button></div>
 <p role="status" id="padNote20"></p>
 <div id="pads20"></div>
