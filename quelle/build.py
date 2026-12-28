@@ -1,4 +1,4 @@
-# Baut NIGIN_Aareplay_R18.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
+# Baut NIGIN_Aareplay_R19.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
 #   python quelle/build.py             schreibt die Spieldatei neu
 #   python quelle/build.py --pruefen   vergleicht den Neubau Byte fuer Byte, schreibt nichts (Exit 1 bei Abweichung)
 # Danach: node tools/pruefen.mjs schreiben   erneuert SHA256SUMS.txt
@@ -14,7 +14,7 @@ def edit(s,x,y):
  if s.count(x)!=1:raise ValueError((s.count(x),x[:90]))
  return s.replace(x,y)
 head,a=a.split('<body>',1)
-head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R18 · Freies Aaretal</title>',head)
+head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R19 · Freies Aaretal</title>',head)
 head=head[:head.index('<style')] 
 a,js=a.split("<script>'use strict';",1)
 js="'use strict';"+js.split('\n})();\n\n(function(){\n \'use strict\';\n const photo=')[0]
@@ -80,6 +80,9 @@ js=edit(js,'function append(data){for(let i=0;i<data.length;i+=9){const x=data[i
    }else transform(data)
   }
   function transform(data){for(let i=0;i<data.length;i+=9){const x=data[i],''')
+# Planned paws also lead the fox through a jump: they tuck, reach and land without a cut.
+js=edit(js,'const rawPlan=motion&&!air&&contacts?.[i]','const rawPlan=motion&&contacts?.[i]')
+js=edit(js,'clamp(input.pitch,-.22,.22)','clamp(input.pitch,-.45,.45)')
 js=edit(js,'{mesh,pose,solve,vertexCount:count','{mesh,pose,solve,indices,slots,pawSlots,vertexCount:count')
 js=edit(js,'indices,slots,pawSlots,vertexCount:count,byteLength:out.byteLength','indices,slots,pawSlots,vertexCount:count,byteLength:expanded.byteLength')
 exec(read('backend9.py'))
@@ -101,8 +104,8 @@ intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};w
 js=intro+'\n'+js
 head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
 head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
-html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript>Bitte lokal im Browser mit JavaScript öffnen.</noscript><script>'+js+'</script></body></html>'
-ziel=D.parent/'NIGIN_Aareplay_R18.html'
+html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>'+js+'</script></body></html>'
+ziel=D.parent/'NIGIN_Aareplay_R19.html'
 neu=html.encode('utf-8')
 if sys.argv[1:]:
  if not ziel.is_file() or ziel.read_bytes()!=neu:sys.exit('FEHLER   Neubau weicht von '+ziel.name+' ab')

@@ -76,11 +76,9 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
  }
  let delta=Number.isFinite(min)?clamp(.001-min,-.028,p.trailSupport?.068:.058):0;
  // All paws can be swinging during gallop even while the simulated body is
- // grounded. Resolve only actual penetrations. Never alter a jump or ladder pose.
- if(!Number.isFinite(min)&&p.trailSupport){
-  const low=Math.min(values[0],values[1],values[2],values[3]);
-  if(low<0)delta=Math.min(.028,.001-low)
- }
+ // grounded. A flat sole lies .0205 m above the ground it stands on in this pose: keep that
+ // height, so that the body does not drop and hop once per bound. Never alter a jump or ladder pose.
+ if(!Number.isFinite(min)&&p.trailSupport)delta=clamp(.001-Math.min(values[0],values[1],values[2],values[3]),.0205,.028);
  contactReport.shift=delta;
  for(let i=0;i<4;i++)contactReport.mins[i]=values[i]+delta;
 

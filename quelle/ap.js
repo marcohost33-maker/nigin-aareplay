@@ -1,4 +1,4 @@
-// Aareplay R18. Catlands R23.2u mesh, bind frames and linear skinning.
+// Aareplay R19. Catlands R23.2u mesh, bind frames and linear skinning.
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),norm=a=>{let d=Math.hypot(...a)||1;return a.map(v=>v/d)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],boneBind=i=>skinBind[i],digitWeights=m=>m;
 /*RIG*/
 /*RECORD*/
@@ -9,18 +9,24 @@ const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9),sc=
 function drawCat(p,raise=null,gpu=false,swingPass=0){
  const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=(p.sneak?.075:0)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
  tilt=p.climbing?-.33:p.air?-.14:.06*Math.sin(p.time*1.7);
- let fr=[skinFrame([0,.43+bias,-.22]),skinFrame([0,.46+bias+.004*Math.sin(p.time*4),0]),skinFrame([0,.43+bias,.24]),skinFrame([0,.62+bias,-.53],[0,1.62+bias,-.53+tilt])];
+ // Lean the whole trunk about its middle. The legs below keep their planted paws.
+ const lean=p.climbing?0:p.pitch||0,ls=Math.sin(lean),lc=Math.cos(lean),mid=.43+bias,bent=(y,z)=>[0,mid+(y-mid)*lc-z*ls,(y-mid)*ls+z*lc];
+ const trunk=(y,z)=>{const o=bent(y,z);return lean?skinFrame(o,[0,o[1]+lc,o[2]+ls]):skinFrame(o)},skull=bent(.62+bias,-.53);
+ let fr=[trunk(.43+bias,-.22),trunk(.46+bias+.004*Math.sin(p.time*4),0),trunk(.43+bias,.24),skinFrame(skull,[0,skull[1]+1,skull[2]+tilt+.5*ls])];
  for(let i=0;i<4;i++){
   let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,paw=p.paws?.[i],stance=paw?paw.stance:t<duty,r=paw?paw.u:stance?t/duty:(t-duty)/(1-duty);
-  let hip=[side*.145,.4+bias,.30*f],stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);
+  let hip=bent(.4+bias,.30*f),stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);hip[0]=side*.145;
   let px=paw?.x??side*.16;if(paw)z=paw.z;
   let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*Math.max(m,paw?.lift===.55?.55:0)*Math.sin(PI*r);
-  let y=.05+lift+(raise?raise[i]/sc:0)+(p.air?0:clamp(p.groundOffset(px*sc,z*sc)/sc,-.055,.055));
+  const up=.3*f*-ls,ground=clamp(p.groundOffset(px*sc,z*sc)/sc-up,-GAIT18.tilt,GAIT18.climb)+up;
+  let y=.05+lift+(raise?raise[i]/sc:0)+(p.air?0:ground);
+  // Landing on a slope: the uphill paws meet the ground before the body does.
+  if(p.air&&!p.climbing)y=Math.max(y,.05+clamp(p.groundOffset(px*sc,z*sc)/sc,0,GAIT18.climb));
   let foot=[px,y,z],dx=px-hip[0],dy=y-hip[1],dz=z-hip[2],len=Math.hypot(dy,dz)||1;
   let bow=Math.sqrt(Math.max(0,.23**2-(len/2)**2-dx*dx*.25)),knee=[(hip[0]+px)*.5,(y+hip[1])/2-f*dz*bow/len,(z+hip[2])/2+f*dy*bow/len];
   fr.push(skinDirectedFrame(hip,knee,4+3*i),skinDirectedFrame(knee,foot,5+3*i),skinFrame(foot))
  }
- let tail=[0,.48+bias,.4];
+ let tail=bent(.48+bias,.4);
  for(let i=0;i<6;i++){
   let phi=.49-.065*i+.18*Math.cos(p.time*2-i*.6),ang=Math.sin(p.time*2.65-i*.32)*(.21+i*.052);
   let next=[tail[0]+.145*Math.sin(ang)*Math.cos(phi),tail[1]+.145*Math.sin(phi),tail[2]+.145*Math.cos(ang)*Math.cos(phi)];
@@ -68,10 +74,10 @@ const jobs=apTrees.flatMap((t,i)=>[{x:apRoad(t.z+9),z:t.z+9,cat:false,area:xaSto
 const fresh=(x,z)=>({x,z,y:floorAt(x,z),h:.11,vy:0,speed:0,phase:0,vx:0,vz:0,air:false,rest:false,sneak:false,climbing:false,perch:null});
 let automatic=false,hero=fresh(apRoad(144),144),isCat=false,stage=0,clock=0,yaw=.48,pitch=.215,zoom=6.15,sense=0,msg=0,jump=0,climb=null,look=null,sx=0,sy=0,cx=0,cy=0,cameraSpeed=1,invertY=false,forcedTouch=false,enabled=true,sound=null,quiet=0,photo=false,resetPending=false;
 const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),tip=(s,t=2.4)=>{$('apNote').textContent=s;$('apNote').hidden=false;msg=clock+t};
-const touch=on=>{hud.classList.toggle('touch',on);$('apTouch').textContent=on?'Touch an':'Touch aus';$('apTouch').setAttribute('aria-pressed',on)};
+const touch=on=>{hud.classList.toggle('touch',on);$('apTouch').textContent=on?'Touch an':'Touch aus';$('apTouch').setAttribute('aria-pressed',on)}; // names stay fixed, aria-pressed carries the state
 function pose(p){
  let cs=Math.cos(p.h),sn=Math.sin(p.h);
- let base=logAt(p.x,p.z);let surface=(x,z)=>base||p.perch?p.y:floorAt(x,z),off=(x,z)=>clamp(surface(p.x+x*cs-z*sn,p.z+x*sn+z*cs)-p.y,-.09,.09);
+ let base=logAt(p.x,p.z);let surface=(x,z)=>base||p.perch?p.y:floorAt(x,z),off=(x,z)=>clamp(surface(p.x+x*cs-z*sn,p.z+x*sn+z*cs)-p.y,-.6,.6);
  return {...p,heading:p.h,time:clock,localVX:p.vx*cs+p.vz*sn,localVZ:-p.vx*sn+p.vz*cs,motion:true,sneak:p.sneak||p.rest,surface,groundOffset:p.perch?()=>0:off,trailSupport:!p.air&&!p.perch&&!base};
 }
 /*JOURNEY*/
@@ -81,7 +87,7 @@ function refresh(){
  const j=target(),d=j?dist(j,hero):0;
  const state=[isCat,!!hero.perch,following,hero.sneak,hero.rest,!!j].join();
  if(state!==hudState){
-  hudState=state;hud.classList.toggle('cat',isCat);$('apGuide').setAttribute('aria-pressed',following);
+  hudState=state;hud.classList.toggle('cat',isCat);$('apGuide').classList.toggle('on',following);
   label('scanLabel',j?'Spüren':'Blick');label('apGText',following?'Stopp':j?'Folgen':'Karte');label('apMode',hero.rest?'Ruhe':hero.sneak?'Leise':following?'Geführt':j?'Aareplay':'Freilauf');
   $('apWho').setAttribute('aria-label','Aareplay · '+(isCat?'Digi Cat':'Nigin')+' · Figur wechseln');
 
@@ -151,7 +157,7 @@ function act(k){
  if(k==='g'){toggleGuide();if(dlg.open)return}
  else if(k==='x'){
   if(hero.air||hero.perch||climb){tip('Zum Wechseln zuerst auf den Boden.');return}
-  isCat=!isCat;hero.paws=null;hero.bend=hero.cut=0;hero.duty=hero.runMix=undefined;r99Planner.reset();hero.rest=false;tip(isCat?'Digi Cat · klettert am Hochsitz':'Nigin · liest Fährten',1.65)
+  isCat=!isCat;hero.paws=null;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert am Hochsitz':'Nigin · liest Fährten',1.65)
  }else if(k==='e')special();
  else if(k===' '&&!climb)jump=.15;
  else if(k==='q'){if(!target()){yaw=hero.h;tip('Blick in Laufrichtung. Auf der Karte ein Ziel wählen.');return}sense=clock+8;guide();let q=trail[0]||target();if(q&&dist(hero,q)>1)yaw=Math.atan2(q.x-hero.x,hero.z-q.z);tip('Die Pfoten zeigen den Weg. Mein Ziel liegt '+(target()?Math.ceil(dist(hero,target()))+' m entfernt.':'hier.'),1.8)}
@@ -227,9 +233,9 @@ function step(dt){
   else if(!hero.perch)move(hero,(x*Math.cos(yaw)+z*Math.sin(yaw))*v*dt,(x*Math.sin(yaw)-z*Math.cos(yaw))*v*dt,dt);
   if(len>.25&&!hero.speed&&!hero.air&&!hero.perch&&clock>msg)tip(logAt(hero.x+Math.sin(yaw)*.25,hero.z-Math.cos(yaw)*.25)?'Spring über den Stamm oder lauf aussen vorbei.':'Hier geht es seitlich weiter.',1.3)
  }
- scoreLeap();if(isCat)planPaws(hero);
+ scoreLeap();hero.gait=isCat?GAIT18:FOX19;planPaws(hero);
  S.p=[hero.x,hero.y,hero.z];S.velocity=[hero.vx,hero.vz];S.heading=yaw;
- if(!isCat)r99Planner.step(pose(hero),dt);r100LifeTick(dt);refresh()
+ r100LifeTick(dt);refresh()
 }
 /*SICHT18*/
 /*NAVIGATION*/
@@ -241,7 +247,7 @@ function mesh(packed=false,omitCat=false){
  const fp=pose(hero);
  let actor;
  if(isCat)actor=omitCat?none9:drawCat(fp);
- else{fp.contacts=r99Planner.sample(fp);actor=r95FoxRig.mesh(fp,packed)}
+ else{fp.contacts=foxPaws19(fp);actor=r95FoxRig.mesh(fp,packed)}
  scratch.set(actor);let o=actor.length;
  for(let i=4;i<o;i+=9)scratch[i]+=80;
  function v(x,y,z,color){scratch[o++]=x;scratch[o++]=y;scratch[o++]=z;scratch[o++]=0;scratch[o++]=1;scratch[o++]=0;for(let a of color)scratch[o++]=a}
@@ -293,7 +299,7 @@ $('apSave').onclick=()=>{
 function forget(){revision++;pending=null;$('apLoad').textContent='Stand laden';$('apStatus').textContent='';$('apFile').value=''}
 $('apLoad').onclick=()=>{
  if(pending===null){$('apFile').click();return}
- logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.revision===3){hero=fresh(r.x,r.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];r99Planner.reset();refresh()}else quest13=r.marks<6;refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
+ logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.revision===3){hero=fresh(r.x,r.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];refresh()}else quest13=r.marks<6;refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
 };
 $('apFile').onchange=async e=>{
  let ticket=++revision;pending=null;$('apLoad').textContent='Stand laden';
@@ -344,11 +350,11 @@ function back(){
  clearDetour();
  flight=null;
  const z=station15(stage).z;
- hero=fresh(apRoad(z),z);trail=[];nextCheck=0;sense=clock+6;msg=0;climb=null;yaw=.09;pitch=.215;r99Planner.reset();zero();refresh()
+ hero=fresh(apRoad(z),z);trail=[];nextCheck=0;sense=clock+6;msg=0;climb=null;yaw=.09;pitch=.215;zero();refresh()
 }
 function fsUI(){
  let on=Boolean(document.fullscreenElement),label=on?'Vollbild verlassen':'Vollbild';
- $('apFull').title=label;$('apFull').setAttribute('aria-label',label);$('apFull').setAttribute('aria-pressed',on);$('apFS').textContent=label;$('apFS').setAttribute('aria-pressed',on);resize()
+ $('apFull').title=label;$('apFull').setAttribute('aria-pressed',on);$('apFS').title=label;$('apFS').setAttribute('aria-pressed',on);resize()
 }
 let screenAction='',exitAfterEntry=false;
 async function full(){
@@ -376,6 +382,8 @@ async function full(){
 }
 document.addEventListener('fullscreenchange',fsUI);
 $('apFull').onclick=$('apFS').onclick=full;
+// No dead button where the browser offers no fullscreen, as on many phones.
+$('apFull').hidden=$('apFS').hidden=!document.fullscreenEnabled;
 $('apWho').onclick=()=>act('x');$('apMenu').onclick=()=>menu();$('apClose').onclick=$('apGo').onclick=close;
 dlg.oncancel=e=>{e.preventDefault();if(waiting18){listen18(waiting18);return}close()};
 $('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;back();close()};

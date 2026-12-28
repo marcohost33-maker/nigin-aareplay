@@ -43,9 +43,14 @@ function faded18(x,y,z,bark){
  return f*ease18(-.1,.15,low)
 }
 // The CPU view drops whole triangles. Long bark strips need samples along their edges.
+// Nothing fades further than 1.6 m from the line of sight: a sphere around the triangle that
+// stays clear of it settles nearly all of them without touching the formula.
 function hidden18(X,Y,Z,U,V,T,L,H,Q,bark){
- const v=veil18,cx=(X+U+L)/3-v.ex,cy=(Y+V+H)/3-v.ey,cz=(Z+T+Q)/3-v.ez,far=Math.hypot(v.x-v.ex,v.y-v.ey,v.z-v.ez)+4;
- if(cx*cx+cy*cy+cz*cz>far*far)return false;
+ const v=veil18,cx=(X+U+L)/3-v.ex,cy=(Y+V+H)/3-v.ey,cz=(Z+T+Q)/3-v.ez;
+ const ax=v.x-v.ex,ay=v.y-v.ey,az=v.z-v.ez,u=clamp((ax*cx+ay*cy+az*cz)/Math.max(ax*ax+ay*ay+az*az,.01),0,1.06);
+ const ox=cx-ax*u,oy=cy-ay*u,oz=cz-az*u,px=X-v.ex-cx,py=Y-v.ey-cy,pz=Z-v.ez-cz,qx=U-v.ex-cx,qy=V-v.ey-cy,qz=T-v.ez-cz,sx=L-v.ex-cx,sy=H-v.ey-cy,sz=Q-v.ez-cz;
+ const reach=1.601+Math.sqrt(Math.max(px*px+py*py+pz*pz,qx*qx+qy*qy+qz*qz,sx*sx+sy*sy+sz*sz));
+ if(ox*ox+oy*oy+oz*oz>reach*reach)return false;
  if(faded18(cx+v.ex,cy+v.ey,cz+v.ez,bark)>.35)return true;
  for(let k=0;k<1;k+=.25){
   const j=1-k;

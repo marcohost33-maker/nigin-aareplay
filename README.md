@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R18.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R18 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R19.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R19 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
@@ -50,9 +50,10 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 ## Was es ist und was (noch) nicht
 
 - Die Landschaft ist an die Aare angelehnt, aber frei modelliert. Es sind keine Geodaten, Fotos oder fremden Bilder eingebaut.
-- **Keine Gerätetests:** R18 ist nur in Chromium mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt.
-- **Pfoten der Katze:** Eine tragende Pfote bleibt jetzt liegen, statt beim Wenden und Anhalten mitzugleiten (Zahlen unten). Dafür hebt die Katze ihre Pfoten früher: Beim Wenden stehen etwa 14 % weniger Pfoten am Boden als in R17, und in rund 5 % der Bilder berührt keine den Boden (R17: 3 %). Eine schwingende Pfote kann knapp über dem Boden weiterhin schnell wandern.
-- **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Gelände, Häuser und Zäune können das Tier weiterhin kurz verdecken.
+- **Keine Gerätetests:** R19 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt.
+- **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. In 3 bis 5 % der Bilder berührt keine den Boden.
+- **Hang:** Der Rumpf neigt sich in Laufrichtung mit, aber nicht seitlich. Quer zum steilen Hang gleichen allein die Beine aus.
+- **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Über Gelände steigt sie hinweg. Häuser und Zäune können das Tier weiterhin kurz verdecken.
 - Das Spiel erzeugt auf Wunsch eine kleine Datei mit deinen Uferzeichen für das *Uferbuch*. Dieses Begleitheft gehört nicht zu diesem Repository.
 
 ## Datenschutz
@@ -67,7 +68,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-cea113320b255595d9c212934bfe090ae42a88abdf1cb16bf78f77cd2e541fcd  NIGIN_Aareplay_R18.html
+5895b585b82e853db69ecb3dc5946a67394369781a68834eb10843b0a8609b5c  NIGIN_Aareplay_R19.html
 ```
 
 ## Bauen und prüfen
@@ -78,32 +79,38 @@ Die Spieldatei entsteht aus den Quellen in `quelle/`. Der Bau braucht nur Python
 python quelle/build.py --pruefen          # Neubau ist Byte für Byte gleich, schreibt nichts
 node tools/pruefen.mjs                    # Content-Security-Policy und Prüfsumme
 node --test "tests/module/test_*.mjs"     # Rechenmodule, ohne Browser
-node --test tests/browser.test.mjs        # Spieldatei in Chromium (braucht das Paket playwright)
+node --test tests/browser.test.mjs        # Spieldatei im Browser (braucht das Paket playwright)
 ```
 
 - Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme.
 - `tests/module/test_schritt.mjs` lädt Schrittplaner und Sichtkorridor direkt aus `quelle/`. Die übrigen Dateien in `tests/module/` sind herausgelöste Rechenmodule (Steuerfelder, Projektion, Wegsuche, Spielmodus). `kontakt.mjs` und `plant16.mjs` beschreiben zum Teil den älteren Schrittplaner bis R17. Sie prüfen Rechenregeln, nicht die Spieldatei.
-- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, liegende Standpfoten beim Wenden, Halten und Springen sowie freie Sicht und ruhige Kamera am Hochsitz. Jede Netzanfrage zählt als Fehler. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
-- `node tests/messen.mjs gang wenden 300 364` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabelle aus. Mit `AARE_FILE=<pfad>` misst der Gang-Teil auch eine ältere Fassung.
+- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten und Springen, die Schrittfolge beim Schleichen, die Kamera im Gelände und am Hochsitz, die Bedienung auf vier Bildschirmgrössen mit normaler und 30 % grösserer Schrift, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
+- `node tests/messen.mjs gang wenden 420 444 fuchs`, `node tests/messen.mjs gelaende 25` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabellen aus. Mit `AARE_FILE=<pfad>` messen sie auch eine ältere Fassung.
 
-### Messwerte R17 und R18
+### Messwerte R18 und R19
 
-Je Zeile 64 zufällige Steuerfolgen mit zusammen 9600 Takten auf sechs Feldern von eben bis steil, Folgen 300 bis 363. Die Einstellungen des Schrittplaners standen vor dieser Messung fest. Ein Kontaktpaar ist dieselbe tragende Pfote in zwei Takten nacheinander.
+Je Zeile 24 zufällige Steuerfolgen mit zusammen 3600 Takten auf sechs Feldern von eben bis steil, Folgen 420 bis 443. Diese Folgen wurden beim Entwickeln nicht benutzt. Alle Lagen stammen aus dem gezeichneten Netz, nicht aus den Angaben des Schrittplaners. Chromium, Firefox und WebKit liefern in einer Stichprobe dieselben Werte.
 
-| Katze | Kontaktpaare | davon über 10 mm | über 100 mm | grösster Weg je Takt |
+| R18 → R19 | tragende Pfote rutscht über 10 mm | Sohle unter 1 cm Höhe wandert über 100 mm je Takt | Takte ohne tragende Pfote | tragende Sohle über (+) oder im (−) Boden, Extremwerte |
 |---|---|---|---|---|
-| Wenden | 15 457 → 13 263 | 900 → 0 | 279 → 0 | 237 → 9 mm |
-| Anhalten | 26 294 → 22 470 | 1032 → 0 | 563 → 0 | 577 → 10 mm |
-| Springen | 4896 → 4190 | 217 → 0 | 34 → 0 | 218 → 8 mm |
+| Nigin, Wenden | 86 → 0 | 89 → 0 | 10,4 → 4,6 % | −7 bis +4 → −7 bis 0 mm |
+| Nigin, Anhalten | 55 → 0 | 59 → 1 | 9,9 → 3,0 % | −7 bis +4 → −7 bis 0 mm |
+| Nigin, Springen | 33 → 0 | 28 → 0 | 18,1 → 5,1 % | −7 bis +3 → −7 bis 0 mm |
+| Digi Cat, Wenden | 0 → 0 | 15 → 1 | 5,0 → 4,7 % | −51 bis +42 → +1 bis +15 mm |
+| Digi Cat, Anhalten | 0 → 0 | 23 → 8 | 3,3 → 3,1 % | −49 bis +57 → +1 bis +7 mm |
+| Digi Cat, Springen | 0 → 0 | 6 → 0 | 5,1 → 4,9 % | −42 bis +42 → +1 bis +7 mm |
 
-Weil der neue Planer tragende Pfoten von sich aus festhält, zählt die Messung zusätzlich jede Pfote, deren Sohle zwei Takte lang unter 1 cm Höhe liegt, egal ob sie trägt. Dort sinken die Wege über 100 mm beim Wenden von 906 auf 70, beim Anhalten von 857 auf 44 und beim Springen von 180 auf 48.
+Nicht in der dritten Spalte steht der Takt der Landung, weil dort der ganze Körper noch fliegt (Digi Cat 10 → 11 Wege über 100 mm, Nigin 0 → 4).
 
-| Sicht am Hochsitz (384 Einstellungen je Baum) | Baum 1 | Baum 2 | Baum 3 |
-|---|---|---|---|
-| Katze ganz oder fast ganz verdeckt | 384 → 0 | 112 → 0 | 384 → 0 |
-| sichtbarer Anteil der Katze | 0,7 % → 88 % | 20 % → 88 % | 0 % → 91 % |
+| Kamera im Gelände (24 528 Einstellungen) | R18 | R19 |
+|---|---|---|
+| Auge im Boden oder weniger als 12 cm darüber | 242 | 0 |
+| Gelände verdeckt die Rumpfmitte | 230 | 3 |
+| tiefste Lage des Auges | 4,6 m unter der Wiese | 35 cm darüber |
 
-Die Bildzeit am Boden blieb im Vergleich mit Software-Rendering gleich (höchstens 3 % Unterschied). Am Hochsitz rechnen die leichte Ansicht bis zu einem Drittel und die CPU-Ansicht rund zwei Drittel länger als R17, vermutlich weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
+Am Hochsitz ist Digi Cat in allen 1152 geprüften Einstellungen zu sehen, im Mittel zu 88, 88 und 91 % (R17: in 880 ganz oder fast ganz verdeckt).
+
+Die Bildzeit am Boden liegt im Vergleich mit Software-Rendering bei R17 (höchstens 5 % Unterschied). Am Hochsitz rechnen die leichte Ansicht rund ein Viertel und die CPU-Ansicht rund ein Drittel länger als R17. Ein Versuch ohne Sichtkorridor zeigt, dass dieser davon nur 1 ms von 7 ms in der CPU-Ansicht ausmacht. Der Rest entsteht, weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 

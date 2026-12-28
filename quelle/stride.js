@@ -23,34 +23,45 @@ function trailFloor13(x,z){
  return h+(Math.abs(x-roadAt(z))<1.4?.04:0)
 }
 // Each foot has a fixed-step world target. Rendering can be repeated without advancing it.
+// Walk: lateral sequence, each hind paw lands a quarter before the fore paw of its own side.
+// Trot: diagonal pairs.
 function pawPhase(p,i){
- const offsets=[0,.5,.5,0],run=[0,.405,.49,-.085];
- return (1+p.phase/TAU+lerp(offsets[i],run[i],p.runMix||0))%1
+ const offsets=[0,.5,.5,0],run=gaitOf(p).run,walk=p.walkMix&&i>1?.25*p.walkMix:0;
+ return (1+p.phase/TAU+lerp(offsets[i],run[i],p.runMix||0)-walk)%1
 }
 function catRate14(speed){return clamp(14.7-speed,6,9)}
 // One source of truth for planner, skin and support solver: does this paw carry?
 function pawStands(p,i){
  return !p.air&&(p.paws?p.paws[i].stance:p.speed<.05||pawPhase(p,i)<(p.duty??.56))
 }
-// Hip-relative comfort zone of a planted paw, in body units. The two-link leg spans
-// .46; a paw that would leave the zone is lifted instead of being dragged along.
-const GAIT18={quick:.5,inner:.158,outer:.235,along:.28,leg:.452,step:.346,touch:.05,hurry:.1,look:6,slack:.03,settle:8};
+// One planner, two animals. Lengths are body units (times sc = metres), step/touch/hurry are per tick.
+// half, front, hind: paw at rest. hip, height: root of the leg above the paw. leg: reach of the two links.
+// tilt, climb: how far a paw follows ground below and above the body's own level.
+// inner, outer, along: comfort zone of a planted paw around its rest place. A paw that would leave
+// the zone is lifted instead of being dragged along. rise: how high a free paw is carried.
+const GAIT18={sc:1.63,half:.16,front:-.3,hind:.3,hip:.145,height:.35,crouch:.075,tilt:.055,climb:.11,leg:.452,near:.03,
+ inner:.158,outer:.235,along:.28,quick:.5,step:.346,touch:.05,hurry:.1,look:6,slack:.03,settle:8,rise:.04,
+ duty:.56,runCut:.19,run:[0,.405,.49,-.085],air:[-.387,.387],rate:catRate14,walkDuty:.12,lift:.095};
+const FOX19={sc:1,half:.22,front:-.39,hind:.53,hip:.22,height:.735,crouch:.09,tilt:.3,climb:.3,leg:.925,near:.05,
+ inner:.2,outer:.34,along:.44,quick:.5,step:.40,touch:.07,hurry:.1,look:6,slack:.03,settle:9,rise:.12,
+ duty:.56,runCut:.10,run:[0,.5,.5,0],air:[-.29,.43],rate:()=>9,walkDuty:.12,lift:.15};
+const gaitOf=p=>p.gait||GAIT18,homeX=(g,i)=>i%2?g.half:-g.half,homeZ=(g,i)=>i<2?g.front:g.hind;
 function pawReach(p,i,x,z,gy=0,slack=0){
- const side=i%2?1:-1,f=i<2?-1:1,out=(x-.16*side)*side,lon=z-.3*f;
- const drop=.35-(p.sneak?.075:0)-gy;
- return out<=GAIT18.outer+slack&&out>=-GAIT18.inner-slack&&Math.abs(lon)<=GAIT18.along+slack&&Math.hypot(x-.145*side,lon,drop)<=GAIT18.leg+slack*.1
+ const g=gaitOf(p),side=i%2?1:-1,out=(x-homeX(g,i))*side,lon=z-homeZ(g,i);
+ const drop=g.height-(p.sneak?g.crouch:0)-gy;
+ return out<=g.outer+slack&&out>=-g.inner-slack&&Math.abs(lon)<=g.along+slack&&Math.hypot(x-g.hip*side,lon,drop)<=g.leg+slack*.1
 }
 function pawBound(p,i,x,z,gy=0){
- const side=i%2?1:-1,f=i<2?-1:1,hx=.145*side,hz=.3*f,drop=.35-(p.sneak?.075:0)-gy;
- const r=Math.sqrt(Math.max(.01,(GAIT18.leg-.002)**2-drop*drop)),d=Math.hypot(x-hx,z-hz);
+ const g=gaitOf(p),side=i%2?1:-1,hx=g.hip*side,hz=homeZ(g,i),drop=g.height-(p.sneak?g.crouch:0)-gy;
+ const r=Math.sqrt(Math.max(.01,(g.leg-.002)**2-drop*drop)),d=Math.hypot(x-hx,z-hz);
  if(d>r){x=hx+(x-hx)*r/d;z=hz+(z-hz)*r/d}
- return [side*clamp(x*side,.16-GAIT18.inner,.16+GAIT18.outer),clamp(z,hz-GAIT18.along,hz+GAIT18.along)]
+ return [side*clamp(x*side,g.half-g.inner,g.half+g.outer),clamp(z,hz-g.along,hz+g.along)]
 }
 // Where should paw i land so that the hip path of the coming stance stays closest to it?
 // The body keeps its velocity, bends with the measured steering and closes the remaining
 // heading error at the real yaw rate. Result: world point of the touchdown in `wait` ticks.
 function pawLanding(p,i,wait,from,to){
- const side=i%2?1:-1,f=i<2?-1:1,nx=.16*side,nz=.3*f,sc=1.63,rate=catRate14(p.speed)/60;
+ const g=gaitOf(p),nx=homeX(g,i),nz=homeZ(g,i),sc=g.sc,rate=g.rate(p.speed)/60;
  const head=n=>{const a=Math.atan2(p.vx,-p.vz)+p.steer*n,err=wrap(a-p.h-p.steer*n);return p.h+p.steer*n+clamp(err,-rate*Math.abs(n),rate*Math.abs(n))};
  const path=n=>{const a=Math.atan2(p.vx,-p.vz)+p.steer*n*.5,k=p.speed*n/60/sc;return [Math.sin(a)*k,-Math.cos(a)*k]};
  const h=head(wait),c=Math.cos(h),s=Math.sin(h),[ox,oz]=path(wait),pts=[];
@@ -71,29 +82,47 @@ function pawLanding(p,i,wait,from,to){
 }
 const swingCurve=u=>(1-Math.cos(PI*u))/2;
 function pawPlace(p,foot,x,z,cs,sn){
- foot.x=x;foot.z=z;foot.wx=p.x+(x*cs-z*sn)*1.63;foot.wz=p.z+(x*sn+z*cs)*1.63
+ const sc=gaitOf(p).sc;foot.x=x;foot.z=z;foot.wx=p.x+(x*cs-z*sn)*sc;foot.wz=p.z+(x*sn+z*cs)*sc
 }
 function pawYaw(p,n){
- const m=catRate14(p.speed)/60*n,a=p.h+clamp(wrap(Math.atan2(p.vx,-p.vz)-p.h),-m,m);return [Math.cos(a),Math.sin(a)]
+ const m=gaitOf(p).rate(p.speed)/60*n,a=p.h+clamp(wrap(Math.atan2(p.vx,-p.vz)-p.h),-m,m);return [Math.cos(a),Math.sin(a)]
 }
-function pawLocal(foot,X,Z,cs,sn){
- const dx=(foot.wx-X)/1.63,dz=(foot.wz-Z)/1.63;return [dx*cs+dz*sn,-dx*sn+dz*cs]
+function pawLocal(p,foot,X,Z,cs,sn){
+ const sc=gaitOf(p).sc,dx=(foot.wx-X)/sc,dz=(foot.wz-Z)/sc;return [dx*cs+dz*sn,-dx*sn+dz*cs]
 }
 // Ground below a planted paw relative to the body, as far as the skin follows it.
-function pawGround(p,foot){return Number.isFinite(foot.wy)?clamp((foot.wy-p.y)/1.63,-.055,.055):0}
+// Measured from the shoulder or hip above the paw, which rises and sinks as the body leans.
+function pawRise(p,i,y){const g=gaitOf(p),up=hipRise19(p,i);return clamp((y-p.y)/g.sc-up,-g.tilt,g.climb)}
+function hipRise19(p,i){return -homeZ(gaitOf(p),i)*Math.sin(p.pitch||0)}
+function pawGround(p,i,foot){return Number.isFinite(foot.wy)?pawRise(p,i,foot.wy):0}
+// The body follows about three quarters of the slope under its feet, as walking animals do,
+// and comes level again in a jump, on a log and on a lookout.
+function leanBody19(p){
+ const g=gaitOf(p),flat=p.air||p.perch||p.climbing||logAt(p.x,p.z),at=z=>floorAt(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
+ const lean=flat?0:clamp(.75*Math.atan((at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc)),-.45,.45);
+ p.pitch=(p.pitch||0)+clamp((lean-(p.pitch||0))*.2,-.05,.05);if(Math.abs(p.pitch)<1e-4)p.pitch=0
+}
 function pawPlant(p,foot){foot.stance=true;foot.u=0;foot.wy=logAt(p.x,p.z)?NaN:floorAt(foot.wx,foot.wz)}
 function planPaws(p){
  const desired=clamp((p.speed-4.7)/2.65,0,1);
  p.runMix=(p.runMix??desired)+clamp(desired-(p.runMix??desired),-.13,.13);
- const duty=p.duty=.56-.19*p.runMix;
+ const g=gaitOf(p);
+ // Slow means walking: more paws down for longer. The change is tied to the step rate, so the
+ // clock of a hind leg slows down at most by half and never runs backwards.
+ if(p.speed>=.05){
+  const walk=p.walkMix||0,most=Math.min(4.9,p.speed/1.12)/30;
+  p.walkMix=walk+clamp(clamp((2.6-p.speed)/.8,0,1)-walk,-most,most)
+ }
+ const duty=p.duty=g.duty-g.runCut*p.runMix+g.walkDuty*p.walkMix;
+ leanBody19(p);
  if(p.perch||p.climbing){p.paws=null;p.bend=p.cut=0;return}
- const cs=Math.cos(p.h),sn=Math.sin(p.h),sc=1.63,moving=p.speed>=.05;
+ const cs=Math.cos(p.h),sn=Math.sin(p.h),moving=p.speed>=.05;
  let feet=p.paws;
  if(!feet){
   feet=p.paws=[];
   for(let i=0;i<4;i++){
    const foot=feet[i]={t:pawPhase(p,i),stance:true,off:0,u:0,lift:1};
-   pawPlace(p,foot,.16*(i%2?1:-1),.3*(i<2?-1:1),cs,sn);pawPlant(p,foot)
+   pawPlace(p,foot,homeX(g,i),homeZ(g,i),cs,sn);pawPlant(p,foot)
   }
  }
  if(p.air){tuckPaws(p,feet,cs,sn);return}
@@ -108,27 +137,27 @@ function planPaws(p){
   // Shorten the step on a tight turn. World displacement and controls are unchanged.
   p.cut=Math.max(Math.min(1,Math.abs(p.turn||0)/.14),(p.cut||0)-.125);
   p.bend=Math.max(clamp((Math.abs(p.turn||0)-.065)/.075,0,1),(p.bend||0)-.125);
-  const rate=Math.min(4.9,p.speed/1.12)/60;let extra=rate*GAIT18.quick*p.cut,gap=1,hold=0;
+  const rate=Math.min(4.9,p.speed/1.12)/60;let extra=rate*g.quick*p.cut,gap=1,hold=0;
   // Bring the next touchdown forward when the carrying legs run out of reach before it.
   for(let i=0;i<4;i++){
    const foot=feet[i],t=pawPhase(p,i);
    if(!foot.stance){gap=Math.min(gap,1-t);continue}
    const clock=(duty-t)/(rate+extra);let n=1;
-   while(n<=GAIT18.look&&n<clock&&pawReach(p,i,...pawLocal(foot,p.x+p.vx*n/60,p.z+p.vz*n/60,...pawYaw(p,n)),pawGround(p,foot),GAIT18.slack))n++;
-   hold=Math.max(hold,n>GAIT18.look?1e3:n>=clock?Math.max(n,clock+.5):n-1)
+   while(n<=g.look&&n<clock&&pawReach(p,i,...pawLocal(p,foot,p.x+p.vx*n/60,p.z+p.vz*n/60,...pawYaw(p,n)),pawGround(p,i,foot),g.slack))n++;
+   hold=Math.max(hold,n>g.look?1e3:n>=clock?Math.max(n,clock+.5):n-1)
   }
-  if(gap<1&&hold*(rate+extra)<gap)extra=Math.max(extra,Math.min((gap+1e-4)/Math.max(1,hold),GAIT18.hurry)-rate);
+  if(gap<1&&hold*(rate+extra)<gap)extra=Math.max(extra,Math.min((gap+1e-4)/Math.max(1,hold),g.hurry)-rate);
   p.phase=(p.phase+TAU*extra)%TAU
  }else p.bend=p.cut=0;
  const [cn,sm]=moving?pawYaw(p,1):[cs,sn];
- const pace=Math.min(4.9,Math.max(p.speed,.05)/1.12)/60*(1+GAIT18.quick*(p.cut||0));
+ const pace=Math.min(4.9,Math.max(p.speed,.05)/1.12)/60*(1+g.quick*(p.cut||0));
  for(let i=0;i<4;i++){
   const foot=feet[i],t=pawPhase(p,i);
   let landed=false;
-  const [ox,oz]=pawLocal(foot,p.x,p.z,cs,sn);
+  const [ox,oz]=pawLocal(p,foot,p.x,p.z,cs,sn);
   if(foot.stance){
    // Look one tick ahead, so that a paw leaves the ground before the leg is overstretched.
-   if(moving&&(foot.t>t+.3||t>=duty||!pawReach(p,i,...pawLocal(foot,p.x+p.vx/60,p.z+p.vz/60,cn,sm),pawGround(p,foot),feet.some((q,j)=>j!==i&&q.stance)?0:GAIT18.slack)&&!(foot.t>t))){
+   if(moving&&(foot.t>t+.3||t>=duty||!pawReach(p,i,...pawLocal(p,foot,p.x+p.vx/60,p.z+p.vz/60,cn,sm),pawGround(p,i,foot),feet.some((q,j)=>j!==i&&q.stance)?0:g.slack)&&!(foot.t>t))){
     foot.stance=false;foot.off=foot.t>t+.3?0:Math.min(foot.t,t);foot.u=0;foot.lift=1
    }else{foot.x=ox;foot.z=oz}
   }else if(moving&&t<foot.t-.3)landed=true;
@@ -141,9 +170,9 @@ function planPaws(p){
     wx=foot.wx+(wx-foot.wx)*k;wz=foot.wz+(wz-foot.wz)*k;foot.u=u
    }
    // A free paw never teleports: limit the world step, most of all just before touchdown.
-   const len=Math.hypot(wx-foot.wx,wz-foot.wz),free=clamp((landed?0:1-foot.u)*4,0,1),k=Math.min(1,lerp(GAIT18.touch,GAIT18.step,free)/(len||1));
+   const len=Math.hypot(wx-foot.wx,wz-foot.wz),free=clamp((landed?0:1-foot.u)*4,0,1),k=Math.min(1,lerp(g.touch,g.step,free)/(len||1));
    foot.wx+=(wx-foot.wx)*k;foot.wz+=(wz-foot.wz)*k;
-   const [x,z]=pawBound(p,i,...pawLocal(foot,p.x,p.z,cs,sn),clamp((floorAt(foot.wx,foot.wz)-p.y)/1.63,-.055,.055)+(landed?0:.04*Math.sin(PI*foot.u)));
+   const [x,z]=pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,floorAt(foot.wx,foot.wz))+(landed?0:g.rise*Math.sin(PI*foot.u)));
    pawPlace(p,foot,x,z,cs,sn);
    if(landed){pawPlant(p,foot)}
   }
@@ -153,30 +182,42 @@ function planPaws(p){
 }
 // In the air the paws travel to the jump pose and reach for the ground before landing.
 function tuckPaws(p,feet,cs,sn){
- const h=p.y-(logAt(p.x,p.z)?.y??floorAt(p.x,p.z));
+ const g=gaitOf(p),h=p.y-(logAt(p.x,p.z)?.y??floorAt(p.x,p.z));
  p.bend=p.cut=0;p.steer=0;p.way=undefined;
  for(let i=0;i<4;i++){
-  const foot=feet[i],f=i<2?-1:1,up=Math.min(1,(foot.air??(foot.stance?0:.095*foot.lift*Math.sin(PI*foot.u)/.092))+.2);
+  const foot=feet[i],up=Math.min(1,(foot.air??(foot.stance?0:.095*foot.lift*Math.sin(PI*foot.u)/.092))+.2);
   foot.air=p.vy<0?Math.min(up,clamp(h/.45,0,1)):up;foot.stance=false;foot.u=0;
-  pawPlace(p,foot,lerp(foot.x,.16*(i%2?1:-1),.2),lerp(foot.z,.387*f,.2),cs,sn)
+  pawPlace(p,foot,lerp(foot.x,homeX(g,i),.2),lerp(foot.z,g.air[i<2?0:1],.2),cs,sn)
  }
 }
 // Standing still: finish the running step, then bring stray paws home, one diagonal at a time.
 function settlePaws(p,feet,cs,sn){
- const home=i=>[.16*(i%2?1:-1),.3*(i<2?-1:1)];
+ const g=gaitOf(p),home=i=>[homeX(g,i),homeZ(g,i)];
  let busy=feet.some(q=>!q.stance);
  if(!busy)for(const pair of [[0,3],[1,2]]){
-  const stray=pair.filter(i=>{const [x,z]=home(i);return Math.hypot(feet[i].x-x,feet[i].z-z)>.03});
+  const stray=pair.filter(i=>{const [x,z]=home(i);return Math.hypot(feet[i].x-x,feet[i].z-z)>g.near});
   if(!stray.length)continue;
   for(const i of stray)Object.assign(feet[i],{stance:false,u:0,lift:.55});
   busy=true;break
  }
  for(let i=0;i<4;i++){
   const foot=feet[i];if(foot.stance)continue;
-  const [tx,tz]=home(i),u=Math.min(1,foot.u+1/GAIT18.settle),a=swingCurve(foot.u),b=swingCurve(u),k=a<1?(b-a)/(1-a):1;
+  // Too late in the swing to get home at walking pace: come down here, the next step brings it home.
+  let [tx,tz]=home(i);if(Math.hypot(tx-foot.x,tz-foot.z)*g.sc>(1-foot.u)*g.settle*g.step*.4){tx=foot.x;tz=foot.z}
+  const u=Math.min(1,foot.u+1/g.settle),a=swingCurve(foot.u),b=swingCurve(u),k=a<1?(b-a)/(1-a):1;
   pawPlace(p,foot,foot.x+(tx-foot.x)*k,foot.z+(tz-foot.z)*k,cs,sn);foot.u=u;
   if(u>=1){pawPlant(p,foot)}
  }
  // Neutral stance is mid-support for one diagonal: starting again needs no jump.
  if(!busy){p.phase=.28*TAU;for(let i=0;i<4;i++)feet[i].t=pawPhase(p,i)}
+}
+
+// The fox takes the planned paws as inverse-kinematics targets, body units are metres here.
+function foxPaws19(p){
+ const base=p.perch||logAt(p.x,p.z);
+ return p.paws&&p.paws.map(foot=>{
+  const stance=foot.stance&&!p.air,level=base?p.y:p.air?Math.max(p.y,floorAt(foot.wx,foot.wz)):stance&&Number.isFinite(foot.wy)?foot.wy:floorAt(foot.wx,foot.wz);
+  const lift=p.air?Math.max(0,.19*(foot.air??1)-level+p.y):stance?0:(FOX19.lift-.06*(p.walkMix||0))*foot.lift*Math.sin(PI*foot.u);
+  return {stance,target:[foot.x,.075+clamp(level-p.y,-.3,.3)+lift,foot.z]}
+ })
 }

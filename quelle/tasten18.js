@@ -27,7 +27,7 @@ function resetKeys18(arrows=false){
 function showKeys18(note=''){
  for(const [k] of actions18){
   const b=$('keys18').querySelector('[data-key="'+(k===' '?'space':k)+'"]'),on=waiting18===k;
-  b.querySelector('kbd').textContent=on?'…':hint18(k);b.classList.toggle('waits',on);b.setAttribute('aria-pressed',on)
+  b.querySelector('kbd').textContent=on?'…':hint18(k);b.classList.toggle('waits',on)
  }
  for(const el of document.querySelectorAll('[data-hint]')){const k=el.dataset.hint;el.textContent=k==='walk'?['w','a','s','d'].map(hint18).join(''):k==='space'&&hint18(' ')==='Leertaste'?'␣':hint18(k==='space'?' ':k)}
  for(const b of $('apGrid').children){const k=b.dataset.action;if(k)b.querySelector('kbd').textContent=hint18(k)}

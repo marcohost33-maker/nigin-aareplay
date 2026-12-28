@@ -6,7 +6,35 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R18.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R19.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R19 · gegenüber R18
+
+**Hinzugefügt**
+
+- Beide Tiere neigen den Rumpf mit dem Hang.
+- Beim Schleichen gehen beide Tiere im Schritt: zwei bis drei Pfoten am Boden, auf jede Hinterpfote folgt die Vorderpfote derselben Seite.
+- Browsertests für Nigins Pfoten, Kamera im Gelände, Schrittfolge, Bedienung auf vier Bildschirmgrössen, Grafikverlust und Ansicht ohne JavaScript. Der Prüflauf testet zusätzlich in Firefox und WebKit.
+
+**Geändert**
+
+- Nigin benutzt jetzt den Schrittplaner von Digi Cat mit eigenen Massen, auch im Sprung und bei der Landung. Bisher verlor der Fuchs bei jedem Sprung alle Fusspunkte.
+- In der CPU-Ansicht ist die Prüfung des Sichtkorridors doppelt so schnell, mit gleichem Ergebnis.
+
+**Behoben**
+
+- Auf steilen Wiesen konnte die Kamera bis 6 m unter dem Boden liegen; das Tier war dann nicht zu sehen.
+- Nigins Pfoten glitten beim Wenden bis 18 cm in einem Takt, und in jedem zehnten Takt trug keine Pfote. Beim Schleichen folgte auf jede Hinterpfote die Vorderpfote der falschen Seite.
+- Am Steilhang steckten Digi Cats tragende Pfoten bis 5 cm im Boden oder schwebten bis 6 cm darüber.
+- Beim Anhalten rückte eine fast gelandete Pfote in einem Takt bis 35 cm an ihren Platz. Vor der Landung am Hang tauchten Pfoten in den Boden.
+- Digi Cats Rumpf sackte in jeder kurzen Flugphase beim Rennen um 2 cm ab.
+- Ohne JavaScript, zum Beispiel in einer Dateivorschau, stand für immer *Das Ufer entsteht …*. Jetzt erklärt die Datei, was fehlt.
+- Der Vollbildknopf fehlt jetzt auf Geräten, die kein Vollbild anbieten. Vollbild, Touch und Folgen melden Vorleseprogrammen ihren Zustand nicht mehr doppelt.
+
+**Bekannte Grenzen**
+
+- Der Rumpf neigt sich nicht seitlich. Häuser und Zäune können das Tier kurz verdecken.
+- Noch keine Tests auf echten Telefonen und Tablets.
 
 ### R18 · gegenüber R17
 
@@ -23,7 +51,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 **Behoben**
 
-- Standpfoten der Katze glitten beim Wenden bis 24 cm und beim Anhalten bis 58 cm in einem Takt. Zahlen dazu stehen in der README.
+- Standpfoten der Katze glitten beim Wenden bis 24 cm und beim Anhalten bis 58 cm in einem Takt. Bei 192 Steuerfolgen sanken die Wege über 10 mm von 2149 auf 0.
 - Am Hochsitz sass die Kamera 1,6 m neben der Katze im Laub; die Katze war in 880 von 1152 geprüften Einstellungen verdeckt.
 - Bei steilem Blick verdeckten Baumkronen am Uferweg das Tier.
 - Ein Skriptfehler nach dem Start, zum Beispiel aus einer Browser-Erweiterung, zeigte fälschlich *Die 3D-Welt konnte nicht starten*.
@@ -31,7 +59,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 **Bekannte Grenzen**
 
-- Beim Wenden stehen etwas weniger Pfoten am Boden als in R17; Zahlen in der README.
+- Beim Wenden stehen etwas weniger Pfoten am Boden als in R17.
 - Noch keine Tests auf echten Telefonen und Tablets.
 
 ### R17 · gegenüber dem unveröffentlichten Stand R16
@@ -51,5 +79,5 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 **Bekannte Grenzen**
 
-- Pfoten können beim Wenden über den Boden rutschen. Zahlen dazu stehen in der README.
+- Pfoten können beim Wenden über den Boden rutschen.
 - Noch keine Tests auf echten Telefonen und Tablets.

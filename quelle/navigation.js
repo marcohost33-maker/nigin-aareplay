@@ -79,6 +79,14 @@ function toggleGuide(){
  following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
 let reach18=1,settle18=0;
+// Terrain between eye and animal lifts the eye until the line of sight to the middle of the
+// body, .45 m below the point it looks at, runs above the meadow. The ground is continuous, so the result needs no smoothing over time.
+function overHill19(tgt,dx,dz,high){
+ for(let k=1;k<=10;k++){
+  const s=k/10;high=Math.max(high,(floorAt(tgt[0]+dx*s,tgt[2]+dz*s)+.1+.25*s-tgt[1]+.45*(1-s))/s)
+ }
+ return high
+}
 function camera(dt){
  let f=zoom*(innerWidth/innerHeight<.8?1.33:1),co=Math.cos(pitch),tgt=[hero.x,hero.y+1.05,hero.z];
  let dx=-Math.sin(yaw),dz=Math.cos(yaw),span=f*co,hit=span;
@@ -93,6 +101,7 @@ function camera(dt){
  }
  let high=Math.sin(pitch)*f;const part=hit/span;
  high=Math.max(high*part,clamp((1-part)/.12,0,1)*(1.15+.5*(1-part)));
+ high=overHill19(tgt,dx*hit,dz*hit,high);
  let ey=[hero.x+hit*dx,tgt[1]+high,hero.z+hit*dz];
  updateVeil18(ey,tgt,dt);
  return {ey,tgt,mat:mul(persp(58*PI/180,vqAspect(),.09,1100),lookAt(ey,tgt))}
