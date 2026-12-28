@@ -101,8 +101,8 @@ test('Quer am Hang neigt sich der Rumpf mit, die talseitigen Pfoten bleiben am B
   assert.deepEqual(problems, []); await close();
 });
 
-// Folge 911 laeuft ueber eine Boeschung am Wegrand, an der sich der Rumpf stark neigt und die Huefte weit vom Boden wegfuehrt.
-test('Am steilen Wegrand reichen die Beine beider Tiere bis zum Boden', opt, async () => {
+// Folge 911 laeuft ueber eine Boeschung am Feldrand, an der sich der Rumpf stark neigt und die Huefte weit vom Boden wegfuehrt.
+test('An der steilen Boeschung reichen die Beine beider Tiere bis zum Boden', opt, async () => {
   const {page, problems, close} = await open();
   for (const tier of ['katze', 'fuchs']) {
     const m = await page.evaluate(gang, {art: 'wenden', von: 911, bis: 912, tier}), text = tier + ' ' + JSON.stringify(m);
