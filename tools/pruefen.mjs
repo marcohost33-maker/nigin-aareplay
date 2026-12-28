@@ -1,14 +1,17 @@
-// Prueft Content-Security-Policy und SHA256SUMS.txt. Ohne Abhaengigkeiten.
+// Prueft Content-Security-Policy, SHA256SUMS.txt und dass README.md und index.html Stand, Datei und Pruefsumme richtig nennen.
+// Ohne Abhaengigkeiten.
 //   node tools/pruefen.mjs             meldet Abweichungen (Exit 1)
-//   node tools/pruefen.mjs schreiben   rechnet die CSP von index.html und SHA256SUMS.txt neu
+//   node tools/pruefen.mjs schreiben   rechnet die CSP von index.html, SHA256SUMS.txt und die Angaben in README.md und index.html neu
 // Die CSP der Spieldatei setzt quelle/build.py; hier wird sie nur geprueft.
 import {createHash} from 'node:crypto';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const GAME = 'NIGIN_Aareplay_R17.html';
+const SPIEL = /^NIGIN_Aareplay_(R\d+)\.html$/, dateien = readdirSync(ROOT).filter(f => SPIEL.test(f));
+if (dateien.length !== 1) throw Error(`${dateien.length} statt 1 Spieldatei: ${dateien.join(', ')}`);
+export const GAME = dateien[0], STAND = GAME.match(SPIEL)[1];
 const META = /<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*>/g;
 const b64 = text => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
@@ -38,12 +41,18 @@ export function cspFehler(html) {
 }
 export const summe = () => `${createHash('sha256').update(readFileSync(join(ROOT, GAME))).digest('hex')}  ${GAME}\n`;
 
+// R23 ging mit der Pruefsumme von R22 in der README hinaus. Seither wird jede dieser Angaben mitgeprueft.
+export function angaben(text) {
+  return text.replace(/NIGIN_Aareplay_R\d+\.html/g, GAME).replace(/Version R\d+/g, `Version ${STAND}`).replace(/[0-9a-f]{64}  NIGIN_Aareplay_R\d+\.html\n/g, summe());
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const sums = join(ROOT, 'SHA256SUMS.txt'), index = join(ROOT, 'index.html');
   if (process.argv[2] === 'schreiben') {
     const html = readFileSync(index, 'utf8');
     writeFileSync(index, html.replace(/style-src '[^;]*'/, `style-src ${inline(html, 'style').join(' ')}`));
     writeFileSync(sums, summe());
+    for (const f of ['README.md', 'index.html']) writeFileSync(join(ROOT, f), angaben(readFileSync(join(ROOT, f), 'utf8')));
   }
   let bad = 0;
   for (const f of [GAME, 'index.html']) {
@@ -53,5 +62,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (readFileSync(sums, 'utf8') === summe()) console.log('ok       SHA256SUMS.txt');
   else { console.log('FEHLER   SHA256SUMS.txt'); bad++; }
+  for (const f of ['README.md', 'index.html']) {
+    const text = readFileSync(join(ROOT, f), 'utf8'), ok = text === angaben(text) && text.includes(GAME) && text.includes(`Version ${STAND}`) && (f !== 'README.md' || text.includes(summe()));
+    console.log(ok ? `ok       Angaben ${f}` : `FEHLER   Angaben ${f}: Stand, Dateiname oder Pruefsumme`); if (!ok) bad++;
+  }
   process.exitCode = bad ? 1 : 0;
 }

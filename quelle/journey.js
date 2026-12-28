@@ -23,7 +23,7 @@ function scoreLeap(){
 }
 const tabs=[...dlg.querySelectorAll('[role=tab]')];
 function selectTab(n,focus=false){
- if(n!==1)stopTest17();
+ if(n!==1){stopTest17();stopListen18()}
  activeTab=n;tabs.forEach((tab,i)=>{
   tab.tabIndex=n===i?0:-1;tab.setAttribute('aria-selected',n===i);$('sheet'+i).hidden=n!==i
  });
@@ -52,13 +52,13 @@ function journey(){
   name.textContent=['Kieselbank','Schilfsaum','Wehr'][i];
   status.textContent=count===2?'Geschafft':current?'Aktuell':count?'Pausiert':'Offen';
   for(let j=0;j<2;j++){let d=document.createElement('i');d.className=j<count?'done':'';dots.append(d)}
-  dots.setAttribute('aria-label',count+' von 2 Zeichen');
+  dots.setAttribute('role','img');dots.setAttribute('aria-label',count+' von 2 Zeichen');
   item.append(status,name,dots);box.append(item)
  }
  label('progress',stage+' / 6 Zeichen');label('bonus',logsCleared.size+' / 3');
- if(!quest13&&!waypoint)label('apStory',pin13?'Dein Ziel ist '+pin13.area+'. Mit G oder «Folgen» gehst du dorthin.':'Du kannst mit beiden Tieren überall an Land laufen. Über die zwei Stege kommst du ans andere Ufer. Auf der Flusskarte kannst du freiwillig die Uferzeichen starten.');
+ if(!quest13&&!waypoint)label('apStory',pin13?'Dein Ziel ist '+pin13.area+'. Mit '+press24('g','Folgen')+' gehst du dorthin.':'Du kannst mit beiden Tieren überall an Land laufen. Über die zwei Stege kommst du ans andere Ufer. Auf der Flusskarte kannst du freiwillig die Uferzeichen starten.');
  else if(waypoint)label('apStory','Zusatzroute zu Stamm '+(waypoint.bonus+1)+'. Mit «Folgen» weitergehen oder unten die Route beenden.');
- else if(stage<6)label('apStory',hero.perch?'Mit E absteigen, dann zu Nigin wechseln.':jobs[stage].cat?'Mit Digi Cat zur Leiter gehen und mit E hochklettern.':'Nigin nimmt am goldenen Zeichen die Fährte auf. G führt dich dorthin.')
+ else if(stage<6)label('apStory',hero.perch?'Mit '+press24('e','Abstieg')+' absteigen, dann zu Nigin wechseln.':jobs[stage].cat?'Mit Digi Cat zur Leiter gehen und mit '+press24('e','Klettern')+' hochklettern.':'Nigin nimmt am goldenen Zeichen die Fährte auf. '+press24('g','Folgen')+' führt dich dorthin.')
  else label('apStory','Alle Uferzeichen gefunden. '+(logsCleared.size===3?'Auch die drei Stammsprünge sind geschafft.':'Für die Zusatzaufgabe kannst du jetzt frei zurücklaufen.'))
 }
 function rasterInfo(){

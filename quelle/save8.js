@@ -1,4 +1,7 @@
-// Standalone save. Preserve the exact revision 1 wire format for R22A.
+// Standalone save. Preserve the exact revision 1 wire format for R22A. Revision 4 is revision 3 plus
+// a changed key or button mapping, revision 5 the same with the sticks swapped. A file always takes the
+// lowest revision that holds it, so older versions read what they can. Revision 6 adds walking on without
+// holding: its key, its button and the switch. Revision 7 adds the butterfly book.
 function body8(marks,bonus,animal){
  if(!Number.isInteger(marks)||marks<0||marks>6||!Number.isInteger(bonus)||bonus<0||bonus>7||!['fox','cat'].includes(animal))throw Error('Unbekannter Spielstand.');
  return {type:'NIGIN-Aareplay',revision:2,marks,bonus,animal}
@@ -37,24 +40,33 @@ $('apBackup').onclick=async()=>{
 function station15(n){
  const z=n?jobs[n-1].z+1:144;return {x:apRoad(z),z}
 }
-function stable15(){return !hero.perch&&!climb&&!hero.air&&!logAt(hero.x,hero.z)&&valid(hero.x,hero.z)}
+function stable15(){return !hero.perch&&!climb&&!hero.trunk&&!hero.air&&!logAt(hero.x,hero.z)&&!!free23(hero.x,hero.z)}
 function save13(){
+ const place=spot20(),map=mapping20(),book=book23.some(Boolean);
+ return map||book?{...place,revision:book?7:level22(map),...map&&{map},...book&&{falter:[...book23]}}:place
+}
+function spot20(){
  const b=body8(stage,[...logsCleared].reduce((m,i)=>m|(1<<i),0),isCat?'cat':'fox');
  if(!stable15()){
   const p=station15(stage);
   if(!valid(p.x,p.z)||logAt(p.x,p.z))throw Error('Bitte zuerst auf sicherem Boden landen.');
   return {...b,revision:3,...p,yaw:.09,quest:quest13}
  }
- return {...b,revision:3,x:hero.x,z:hero.z,yaw:wrap(yaw),quest:quest13}
+ // On a rock or a bough the place on the ground beside it is kept.
+ return {...b,revision:3,...free23(hero.x,hero.z),yaw:wrap(yaw),quest:quest13}
 }
 async function decode13(file){
- if(!file||file.size<1||file.size>512)throw Error('Unbekannte Dateigrösse.');
+ if(!file||file.size<1||file.size>2048)throw Error('Unbekannte Dateigrösse.');
  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
  let n;try{n=JSON.parse(raw)}catch{}
- if(n?.revision!==3)return decode8(file);
+ if(![3,4,5,6,7].includes(n?.revision))return decode8(file);
  const {x,z,yaw,quest}=n;
- if(!valid(x,z)||logAt(x,z)||!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI||typeof quest!=='boolean')throw Error('Ungültiger Ort oder Blickwinkel.');
- const b={...body8(n.marks,n.bonus,n.animal),revision:3,x,z,yaw,quest};
+ if(!open23(x,z)||logAt(x,z)||!free23(x,z)||!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI||typeof quest!=='boolean')throw Error('Ungültiger Ort oder Blickwinkel.');
+ const b={...body8(n.marks,n.bonus,n.animal),revision:n.revision,x,z,yaw,quest};if(n.revision>3&&(n.revision<7||'map' in n))b.map=checkMapping20(n.map,n.revision);
+ if(n.revision===7){
+  if(!Array.isArray(n.falter)||n.falter.length!==6||!n.falter.every(v=>Number.isInteger(v)&&v>=0&&v<=9999)||!n.falter.some(Boolean))throw Error('Ungültiges Falterbuch.');
+  b.falter=[...n.falter]
+ }
  if(raw!==await encode8(b))throw Error('Spielstand verändert oder beschädigt.');
  return b
 }

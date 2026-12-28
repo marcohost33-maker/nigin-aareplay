@@ -4,10 +4,16 @@ body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375r
 [hidden]{display:none!important}
 #view,#apHud,#apLoading,#apProblem,#apLook{position:fixed;inset:0;width:100%;height:100%;outline:none}
 #apLoading,#apProblem{display:grid;place-content:center;text-align:center;justify-items:center;background:radial-gradient(ellipse at center,#21534b,#0d282a);z-index:9;padding:22px}
+/* Without scripts the loading screen would promise a game that never comes. */
+.noScript{display:none;max-width:22em;margin:18px 0 0}
+noscript .noScript{display:grid;place-content:center;position:fixed;inset:0;z-index:10;max-width:none;margin:0;padding:max(24px,18vw);text-align:center;background:#103936}
+/* WebKit 26.6 aborts while loading this page without scripts as long as anything on it is position:fixed. The page does not scroll, so absolute looks the same. */
+@media (scripting:none){#apLoading .noScript{display:block}#apLoading small{display:none}#view,#apHud,#apLoading,#apProblem,#apLook,#softView,#apTypeProbe,noscript .noScript{position:absolute!important}}
 #apLoading h1{font-size:2.375rem;margin:6px 0 14px}
 #apLoading .ico{color:var(--gold);width:44px;height:44px}
 #apLook{touch-action:none;cursor:grab;background:linear-gradient(#00252d22,transparent 19%,transparent 72%,#001c264d)}
 #apLook:active{cursor:grabbing}
+button,#apPicture,summary{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 button,select,#apPicture,summary{font:inherit;font-weight:650;color:inherit;border:1px solid var(--line);border-radius:13px;background:#204742;min-height:46px;min-width:46px;padding:10px 13px;cursor:pointer;touch-action:manipulation;pointer-events:auto}
 button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,.sheet:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.55}
@@ -39,7 +45,7 @@ kbd{font:700 0.75rem system-ui;padding:3px 7px;border-radius:6px;color:#fff8e6;b
 #apMoves kbd{min-width:24px}
 #apMoves #ability,#apGo{background:linear-gradient(145deg,#ffe3a1,#ffc968);color:#203029;border-color:#ffdf91}
 #ability kbd{background:#5c390d21;color:#1f342e;border-color:#47522f55}
-#apMoves #apGuide[aria-pressed=true]{background:#286355;border-color:var(--mint)}
+#apMoves #apGuide.on{background:#286355;border-color:var(--mint)}
 dialog{--edge:22px;color:var(--paper);background:#102f2e;border:1px solid #cceadc55;box-shadow:0 22px 80px #001c20a0;padding:0;border-radius:24px;width:min(562px,calc(100vw - 2*var(--space) - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:100%;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#051f25a3;backdrop-filter:blur(6px)}
@@ -49,7 +55,7 @@ dialog header:after{content:"";background:linear-gradient(90deg,#102f2efc 1%,#10
 .titles,#apClose{z-index:1}#apClose{position:absolute;top:12px;right:12px;background:#102f2eea;padding:8px;border-radius:50%}
 h1{font:700 2.0rem/1.15 Georgia,serif;letter-spacing:-.6px;margin:4px 0 0}
 nav{display:flex;flex:none;padding:0 12px;border-bottom:1px solid var(--line);background:#163936}
-nav button{flex:1;font-size:0.875rem;white-space:nowrap;color:#c9dcd5;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:12px 4px}
+nav button{flex:1;font-size:0.875rem;color:#c9dcd5;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:12px 4px}
 nav button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
 .sheet{min-height:0;padding:18px var(--edge) 16px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#719288 #123431}
 .sheet:focus-visible{outline-offset:-3px}
@@ -86,7 +92,7 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 @media(max-width:865px){#apMission{min-width:210px}#apWho{padding-right:9px}#apWho .swap{margin:0}#apWho b,#apGoal{font-size:0.9375rem}.portrait{width:39px;height:39px}}
 @media(max-width:740px){#apBar{grid-template-columns:1fr auto;row-gap:7px}#apMission{grid-row:2;grid-column:span 2;justify-self:center;padding:7px 15px 8px 9px;min-width:min(260px,100%);gap:8px;border-radius:18px}#compass{width:36px;height:36px}#apDots{margin-top:4px}#apTools button{width:46px;height:46px}#apNote{font-size:0.8125rem;padding:6px 11px}}
 @media(max-width:530px){#apTools{gap:6px}dialog{--edge:14px;border-radius:18px}nav{padding:0 6px}nav button{font-size:0.75rem;padding:7px 1px}.sheet{padding-top:13px}.stops{gap:4px}.stop{font-size:0.75rem;padding:9px 6px}.challenge{gap:8px;padding:10px}h1{font-size:1.625rem}.sheet button,#apPicture{padding:9px 6px;font-size:0.8125rem}}
-@media(max-width:410px){#apWho{gap:5px}#apWho .swap{width:16px}nav button{white-space:normal;overflow-wrap:anywhere}.titles small{font-size:0.5625rem}.stops b{overflow-wrap:anywhere}#apArea{letter-spacing:1px}}
+@media(max-width:410px){#apWho{gap:5px}#apWho .swap{width:16px}.titles small{font-size:0.5625rem}.stops b{overflow-wrap:anywhere}#apArea{letter-spacing:1px}}
 @media(max-width:358px){#apWho .swap{display:none}#apWho small{font-size:0.5625rem}.portrait{width:34px;height:34px}#apBar,#apFoot{gap:6px}#apTools{gap:4px}.stop{font-size:0.6875rem}.stop em{font-size:0.625rem}}
 @media(max-height:490px){#apBar{top:max(6px,env(safe-area-inset-top))}#apFoot{bottom:max(6px,env(safe-area-inset-bottom))}#apWho small{display:none}#apWho{padding-block:4px}.portrait{width:34px;height:34px}#apKeys{display:none}#apMission{padding:6px 10px}#apNote{font-size:0.75rem}dialog{--edge:14px;max-height:94dvh}dialog header{height:54px}.titles small{display:none}h1{font-size:1.375rem;margin:0}#apClose{top:4px;right:8px}footer{padding:5px var(--edge)}#apGo{min-height:44px;padding:6px}.sheet{padding-block:12px}}
 @media(max-height:490px) and (max-width:740px){#apMission{grid-column:1/-1}#apMission #compass{display:none}#apMission small,#apGoal{display:inline;margin:0 4px}#apGoal{font-size:0.875rem}}
@@ -120,7 +126,9 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 /* Two independent thumb areas. On short screens each right-hand row holds two actions. */
 .hand,.actions{display:contents}
 .pad{display:none}
-#apMoves button{white-space:nowrap}
+/* A wide font or wide text spacing moves the label below its icon and then breaks it, instead of cutting it off. */
+#apMoves button{flex-wrap:wrap;justify-content:center}
+#apMoves button span{min-width:0}
 #apMoves #sneakKey[aria-pressed=true],#inverted[aria-pressed=true]{color:#103632;background:#acf0ce;border-color:#ebfff6}
 #apMoves #sneakKey[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
 #apMoves #sneakKey[aria-pressed=true] kbd{background:#163e3626}
@@ -131,19 +139,21 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
  #apMoves button{font-size:0.8125rem;min-height:44px;padding:8px 4px}
 }
 @media(max-width:440px){#apMoves button .ico{display:none}#apMoves button{font-size:0.75rem}}
-#apHud.touch{--pad:clamp(96px,min(27vw,18dvh),134px);--spaceB:clamp(7px,1.25dvh,12px)}
+#apHud.touch{--pad:clamp(128px,min(42vw,24dvh),176px);--cam:clamp(90px,min(29vw,17dvh),132px);--spaceB:clamp(7px,1.25dvh,12px)}
 .touch #apKeys,.touch #apMoves kbd{display:none}
 .touch #apMoves{display:flex;width:100%;align-items:flex-end;justify-content:space-between;gap:0}
 .touch .hand,.touch .actions{display:flex;flex-direction:column;gap:var(--spaceB)}
 .touch #leftHand{align-items:flex-start}
 .touch #rightHand{align-items:flex-end}
-.touch .actions{width:max(var(--pad),107px)}
+.touch #leftHand .actions{width:var(--pad);display:grid;grid-template-columns:1fr 1.45fr;gap:6px}
+.touch #rightHand .actions{width:max(var(--cam),107px)}
+.touch #apCam{--pad:var(--cam)}
 .touch #apMoves button{border-radius:17px;gap:5px;min-height:48px;font-size:0.8125rem;padding:7px 4px;touch-action:none}
 .touch #apMoves button .ico{height:18px;width:18px}
 .touch #apMoves .pressedKey{filter:brightness(1.25);outline:2px solid #fff9da}
-.touch #apMoves #leap{border-color:var(--gold);color:#fff3ce}
+.touch #apMoves #leap{border-color:var(--gold);color:#fff3ce;min-height:62px}
 .touch .pad{display:block;position:relative;pointer-events:auto;touch-action:none;width:var(--pad);height:var(--pad);border-radius:50%;border:2px solid #fff9ddba;box-shadow:var(--shadow),inset 0 0 18px #001e2580;background:radial-gradient(#26545188 35%,#0a332cd9 95%)}
-.pad span{position:absolute;inset:29%;border-radius:50%;background:linear-gradient(150deg,#fffef4,#ffe5a8);display:grid;place-items:center;color:#193f3b;box-shadow:0 3px 9px #00161091;pointer-events:none}
+.pad span{position:absolute;inset:32%;border-radius:50%;background:linear-gradient(150deg,#fffef4,#ffe5a8);display:grid;place-items:center;color:#193f3b;box-shadow:0 3px 9px #00161091;pointer-events:none}
 .pad .ico{width:57%;height:57%}
 #apCam span{background:linear-gradient(150deg,#f2fff3,#a0e6d4)}
 .pad .dial{position:absolute;width:100%;height:100%;fill:none;stroke:#ffffe6;stroke-width:2;stroke-linecap:round;pointer-events:none}
@@ -153,12 +163,15 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 @media(max-width:460px){
  .touch #apMoves button{flex-direction:column;font-size:0.75rem;gap:1px;padding:4px;min-height:46px}
  .touch #apMoves button .ico{display:block;width:17px;height:17px}
- .touch .actions{width:clamp(88px,23vw,102px)}
+ .touch #rightHand .actions{width:clamp(90px,29vw,120px)}
 }
 @media(max-height:546px),(orientation:landscape) and (max-height:670px){
- #apHud.touch{--pad:clamp(82px,25dvh,114px);--spaceB:6px}
- .touch .actions{width:clamp(100px,17vw,133px)}
- .touch #rightHand .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:clamp(156px,28vw,230px)}
+ #apHud.touch{--pad:clamp(112px,42dvh,172px);--cam:clamp(84px,28dvh,126px);--spaceB:6px}
+ /* Jump sits beside the camera field, where the thumb already is. */
+ .touch #rightHand{display:grid;grid-template:'a b' auto 'c c' auto 'd e' var(--cam)/1fr var(--cam);gap:6px}
+ #apHud.touch #rightHand .actions{display:contents}
+ .touch #apMoves #leap{min-width:clamp(76px,24dvh,104px);min-height:clamp(66px,23dvh,96px);border-radius:28px;align-self:end}
+ .touch #apMoves #ability{grid-column:1/-1}
  .touch #apMoves button{flex-direction:column;min-height:44px;font-size:0.75rem;line-height:1.18;padding:3px 2px;gap:2px}
  .touch #apMoves button .ico{display:block;width:16px;height:16px}
  .touch #apNote{max-width:min(40%,360px);font-size:0.75rem;padding:5px 8px}
@@ -205,11 +218,11 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 .readable #rightHand .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:112px}
 .readable .touch .actions{width:58px}
 .readable .touch .hand{gap:6px}
-.readable .touch #apMoves{--pad:clamp(76px,22dvh,112px);--spaceB:6px}
+.readable .touch #apMoves{--pad:clamp(92px,min(40vw,34dvh),150px);--spaceB:6px}
+.readable .touch #rightHand{--pad:clamp(76px,22dvh,112px)}
 .readable #apDialog[open]{display:block;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
 .readable #apDialog header{height:auto;min-height:70px;padding:12px 74px 12px 12px}
 .readable #apDialog nav{display:grid;grid-template-columns:1fr 1fr;padding:0}
-.readable #apDialog nav button{white-space:normal}
 .readable #apDialog .sheet{overflow:visible}
 .readable #apDialog .row{flex-wrap:wrap}
 .readable #apDialog :is(.apSettings,.stops,#logChoices,#apGrid,.stop){grid-template-columns:minmax(0,1fr)}

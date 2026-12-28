@@ -1,0 +1,13 @@
+
+#mapping18,#padMap20{margin:12px 0}
+#apDialog.pad21 :focus{outline:3px solid var(--gold);outline-offset:2px}
+#apDialog.pad21 .sheet:focus,#apDialog nav button:focus{outline-offset:-3px}
+#keys18,#pads20{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13.5em),1fr));gap:8px}
+#keys18 button,#pads20 button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;padding:7px 10px}
+#keys18 button span,#pads20 button span{min-width:0}
+#keys18 kbd,#pads20 kbd{margin-left:auto;min-width:26px;text-align:center;white-space:nowrap}
+#keys18 button.waits,#pads20 button.waits{border-color:var(--gold);background:#5a4517}
+#keyNote18,#padNote20{min-height:1.4em;color:#ffdc9c;font-weight:650}
+.touch.swap22 #apMoves{flex-direction:row-reverse}
+.touch.swap22 #leftHand{align-items:flex-end}
+.touch.swap22 #rightHand{align-items:flex-start}

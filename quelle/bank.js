@@ -36,7 +36,7 @@ const apWood=[];
  for(let i=0;i<21;i++){
   let z=69+i*4.2,x=apRoad(z)-(5+rand(i+217)*5);
   if(i%4===1)x=apRoad(z)+8+rand(i+91)*3;
-  r94bTree(x,z,6.3+rand(510+i)*7.4,510+i);apWood.push({x,z})
+  r94bTree(x,z,6.3+rand(510+i)*7.4,510+i);apWood.push({x,z,tall:6.3+rand(510+i)*7.4})
  }
  for(let i=0;i<1350;i++){
   let z=70+rand(i+734)*81,x=apRoad(z)+(i%2?1:-1)*(1.55+Math.pow(rand(i+8173),2)*6),y=r94bSurface(x,z),h=.115+rand(i+3998)*.38;

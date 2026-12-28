@@ -48,8 +48,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
  const values=contactReport.raw,stance=contactReport.stance;
  let min=Infinity,high=-Infinity;
  for(let i=0;i<4;i++){
-  let t=pawPhase(p,i);
-  stance[i]=!p.air&&(p.speed<.05||t<(p.duty??.56));
+  stance[i]=pawStands(p,i);
   let v=Infinity;
   for(let o of soleLists[i]){
    const i=o/3,j=o/9*4,x=vtx[i],y=vtx[i+1],z=vtx[i+2];
@@ -62,7 +61,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
     az+=w[k]*(r[8]*x+r[9]*y+r[10]*z+r[11])
    }
    const X=Math.fround(ax)*sc,Y=(Math.fround(ay)-.43)*sc,Z=Math.fround(az)*sc,lz=Y*sp+Z*cp;
-   const level=elevated?p.y:floorAt(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs));
+   const level=elevated?p.y:sole23(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs));
    v=Math.min(v,Math.fround(p.y+.43*sc+Y*cp-Z*sp)-level)
   }
   values[i]=v;
@@ -72,16 +71,16 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
  // Re-solve the four two-link chains at most once, then centre residual drift.
  if(!refitted){
   contactReport.spread=Number.isFinite(min)?high-min:0;
-  contactReport.refit=p.trailSupport&&high-min>.0055;
-  if(contactReport.refit)return values.map((y,i)=>stance[i]?clamp(high-y-.0015,0,.044):0)
+  // On level ground a sole reads -.0195 here and the shift below makes up for it. Bring every low paw at least
+  // there, even if it is the only one down, but never up to one that hangs out of reach.
+  contactReport.refit=p.trailSupport&&(high-min>.0055||min<-.025);
+  if(contactReport.refit){const aim=Math.max(-.0195,Math.min(high,.022)-.0015);return values.map((y,i)=>stance[i]?clamp(aim-y,0,.2):0)}
  }
  let delta=Number.isFinite(min)?clamp(.001-min,-.028,p.trailSupport?.068:.058):0;
  // All paws can be swinging during gallop even while the simulated body is
- // grounded. Resolve only actual penetrations. Never alter a jump or ladder pose.
- if(!Number.isFinite(min)&&p.trailSupport){
-  const low=Math.min(values[0],values[1],values[2],values[3]);
-  if(low<0)delta=Math.min(.028,.001-low)
- }
+ // grounded. A flat sole lies .0205 m above the ground it stands on in this pose: keep that
+ // height, so that the body does not drop and hop once per bound. Never alter a jump or ladder pose.
+ if(!Number.isFinite(min)&&p.trailSupport)delta=clamp(.001-Math.min(values[0],values[1],values[2],values[3]),.0205,.028);
  contactReport.shift=delta;
  for(let i=0;i<4;i++)contactReport.mins[i]=values[i]+delta;
 

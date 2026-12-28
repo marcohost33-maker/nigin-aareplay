@@ -1,0 +1,19 @@
+/* R23: sprint ring on the walking field. */
+.pad .rim23{stroke:#ffcf6a;stroke-width:18;opacity:.17}
+.pad.sprint .rim23{opacity:.5}
+.pad.sprint span{background:linear-gradient(150deg,#fff6d8,#ffb84d)}
+/* What the animals around you are up to. One row of the bar, so that nothing overlaps. */
+#lage23{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+#lage23:not(:has(>:not([hidden]))){display:none}
+#beute23,#wach23{display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 11px 3px 8px;border-radius:15px;background:var(--glass);border:1px solid #f0ffea45;box-shadow:var(--shadow);font-size:.8125rem;line-height:1.2;font-variant-numeric:tabular-nums}
+#beute23[hidden],#wach23[hidden]{display:none}
+#lage23 .ico{width:18px;height:18px;flex:none}
+#beute23 .ico{color:#ffd98a}
+#wach23{margin-left:auto;text-align:right}
+#wach23[data-mood=gelb]{border-color:#ffc861;color:#ffe3a6}
+#wach23[data-mood=rot]{border-color:#ff8d78;background:#6b1f1be6;color:#fff1ea}
+#wachPfeil23 path{fill:currentColor}
+#buch23{list-style:none;margin:8px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px}
+#buch23 li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;color:#c7dcd5;overflow-wrap:anywhere}
+#buch23 li.yes{border-left-color:var(--falter);color:#f4fff9}
+.readable #lage23{flex-wrap:wrap}

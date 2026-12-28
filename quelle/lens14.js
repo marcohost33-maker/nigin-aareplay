@@ -104,14 +104,16 @@ function mapKey14(e){
  e.preventDefault();return true
 }
 canvas14.onfocus=canvas14.onblur=()=>paint13();
+// The crosshair shows while keys or a gamepad aim with the centre of the map.
+const aimed14=()=>canvas14.matches(':focus-visible')||document.activeElement===canvas14&&dlg.classList.contains('pad21');
 function legend14(g){
  const v=lens14;
- if(v.k===1){if(canvas14.matches(':focus-visible')){g.save();g.strokeStyle='#173732';g.lineWidth=5;g.beginPath();g.arc(500,475,14,0,TAU);g.stroke();g.restore()}return}
+ if(v.k===1){if(aimed14()){g.save();g.strokeStyle='#173732';g.lineWidth=5;g.beginPath();g.arc(500,475,14,0,TAU);g.stroke();g.restore()}return}
  const m=v.k>=5?10:v.k>=2.5?20:50,w=m*v.k*1.25;
  g.save();g.fillStyle='#113c35ee';g.beginPath();g.roundRect(17,870,w+46,64,13);g.fill();
  g.fillStyle='#fff9dc';g.font='bold 25px system-ui';g.textAlign='center';g.fillText(m+' m',40+w/2,902);
  g.fillRect(40,916,w,4);g.fillRect(40,910,4,10);g.fillRect(36+w,910,4,10);
- if(canvas14.matches(':focus-visible')){
+ if(aimed14()){
   g.strokeStyle='#18332b';g.beginPath();g.arc(500,475,15,0,TAU);g.lineWidth=7;g.stroke();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()
  }
  g.restore()

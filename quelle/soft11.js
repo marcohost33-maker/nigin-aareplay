@@ -1,16 +1,16 @@
 // Shared scene and camera, optional CPU colour and inverse-depth buffers.
 // No game state lives in this renderer.
 const softCanvas=$('softView');
-let renderer=cpuOnly?'cpu':'auto',softOn=false,autoSlow=false,lateFrames=0,renderSwaps=0,cpuFailure=false;
+let renderer=cpuOnly?'cpu':'auto',softOn=false,autoSlow=false,renderSwaps=0,cpuFailure=false;
 const preferLight=()=>renderer==='light'||renderer==='auto'&&S.quality<1.3;
 const renderStatus=()=>cpuOnly||softOn?'cpu':xa25Active?'light':'full';
 function updateMode(){
- const note=cpuOnly?'CPU-Ansicht aktiv. WebGL steht hier nicht zur Verfügung.':cpuFailure?'CPU nicht verfügbar. WebGL bleibt aktiv.':renderer==='cpu'?'Direkte 3D-Ansicht mit vereinfachter Beleuchtung.':renderer==='auto'?(autoSlow?'CPU aktiv nach langen Bildpausen.':'Leicht, bei Ultra mit allen Details. Bei langen Pausen übernimmt die CPU.'):renderer==='light'?(xa25Failed?'Detail aktiv. Leicht ist nicht verfügbar.':'Einfachere Oberflächen und Spiegelungen.'):'Alle Materialien und Lichteffekte.';
+ const note=cpuOnly?'CPU-Ansicht aktiv. WebGL steht hier nicht zur Verfügung.':cpuFailure?'CPU nicht verfügbar. WebGL bleibt aktiv.':renderer==='cpu'?'Direkte 3D-Ansicht mit vereinfachter Beleuchtung.':renderer==='auto'?(autoSlow?'CPU aktiv, hier schneller als WebGL.':'Leicht, bei Ultra mit allen Details. Ist die CPU hier schneller, übernimmt sie.'):renderer==='light'?(xa25Failed?'Detail aktiv. Leicht ist nicht verfügbar.':'Einfachere Oberflächen und Spiegelungen.'):'Alle Materialien und Lichteffekte.';
  label('apRenderInfo',note)
 }
 $('apRenderer').onchange=e=>{
  if(cpuOnly){e.target.value='cpu';return}
- renderer=e.target.value;autoSlow=false;lateFrames=0;renderSwaps=0;
+ renderer=e.target.value;autoSlow=false;renderSwaps=0;pace22=pacer22();
  resetTimes();updateMode();label('apPerf','Die neue Einstellung gilt ab dem nächsten Bild.')
 };
 const cpuStats={hits:0,misses:0,bytes:0,groups:0,omitted:0,submitted:0};
@@ -22,7 +22,7 @@ const softDraw=(()=>{
  }
  let ctx=null,pixels,depth,frame,W=0,H=0,HW,HH,vp,eye,day,weather,tintR,tintG,tintB;
  const near=.09,cutA=new Float64Array(12),cutB=new Float64Array(12);
- let cells=null,links,tones,kind,rendered=0;
+ let cells=null,links,tones,kind,rendered=0,veiled18=false;
  const gust=new Float32Array(1024);
  const pack=(r,g,b)=>0xff000000|(Math.min(255,Math.max(0,b))<<16)|(Math.min(255,Math.max(0,g))<<8)|Math.min(255,Math.max(0,r));
  function shade(a,i,m){
@@ -130,6 +130,7 @@ const softDraw=(()=>{
  function face(a,i,j,k,rgb,m){
   const f=vp;
   let X=a[i],Y=a[i+1],Z=a[i+2],U=a[j],V=a[j+1],T=a[j+2],L=a[k],H=a[k+1],Q=a[k+2];
+  if(veiled18&&fades18[m]&&a===master&&hidden18(X,Y,Z,U,V,T,L,H,Q,m===10))return;
   if(m===2&&a===master){
    // Closed crown meshes have outward winding. Reject back faces of
    // those local canopies only. Double-sided blades and bark are retained.
@@ -158,7 +159,7 @@ const softDraw=(()=>{
  }
  function horizon(cam){
   let axis=norm(sub(cam.tgt,cam.ey)),angle=Math.atan2(axis[0],-axis[2]);
-  const f=.554309*2/H,slope=axis[1]/Math.sqrt(Math.max(.001,1-axis[1]*axis[1]));
+  const f=cam.tan*2/H,slope=axis[1]/Math.sqrt(Math.max(.001,1-axis[1]*axis[1]));
   const mid=HH+slope/f;
   for(let y=0;y<H;y++){
    let t=Math.min(1,Math.max(0,(mid-y)*f*1.7));
@@ -191,9 +192,9 @@ const softDraw=(()=>{
    ready=true
   }
   const forward=norm(sub(cam.tgt,eye)),right=norm(cross(forward,[0,1,0])),up=cross(right,forward);
-  const pitch=.554309051/HH,xStep=right[0]*pitch,zStep=right[2]*pitch,phase=S.time*10;
+  const pitch=cam.tan/HH,xStep=right[0]*pitch,zStep=right[2]*pitch,phase=S.time*10;
   const cs=Math.cos(hero.h),sn=Math.sin(hero.h);
-  const shadow=.57*(1-.88*clamp((hero.y-floorAt(hero.x,hero.z))/1.55,0,1));
+  const shadow=.57*(1-.88*clamp((hero.y-shade23(hero))/1.55,0,1));
   for(let y=0;y<H;y++){
    const v=(HH-y-.5)*pitch,baseX=forward[0]+v*up[0],baseZ=forward[2]+v*up[2];
    for(let x=0,i=y*W;x<W;x++,i++){
@@ -233,7 +234,8 @@ const softDraw=(()=>{
   if(weather)for(let i=0;i<1024;i++)gust[i]=Math.sin(i*.006135923+S.time);
   // Only reuse static colour/depth/material before water, contact shadows and life.
   // Two equal views first, so walking does not allocate a new bitmap every frame.
-  const key=weather||bypassCache?null:[W,H,day,...eye,...cam.tgt,...vp];
+  veiled18=veil18.leaves>0||veil18.bark>0;
+  const key=weather||bypassCache?null:[W,H,day,veil18.leaves,veil18.bark,...eye,...cam.tgt,...vp];
   const same=key&&matches(key);prev=key;
   if(!same){base=null;cpuStats.bytes=0}
   if(base){
@@ -298,11 +300,7 @@ const softDraw=(()=>{
  return scene
 })();
 let lastSoftFaces=0;
-function software(camera,elapsed){
- if(renderer==='auto'&&!photo&&!autoSlow&&elapsed>0){
-  lateFrames=elapsed>.18?lateFrames+1:0;
-  if(lateFrames>=3){autoSlow=true;renderSwaps++;tip('CPU-Ansicht aktiv · Grafikmodus im Menü',2.1)}
- }
+function software(camera){
  const want=renderer==='cpu'||renderer==='auto'&&autoSlow;
  let painted=false;
  if(want&&!cpuFailure){
