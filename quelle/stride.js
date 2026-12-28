@@ -39,20 +39,22 @@ function pawStands(p,i){
 // tilt, climb: how far a paw follows ground below and above the body's own level.
 // inner, outer, along: comfort zone of a planted paw around its rest place. A paw that would leave
 // the zone is lifted instead of being dragged along. rise: how high a free paw is carried.
-const GAIT18={sc:1.63,half:.16,front:-.3,hind:.3,hip:.145,height:.35,crouch:.075,tilt:.095,climb:.11,leg:.452,near:.03,
+const GAIT18={sc:1.63,half:.16,front:-.3,hind:.3,hip:.145,height:.35,crouch:.075,lie:0,tilt:.16,climb:.2,leg:.452,near:.03,
  inner:.158,outer:.235,along:.28,quick:.5,step:.346,touch:.05,hurry:.1,look:6,slack:.03,settle:8,rise:.04,
  duty:.56,runCut:.19,run:[0,.405,.49,-.085],air:[-.387,.387],rate:catRate14,walkDuty:.12,lift:.095};
-const FOX19={sc:1,half:.22,front:-.39,hind:.53,hip:.22,height:.735,crouch:.09,tilt:.3,climb:.3,leg:.925,near:.05,
+const FOX19={sc:1,half:.22,front:-.39,hind:.53,hip:.22,height:.735,crouch:.09,lie:.09,tilt:.3,climb:.5,leg:.925,near:.05,
  inner:.2,outer:.34,along:.44,quick:.5,step:.40,touch:.07,hurry:.1,look:6,slack:.03,settle:9,rise:.12,
  duty:.56,runCut:.10,run:[0,.5,.5,0],air:[-.29,.43],rate:()=>9,walkDuty:.12,lift:.15};
 const gaitOf=p=>p.gait||GAIT18,homeX=(g,i)=>i%2?g.half:-g.half,homeZ=(g,i)=>i<2?g.front:g.hind;
+// How far the body is lowered, in body units: when sneaking, and on steep ground so that the downhill legs still reach.
+const lowOf21=p=>p.low??(p.sneak?gaitOf(p).crouch:0);
 function pawReach(p,i,x,z,gy=0,slack=0){
  const g=gaitOf(p),side=i%2?1:-1,out=(x-homeX(g,i))*side,lon=z-homeZ(g,i);
- const drop=g.height-(p.sneak?g.crouch:0)-gy;
+ const drop=g.height-lowOf21(p)-gy;
  return out<=g.outer+slack&&out>=-g.inner-slack&&Math.abs(lon)<=g.along+slack&&Math.hypot(x-g.hip*side,lon,drop)<=g.leg+slack*.1
 }
 function pawBound(p,i,x,z,gy=0){
- const g=gaitOf(p),side=i%2?1:-1,hx=g.hip*side,hz=homeZ(g,i),drop=g.height-(p.sneak?g.crouch:0)-gy;
+ const g=gaitOf(p),side=i%2?1:-1,hx=g.hip*side,hz=homeZ(g,i),drop=g.height-lowOf21(p)-gy;
  const r=Math.sqrt(Math.max(.01,(g.leg-.002)**2-drop*drop)),d=Math.hypot(x-hx,z-hz);
  if(d>r){x=hx+(x-hx)*r/d;z=hz+(z-hz)*r/d}
  return [side*clamp(x*side,g.half-g.inner,g.half+g.outer),clamp(z,hz-g.along,hz+g.along)]
@@ -95,15 +97,21 @@ function pawLocal(p,foot,X,Z,cs,sn){
 function pawRise(p,i,y){const g=gaitOf(p),up=hipRise19(p,i);return clamp((y-p.y)/g.sc-up,-g.tilt,g.climb)}
 function hipRise19(p,i){const g=gaitOf(p);return -homeZ(g,i)*Math.sin(p.pitch||0)+(i%2?g.hip:-g.hip)*Math.sin(p.roll||0)}
 function pawGround(p,i,foot){return Number.isFinite(foot.wy)?pawRise(p,i,foot.wy):0}
-// The body follows about three quarters of the slope under its feet, as walking animals do,
-// and comes level again in a jump, on a log and on a lookout. Across the slope it gives way by half;
+// The body follows three quarters of the slope under its feet, on steep ground nearly all of it,
+// and comes level again in a jump, on a log and on a lookout. Falling, it meets the slope before the paws do. Across the slope it gives way by half;
 // the legs do the rest, bent uphill and stretched downhill. Without it they run out of reach at about 25 degrees.
+const aloft21=p=>p.air&&!(p.vy<0&&p.y-floorAt(p.x,p.z)<.7);
 function leanBody19(p){
- const g=gaitOf(p),flat=p.air||p.perch||p.climbing||logAt(p.x,p.z),at=z=>floorAt(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
- const lean=flat?0:clamp(.75*Math.atan((at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc)),-.45,.45);
+ const g=gaitOf(p),flat=aloft21(p)||p.perch||p.climbing||logAt(p.x,p.z),at=z=>floorAt(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
+ const rise=flat?0:(at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc),lean=clamp((.75+.2*clamp((Math.abs(rise)-.3)/.3,0,1))*Math.atan(rise),-.62,.62);
  const side=(s,z)=>floorAt(p.x+(s*Math.cos(p.h)-z*Math.sin(p.h))*g.sc,p.z+(s*Math.sin(p.h)+z*Math.cos(p.h))*g.sc),w=g.half;
- const bank=flat?0:clamp(.5*Math.atan((side(w,g.front)+side(w,g.hind)-side(-w,g.front)-side(-w,g.hind))/(4*w*g.sc)),-.35,.35);
+ const over21=flat?0:(side(w,g.front)+side(w,g.hind)-side(-w,g.front)-side(-w,g.hind))/(4*w*g.sc),bank=clamp(.5*Math.atan(over21),-.35,.35);
+ // Crouch: fully when sneaking (and for the resting fox), growing from 17 to 35 degrees of slope otherwise. Never a jump of the trunk.
+ const low=Math.max(p.sneak?g.crouch:0,p.rest?g.lie:0,g.crouch*clamp((Math.hypot(rise,over21)-.3)/.4,0,1)),was=p.low??low;
+ p.low=was+clamp(low-was,-.15*g.crouch,.15*g.crouch);
  const ease=(now,to)=>{now=(now||0)+clamp((to-(now||0))*.2,-.05,.05);return Math.abs(now)<1e-4?0:now};
+ // Set down somewhere new, for instance by loading a game: lie to the slope at once.
+ if(p.leanAt===undefined){p.leanAt=p.h;p.pitch=lean;p.roll=bank;return}
  // Turning on a slope swaps climb and bank at once. Carry the lean along with the heading, so that only real changes ease in.
  const d=wrap(p.h-(p.leanAt??p.h)),c=Math.cos(d),n=Math.sin(d),up=p.pitch||0,over=p.roll||0;p.leanAt=p.h;
  p.pitch=ease(up*c+1.5*over*n,lean);p.roll=ease(over*c-up*n/1.5,bank)
@@ -131,10 +139,10 @@ function planPaws(p){
    pawPlace(p,foot,homeX(g,i),homeZ(g,i),cs,sn);pawPlant(p,foot)
   }
  }
- if(p.air){tuckPaws(p,feet,cs,sn);return}
+ if(p.air){tuckPaws(p,feet,cs,sn);tiltPaws21(p,feet);return}
  if(feet[0].air!==undefined)for(let i=0;i<4;i++){
   // Keep the point the paw came down on, the body has moved on by one tick since.
-  const foot=feet[i];foot.air=undefined;foot.t=pawPhase(p,i);pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn)),cs,sn);pawPlant(p,foot)
+  const foot=feet[i];foot.air=undefined;foot.t=pawPhase(p,i);pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,floorAt(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)
  }
  const heading=moving?Math.atan2(p.vx,-p.vz):p.way;
  const bent=moving&&p.way!==undefined?wrap(heading-p.way):0;
@@ -186,7 +194,8 @@ function planPaws(p){
   }
   foot.t=t
  }
- if(!moving)settlePaws(p,feet,cs,sn)
+ if(!moving)settlePaws(p,feet,cs,sn);
+ tiltPaws21(p,feet)
 }
 // In the air the paws travel to the jump pose and reach for the ground before landing. In the last
 // ticks they swing back as fast as the body moves on, so that they meet the ground at rest (swing-leg retraction).
@@ -227,6 +236,31 @@ function settlePaws(p,feet,cs,sn){
  if(!busy){p.phase=.28*TAU;for(let i=0;i<4;i++)feet[i].t=pawPhase(p,i)}
 }
 
+// Slope of the ground under a paw in world directions. At the edge of a step the flatter side counts
+// (minmod), so a paw does not tip over a lip.
+function pawSlope21(x,z,r=.1){
+ const at=floorAt(x,z),less=(a,b)=>a*b<=0?0:Math.abs(a)<Math.abs(b)?a:b;
+ return [less(floorAt(x+r,z)-at,at-floorAt(x-r,z))/r,less(floorAt(x,z+r)-at,at-floorAt(x,z-r))/r]
+}
+// Paws lie on the ground they stand on. They turn towards it in the swing and are level in a jump.
+// Falling, the paws turn to the slope before they touch it, otherwise the sole slips by up to 4 cm on landing.
+function tiltPaws21(p,feet){
+ const level=aloft21(p)||logAt(p.x,p.z);
+ for(const f of feet){
+  // A standing paw keeps the slope it came down on, otherwise turning it would drag the sole along.
+  if(f.stance&&f.flat)continue;
+  const [a,b]=level?[0,0]:pawSlope21(f.wx,f.wz).map(v=>clamp(v,-.9,.9)),k=f.stance||f.gx===undefined?1:Math.max(.3,2*f.u-1);
+  f.gx=lerp(f.gx||0,a,k);f.gz=lerp(f.gz||0,b,k);f.flat=f.stance
+ }
+}
+// Upward normal of a paw in body directions, not normalised: its height stays 1.
+function pawNormal21(p,foot){
+ const c=Math.cos(p.h),s=Math.sin(p.h),x=-(foot?.gx||0),z=-(foot?.gz||0);return [x*c+z*s,1,z*c-x*s]
+}
+// Smallest rotation that takes straight up to the unit normal (a,b,c).
+const upright21=(a,b,c)=>(x,y,z)=>{const k=(a*x+c*z)/(1+b);return [x-a*k+a*y,b*y-a*x-c*z,z-c*k+c*y]};
+// The mesh points on the lower half of the fox paw, an ellipsoid of .082 x .075 x .135 m in 9 x 6 parts.
+const under21=[1,2,3].flatMap(k=>Array.from({length:9},(_,j)=>[.082*Math.sin(k*PI/6)*Math.cos(j*TAU/9),-.075*Math.cos(k*PI/6),.135*Math.sin(k*PI/6)*Math.sin(j*TAU/9)]));
 // The fox takes the planned paws as inverse-kinematics targets, body units are metres here.
 function foxPaws19(p){
  const base=p.perch||logAt(p.x,p.z);
@@ -235,6 +269,16 @@ function foxPaws19(p){
   const lift=p.air?Math.max(0,.19*(foot.air??1)-level+p.y):stance?0:(FOX19.lift-.06*(p.walkMix||0))*foot.lift*Math.sin(PI*foot.u);
   // The reach counts from the hip, as in pawRise: on a slope the hip has risen or sunk with the body.
   const up=p.air?0:hipRise19(p,i);
-  return {stance,target:[foot.x,.075+up+clamp(level-p.y-up,-FOX19.tilt,FOX19.climb)+lift,foot.z]}
+  const n=pawNormal21(p,foot),long=Math.hypot(...n),y=.075*long+up+clamp(level-p.y-up,-FOX19.tilt,FOX19.climb)+lift;
+  let clear=0;
+  if(!base&&!p.air){
+   // On the edge of a step the whole sole counts, not only its centre.
+   const c=Math.cos(p.h),s=Math.sin(p.h),turn=upright21(n[0]/long,1/long,n[2]/long);
+   for(const q of under21){
+    const [a,b,d]=turn(...q),x=foot.x+a,z=foot.z+d;
+    clear=Math.max(clear,floorAt(p.x+x*c-z*s,p.z+x*s+z*c)-p.y-y-b)
+   }
+  }
+  return {stance,normal:[n[0]/long,1/long,n[2]/long],target:[foot.x,y+Math.min(clear,.2),foot.z]}
  })
 }

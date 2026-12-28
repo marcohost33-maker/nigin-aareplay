@@ -71,8 +71,10 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
  // Re-solve the four two-link chains at most once, then centre residual drift.
  if(!refitted){
   contactReport.spread=Number.isFinite(min)?high-min:0;
-  contactReport.refit=p.trailSupport&&high-min>.0055;
-  if(contactReport.refit)return values.map((y,i)=>stance[i]?clamp(high-y-.0015,0,.044):0)
+  // On level ground a sole reads -.0195 here and the shift below makes up for it. Bring every low paw at least
+  // there, even if it is the only one down, but never up to one that hangs out of reach.
+  contactReport.refit=p.trailSupport&&(high-min>.0055||min<-.025);
+  if(contactReport.refit){const aim=Math.max(-.0195,Math.min(high,.022)-.0015);return values.map((y,i)=>stance[i]?clamp(aim-y,0,.2):0)}
  }
  let delta=Number.isFinite(min)?clamp(.001-min,-.028,p.trailSupport?.068:.058):0;
  // All paws can be swinging during gallop even while the simulated body is

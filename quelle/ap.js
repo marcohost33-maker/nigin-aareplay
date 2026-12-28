@@ -1,4 +1,4 @@
-// Aareplay R20. Catlands R23.2u mesh, bind frames and linear skinning.
+// Aareplay R21. Catlands R23.2u mesh, bind frames and linear skinning.
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),norm=a=>{let d=Math.hypot(...a)||1;return a.map(v=>v/d)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],boneBind=i=>skinBind[i],digitWeights=m=>m;
 /*RIG*/
 /*RECORD*/
@@ -7,7 +7,7 @@ cat.out=new Float32Array(cat.v.length);cat.normal=new Float32Array(cat.v.length)
 const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9),sc=1.63;
 /*INDEXED*/
 function drawCat(p,raise=null,gpu=false,swingPass=0){
- const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=(p.sneak?.075:0)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
+ const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=lowOf21(p)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
  tilt=p.climbing?-.33:p.air?-.14:.06*Math.sin(p.time*1.7);
  // Lean the whole trunk about its middle. The legs below keep their planted paws.
  const lean=p.climbing?0:p.pitch||0,ls=Math.sin(lean),lc=Math.cos(lean),mid=.43+bias;
@@ -23,12 +23,15 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
   const swing=Math.max(p.speed<.05&&paw?.lift===1?paw.pace||0:m,paw?.lift===.55?.55:0);
   let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*swing*Math.sin(PI*r);
   const up=.3*f*-ls+side*.145*rs,ground=clamp(p.groundOffset(px*sc,z*sc)/sc-up,-GAIT18.tilt,GAIT18.climb)+up;
-  let y=.05+lift+(raise?raise[i]/sc:0)+(p.air?0:ground);
+  const flat=pawNormal21(p,paw);
+  let y=.05*Math.hypot(...flat)+lift+(raise?raise[i]/sc:0)+(p.air?0:ground);
   // Landing on a slope: the uphill paws meet the ground before the body does.
   if(p.air&&!p.climbing)y=Math.max(y,.05+clamp(p.groundOffset(px*sc,z*sc)/sc,0,GAIT18.climb));
+  // The leg is two links of .23. Ground further down than that stays out of reach, the paw then hangs.
+  y=Math.max(y,hip[1]-Math.sqrt(Math.max(.01,.2116-(px-hip[0])**2-(z-hip[2])**2)));
   let foot=[px,y,z],dx=px-hip[0],dy=y-hip[1],dz=z-hip[2],len=Math.hypot(dy,dz)||1;
   let bow=Math.sqrt(Math.max(0,.23**2-(len/2)**2-dx*dx*.25)),knee=[(hip[0]+px)*.5,(y+hip[1])/2-f*dz*bow/len,(z+hip[2])/2+f*dy*bow/len];
-  fr.push(skinDirectedFrame(hip,knee,4+3*i),skinDirectedFrame(knee,foot,5+3*i),skinFrame(foot))
+  fr.push(skinDirectedFrame(hip,knee,4+3*i),skinDirectedFrame(knee,foot,5+3*i),skinFrame(foot,[foot[0]+flat[0],foot[1]+1,foot[2]+flat[2]]))
  }
  let tail=bent(.48+bias,.4);
  for(let i=0;i<6;i++){
@@ -42,19 +45,19 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  if(lift)return drawCat(p,lift,gpu);
  // Keep support targets and root shift intact. Rebuild only when a swinging
  // sole actually penetrates. Never use this for a jump, ladder, log or perch.
- if(p.trailSupport&&swingPass<2&&p.speed>=.05){
+ if(p.trailSupport&&swingPass<2&&(p.speed>=.05||contactReport.refit)){
   let adjust=null,top=0;
   const {mins,stance,refit}=contactReport;
   if(raise&&refit)for(let i=0;i<4;i++)if(stance[i])top=Math.max(top,mins[i]);
   for(let i=0;i<4;i++){
    if(stance[i]){
     // Lift only the lower supports before recomputing the common body shift.
-    if(top>.006&&mins[i]<top-.002&&raise[i]<.065){
-     adjust??=raise.slice();adjust[i]=Math.min(.065,raise[i]+top-mins[i]-.001)
+    if(top>.006&&mins[i]<top-.002&&raise[i]<.2){
+     adjust??=raise.slice();adjust[i]=Math.min(.2,raise[i]+Math.min(top,.022)-mins[i]-.001)
     }
    }else if(mins[i]<0){
     adjust??=raise?raise.slice():[0,0,0,0];
-    adjust[i]=clamp(adjust[i]+.00035-mins[i],0,.065)
+    adjust[i]=clamp(adjust[i]+.00035-mins[i],0,.2)
    }
   }
   if(adjust)return drawCat(p,adjust,gpu,swingPass+1)
@@ -315,42 +318,44 @@ $('apFile').onchange=async e=>{
  e.target.value=''
 };
 dlg.addEventListener('close',()=>{if(!dlg.open)forget()});
-let activePad=null,oldButtons=[],padReady=false,menuReleased=false;
+let activePad=null,oldButtons=[],padReady=false;
 function paused(){
  if(photo&&dlg.open&&!lost)return false;
  if(dlg.open){
-  let pad;try{pad=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')}catch{}
-  if(pad&&!capturePad20(pad)){if(!pad.buttons[9]?.pressed)menuReleased=true;else if(menuReleased&&document.hasFocus()&&!lost)close()}
+  const pad=padNow21();if(pad)menuPad21(pad);
   return true
  }
- if(check20)return hold20();
+ if(check20){
+  const pad=padNow21();if(pad&&pressed21(pad).some(i=>i===1||i===9)){end20('Abgebrochen.');return true}
+  return hold20()
+ }
  return window.__AP_FREEZE__===true&&S.frame>=1
 }
 function gamepad(){
- let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')}catch{}
- const idle={x:0,y:0,rx:0,ry:0,run:false};
+ const p=padNow21(),idle={x:0,y:0,rx:0,ry:0,run:false};
  if(!p){oldButtons=[];padReady=false;activePad=null;return idle}
  if(activePad!==p.index+'|'+p.id){activePad=p.index+'|'+p.id;oldButtons=[];padReady=false}
  let buttons=p.buttons.map(b=>b.pressed),axis=i=>{let a=p.axes[i]||0;return Math.sign(a)*Math.max(0,Math.abs(a)-.17)/.83};
  if(!padReady){padReady=!buttons.some(Boolean)&&p.axes.every(a=>Math.abs(a)<=.17);return idle}
  for(const [k,i] of [...padOf20,['p',9]])if(k!=='shift'&&buttons[i]&&!oldButtons[i])act(k);
- oldButtons=buttons;return {x:axis(0),y:axis(1),rx:axis(2),ry:axis(3),run:!!buttons[padOf20.get('shift')]}
+ oldButtons=buttons;if(dlg.open)dlg.classList.add('pad21');
+ const walk=swapped21?2:0;return {x:axis(walk),y:axis(walk+1),rx:axis(2-walk),ry:axis(3-walk),run:!!buttons[padOf20.get('shift')]}
 }
 hud.addEventListener('click',e=>{if(e.target.closest('button')&&!dlg.open)c.focus({preventScroll:true})});
 let lookEl=$('apLook');
 function zero(){
  clearMapInput15();
  stopGuide();oldButtons=[];cadence.window.length=0;
- releaseSticks();keys.clear();jump=0;padReady=false;last=accumulator=0
+ releaseSticks();keys.clear();jump=0;padReady=false;nav21.down=null;nav21.way='';last=accumulator=0
 }
 function menu(win=false){
- if(dlg.open)return;if(check20){end20(lost?'Die Grafik wurde unterbrochen.':'Fenster oder App gewechselt.');return}finish10(false);returnFocus=document.activeElement;zero();resetPending=false;menuReleased=false;$('apRestart').textContent='Neu beginnen';
+ if(dlg.open)return;if(check20){end20(lost?'Die Grafik wurde unterbrochen.':'Fenster oder App gewechselt.');return}finish10(false);returnFocus=document.activeElement;zero();resetPending=false;$('apRestart').textContent='Neu beginnen';
  $('apHeading').textContent=win?'Sechs Uferzeichen!':'Uferpause';
  $('apStory').textContent=win?'Vom Kies bis zum Wehr. Nigin hat drei Fährten gelesen, Digi Cat alle drei Hochsitze erklommen. Erkunde weiter oder beginne von vorn.':'Nigin nimmt an der goldenen Fährte mit '+hint18('e')+' die Spur auf. Wechsle mit '+hint18('x')+' zu Digi Cat und klettere mit '+hint18('e')+' am Baum hoch. '+hint18('e')+' bringt dich wieder hinunter. Drei Stationen warten am Fluss.';
  rasterInfo();
  journey();selectTab(0);showTimes();dlg.showModal();dlg.scrollTop=0
 }
-function close(){hideMap13();stopListen18();if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
+function close(){hideMap13();stopListen18();if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();dlg.classList.remove('pad21');zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
 function back(){
  pin13=null;quest13=false;
  clearDetour();
@@ -401,6 +406,7 @@ const windLabel=()=>{const b=$('apMotion');b.textContent=S.motionPaused?'Wind au
 $('apMotion').onclick=()=>{S.motionPaused=!S.motionPaused;windLabel()};
 $('apTouch').onclick=()=>{releaseSticks();forcedTouch=true;touch(!hud.classList.contains('touch'))};
 /*TASTEN18*/
+/*PAD21*/
 for(let [k,label] of [['x','Wechsel'],['c','Schleichen'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['q','Spüren'],['1','Nah'],['2','Normal'],['3','Weit'],['4','Panorama']]){
  let b=document.createElement('button'),key=document.createElement('kbd');key.textContent=k.toUpperCase();b.append(key,label);if(keyOf18.has(k))b.dataset.action=k;b.onclick=()=>{close();act(k)};$('apGrid').append(b)
 }
@@ -408,6 +414,7 @@ window.apKey=e=>{
  const raw=raw18(e);let k=action18(raw);
  // macOS swallows the keyup of letters while Cmd is held: release everything with it.
  if(e.type==='keyup'){keys.delete(k);if(raw==='meta')keys.clear();return}
+ dlg.classList.remove('pad21');
  if(check20){if(raw==='escape'){e.preventDefault();if(!e.repeat)end20('Abgebrochen.')}return}
  if(captureKey18(e))return;
  if(dlg.open&&/^(arrow|enter$|tab$|home$|end$| $)/.test(raw))k=raw;

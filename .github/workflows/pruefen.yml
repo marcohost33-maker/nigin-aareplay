@@ -5,9 +5,8 @@ on:
   pull_request:
 permissions:
   contents: read
-concurrency:
-  group: pruefen-${{ github.ref }}
-  cancel-in-progress: true
+# Bewusst ohne concurrency: bricht ein neuer Push den alten Lauf ab, meldet der Sammeljob dort einen Fehler, den es
+# nicht gab. So bekommt jeder Stand sein eigenes, echtes Ergebnis.
 jobs:
   pruefen:
     name: pruefen
@@ -73,7 +72,8 @@ jobs:
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.12.1
           npx playwright install --with-deps --only-shell chromium
           node tests/gegenprobe.mjs
-  # Ein einziger Name fuer den Schutz von main, auch wenn sich die Liste der Laeufe aendert.
+  # Ein einziger Name fuer den Schutz von main, auch wenn sich die Liste der Laeufe aendert. always() statt !cancelled():
+  # ein uebersprungener Lauf gaelte beim Schutz als bestanden.
   ergebnis:
     name: Alles geprüft
     if: always()
@@ -84,7 +84,8 @@ jobs:
     steps:
       - name: Alle Läufe grün
         env:
-          ERGEBNISSE: ${{ join(needs.*.result, ' ') }}
+          LAEUFE: ${{ toJSON(needs) }}
         run: |
-          echo "$ERGEBNISSE"
-          for e in $ERGEBNISSE; do [ "$e" = success ] || exit 1; done
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$LAEUFE"
+          schlecht=$(jq -r 'to_entries | map(select(.value.result != "success") | "\(.key) \(.value.result)") | join(", ")' <<< "$LAEUFE")
+          if [ -n "$schlecht" ]; then echo "::error::Nicht bestanden: $schlecht (cancelled = abgebrochen, kein Testfehler)"; exit 1; fi

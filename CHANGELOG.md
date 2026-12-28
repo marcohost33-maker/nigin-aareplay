@@ -6,7 +6,32 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R20.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R21.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R21 · gegenüber R20
+
+**Hinzugefügt**
+
+- Menü, Karte und *Gerät prüfen* lassen sich mit dem Gamepad bedienen: Steuerkreuz oder linker Stick bewegt den Fokus, A wählt, B geht zurück, LB und RB wechseln den Reiter oder zoomen die Karte, der rechte Stick blättert. Jedes Bedienelement ist so erreichbar.
+- *Sticks tauschen* unter *Gamepad umbelegen*. Die Wahl steht im Spielstand (Revision 5, nur wenn getauscht; sonst bleibt das Format gleich).
+- `tests/messen.mjs gang` misst auch an zufälligen Orten, am Steilhang und an Stufen, dazu den Winkel zwischen Sohle und Boden und eine Prüfzahl des Laufwegs. Neue Browsertests dafür, für das Ausruhen und für das Gamepad im Menü, dazu sieben weitere eingebaute Fehler in der Gegenprobe.
+
+**Geändert**
+
+- Die Pfoten legen sich an den Hang, statt waagrecht zu bleiben. An Stufen zählt die ganze Sohle statt nur ihre Mitte.
+- Ab etwa 17° Steigung ducken sich beide Tiere etwas, und die Beine beugen sich bergseitig stärker. In Laufrichtung neigt sich der Rumpf am Steilhang fast ganz mit.
+- Nigin legt sich beim Ausruhen sanft hin statt in einem Bild.
+- Der Prüflauf bricht ältere Läufe nicht mehr ab. Sonst meldete *Alles geprüft* dort einen Fehler, den es nicht gab.
+
+**Behoben**
+
+- Am Steilhang lag jede zehnte tragende Katzenpfote und die meisten Fuchspfoten mehr als 15 mm neben dem Boden, einzelne bis 28 cm. An Stufen waren es 4 bis 5 %.
+- Nach dem Laden am Hang stand das Tier einige Bilder lang gerade und richtete sich erst dann aus.
+- *Stand laden* und *Vollbild* sagen beim Druck mit dem Gamepad, dass der Browser dafür eine Taste, Maus oder Finger verlangt. *Stand laden* blieb sonst stumm.
+
+**Berichtigt**
+
+- Zu R20 hiess es, keine tragende Katzenpfote stehe höher als 7 mm. Das galt nur für die sechs festen Messfelder.
 
 ### R20 · gegenüber R19
 

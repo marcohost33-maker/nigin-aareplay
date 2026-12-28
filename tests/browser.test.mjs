@@ -111,6 +111,32 @@ test('An der steilen Boeschung reichen die Beine beider Tiere bis zum Boden', op
   assert.deepEqual(problems, []); await close();
 });
 
+// Sechs feste Felder sind zu wenig: am Steilhang und an Stufen hing bis R20 jede achte Katzenpfote daneben, beim Fuchs die meisten.
+for (const tier of ['katze', 'fuchs']) test(`Pfoten an zufaelligen Orten (${tier}): auch am Steilhang und an Stufen satt am Boden`, opt, async () => {
+  const {page, problems, close} = await open();
+  for (const [wo, art, von, bis] of [['steil', 'wenden', 100, 106], ['steil', 'halten', 106, 110], ['steil', 'springen', 110, 114], ['stufe', 'wenden', 100, 106], ['stufe', 'halten', 114, 118], ['alle', 'wenden', 100, 106]]) {
+    const m = await page.evaluate(gang, {art, von, bis, tier, wo}), text = art + ' ' + JSON.stringify(m), amBoden = m.tragendePfoten.reduce((a, b) => a + b, 0);
+    assert.ok(m.daneben <= m.kontakt.paare * .002 && m.spaltMm[1] > -8 && m.spaltMm[3] < 15, text);
+    assert.ok(m.kontakt.ueber10mm <= m.kontakt.paare * .005, text); assert.ok(m.kontakt.paare > m.takte * (art === 'halten' ? 1.6 : art === 'wenden' ? 1 : .2), text);
+    assert.ok(m.tragendePfoten[0] < amBoden * .1, text); assert.ok(m.ruckMm[2] < 30, text); assert.ok(m.kippGrad[0] < (tier === 'katze' ? 14 : 4), text);
+  }
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Ausruhen: beide Tiere legen sich sanft tiefer, die Pfoten bleiben am Boden', opt, async () => {
+  const {page, problems, close} = await open();
+  for (const cat of [false, true]) {
+    const r = await page.evaluate(cat => {
+      if (probe().isCat !== cat) qa.act('x'); const p = qa.world13().places[0]; qa.here(p.x, p.z); qa.run(40);
+      const oben = () => { const n = qa.mesh(), ecken = cat ? probe().bytes / 36 : qa.fox.vertexCount; let y = -1e9; for (let i = 0; i < ecken * 9; i += 9) y = Math.max(y, n[i + 1]); return y - probe().hero.y; };
+      const steht = oben(); qa.act('r'); let alt = steht, ruck = 0; for (let n = 0; n < 40; n++) { qa.run(1); const y = oben(); ruck = Math.max(ruck, Math.abs(y - alt)); alt = y; }
+      const ruht = probe().hero.rest, stand = probe().hero.paws.every(q => q.stance); qa.act('r'); qa.run(40); return {tiefer: steht - alt, ruck, ruht, stand, zurueck: Math.abs(oben() - steht)};
+    }, cat), text = (cat ? 'katze ' : 'fuchs ') + JSON.stringify(r);
+    assert.ok(r.ruht && r.stand, text); assert.ok(r.tiefer > .05 && r.tiefer < .2, text); assert.ok(r.zurueck < .02, text);
+  }
+  assert.deepEqual(problems, []); await close();
+});
+
 test('Schleichen ist ein Schritt in Lateralsequenz mit zwei bis drei tragenden Pfoten', opt, async () => {
   const {page, problems, close} = await open();
   for (const cat of [false, true]) {
@@ -244,6 +270,79 @@ test('Gamepad umbelegen; Tasten und Knoepfe reisen im Spielstand mit, alte Staen
     assert.match(await lade(text), /Ungültige Tastenbelegung/, JSON.stringify(map)); assert.equal(await page.textContent('#apLoad'), 'Stand laden');
   }
   assert.match(await lade(stand.text.replace('"marks":0', '"marks":1')), /verändert oder beschädigt/);
+  assert.deepEqual(problems, []); await close();
+});
+
+// Vom gewaehlten Reiter aus mit dem Steuerkreuz ueberall hin: jedes sichtbare Bedienelement muss sich erreichen lassen, auch
+// wenn der Reiter gerollt ist und nur Text zeigt (im Querformat des Telefons sass man so zuerst fest).
+test('Gamepad im Menue: jedes Bedienelement ist erreichbar, auf jedem Bildschirm', opt, async () => {
+  for (const [width, height, gross] of [[1280, 800, false], [844, 390, false], [390, 844, true]]) {
+    const {page, problems, close} = await open({viewport: {width, height}}); await mitPad(page);
+    const seiten = await page.evaluate(gross => {
+      const d = document.querySelector('#apDialog'), aus = []; if (gross) document.querySelector('#apType').click();
+      const alle = () => [...d.querySelectorAll('button,select,summary,a[href],canvas[tabindex]')].filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length);
+      const pruefe = (titel, start) => {
+        const e0 = document.querySelector(start), war = new Set([e0]), reihe = [e0];
+        // Bis ans Ende rollen, dort beginnt die Suche.
+        e0.focus(); for (let n = 0, alt; n < 200 && alt !== (alt = document.activeElement.textContent + [...d.querySelectorAll('.sheet')].map(q => q.scrollTop)); n++) druck(13);
+        while (reihe.length) { const e = reihe.shift(); for (const k of [12, 13, 14, 15]) {
+          if (e.role === 'tab' && k > 13 || e.getAttribute('role') === 'tab' && k > 13) continue;
+          e.focus(); for (let n = 0; n < 14 && document.activeElement === e; n++) druck(k);
+          const z = document.activeElement; if (!war.has(z)) { war.add(z); reihe.push(z); }
+        } }
+        aus.push({titel, zahl: alle().length, fehlt: alle().filter(e => !war.has(e)).map(e => e.id || e.textContent)});
+      };
+      qa.act('p');
+      for (let t = 0; t < 4; t++) { document.querySelector('#tab' + t).click(); d.querySelectorAll('details').forEach(q => { q.open = true; }); pruefe('Reiter ' + t, '#tab' + t); }
+      document.querySelector('#apGo').click(); qa.act('m'); pruefe('Karte', '#mapClose'); return aus;
+    }, gross);
+    for (const q of seiten) { assert.ok(q.zahl >= 7, JSON.stringify(q)); assert.deepEqual(q.fehlt, [], `${width} x ${height} ${q.titel}`); }
+    assert.deepEqual(problems, []); await close();
+  }
+});
+
+test('Gamepad im Menue: waehlen, zurueck, Reiter, Karte, Halten; Sticks tauschen kommt in den Spielstand', opt, async () => {
+  const {page, problems, close} = await open({viewport: {width: 1100, height: 800}}); await mitPad(page);
+  const druck = (i, n) => page.evaluate(([i, n]) => druck(i, n), [i, n]), run = n => page.evaluate(n => qa.run(n), n), fokus = () => page.evaluate(() => document.activeElement.id);
+  const lage = () => page.evaluate(() => { const p = probe(); return {x: p.hero.x, z: p.hero.z, air: p.air, cat: p.isCat, dlg: p.dlg, karte: document.querySelector('#apDialog').classList.contains('mapOpen')}; });
+  const stick = (achsen, ms) => page.evaluate(async ([a, ms]) => { pad.axes = a; const t = performance.now(); while (performance.now() - t < ms) { frame(); await new Promise(r => setTimeout(r, 8)); } pad.axes = [0, 0, 0, 0]; frame(); }, [achsen, ms]);
+  await run(3); await druck(9); assert.equal((await lage()).dlg, true, 'Start oeffnet');
+  // Was beim Oeffnen noch gehalten wird, waehlt nichts. Der Fokus ist zu sehen.
+  await druck(5); assert.equal(await fokus(), 'tab1', 'RB blaettert'); await druck(4); await druck(4); assert.equal(await fokus(), 'tab3', 'LB blaettert reihum'); await druck(4);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid', 'Rahmen um den Fokus');
+  await druck(13); assert.equal(await fokus(), 'apRenderer'); await druck(13); await druck(15); assert.equal(await fokus(), 'apSun');
+  await page.evaluate(() => { document.querySelector('#apSun').addEventListener('change', e => { window.gewechselt = e.target.selectedIndex; }); }); await druck(0); assert.equal(await page.evaluate(() => window.gewechselt), 1, 'A schaltet die Auswahl weiter');
+  await page.keyboard.press('Shift'); assert.equal(await page.evaluate(() => document.querySelector('#apDialog').classList.contains('pad21')), false, 'Tastatur nimmt den Rahmen weg');
+  // B schliesst, auch wenn im Spiel etwas anderes darauf liegt, und springt dort nicht gleich los, solange es gehalten wird.
+  await page.evaluate(() => qa.useMapping20({keys: [], codes: [], pads: [[' ', 1], ['e', 0]]}));
+  await page.evaluate(() => { frame(); pad.buttons[1].pressed = true; frame(); }); assert.equal((await lage()).dlg, false, 'B geht zurueck');
+  await run(5); assert.equal((await lage()).air, false, 'gehaltenes B springt nicht'); await page.evaluate(() => { pad.buttons[1].pressed = false; }); await run(3); await druck(1); assert.equal((await lage()).air, true, 'neu gedruecktes schon'); await run(90);
+  await page.evaluate(() => qa.useMapping20({keys: [], codes: [], pads: []}));
+  // Halten wiederholt nach einer Pause, ein kurzer Stoss bewegt um eins.
+  await druck(9); await page.evaluate(() => { document.querySelector('#tab1').click(); document.querySelector('#mapping18').open = true; document.querySelector('[data-key=w]').focus(); });
+  await stick([0, 1, 0, 0], 60); const eins = await page.evaluate(() => document.activeElement.dataset.key); assert.ok(eins && eins !== 'w', 'ein Stoss, ein Schritt: ' + eins);
+  await page.evaluate(() => document.querySelector('[data-key=w]').focus()); await stick([0, 1, 0, 0], 1500); const viele = await page.evaluate(() => [...document.querySelectorAll('#sheet1 button,#sheet1 summary')].indexOf(document.activeElement) - [...document.querySelectorAll('#sheet1 button,#sheet1 summary')].indexOf(document.querySelector('[data-key=w]')));
+  assert.ok(viele >= 6, 'gehalten laeuft der Fokus weiter: ' + viele);
+  const oben = await page.evaluate(() => { const s = document.querySelector('#sheet1'); s.scrollTop = 0; return s.scrollTop; }); await stick([0, 0, 0, 1], 300); assert.ok(await page.evaluate(() => document.querySelector('#sheet1').scrollTop) > oben + 60, 'rechter Stick blaettert');
+  // Datei und Vollbild brauchen eine Eingabe, die ein Gamepad nicht ist: sagen statt schweigen. Playwright selbst gilt als Eingabe, darum nachgestellt.
+  await page.evaluate(() => { Object.defineProperty(navigator, 'userActivation', {value: {isActive: false}, configurable: true}); document.querySelector('#tab3').click(); document.querySelector('#apLoad').focus(); }); await druck(0); assert.match(await page.textContent('#apStatus'), /nur per Taste, Maus oder Finger/);
+  // Karte: Stick verschiebt, RB vergroessert, A waehlt die Mitte, noch einmal A markiert das Ziel.
+  await druck(1); assert.equal((await lage()).dlg, false); await run(3); await page.evaluate(() => qa.act('m')); await page.evaluate(() => { frame(); });
+  await druck(5); const k1 = await page.evaluate(() => qa.lens14()); assert.equal(k1.k, 2, 'RB vergroessert'); await stick([1, 0, 0, 0], 250); const k2 = await page.evaluate(() => qa.lens14()); assert.ok(k2.x > k1.x + 8, 'Stick verschiebt'); assert.equal(await fokus(), 'riverMap');
+  await druck(4); assert.equal(await page.evaluate(() => qa.lens14().k), 1, 'LB verkleinert');
+  await page.evaluate(() => document.querySelector('[data-place="3"]').focus()); await druck(0); assert.equal(await fokus(), 'mark13', 'nach der Wahl liegt der Fokus auf Ziel markieren'); await druck(0);
+  assert.equal((await lage()).dlg, false); assert.equal(await page.evaluate(() => qa.world13().pin?.id), 3, 'Ziel gesetzt'); await run(3);
+  // Sticks tauschen: rechts laufen, auch im Menue. Nur dann schreibt der Spielstand Fassung 5.
+  await page.evaluate(() => { qa.act('p'); document.querySelector('#tab1').click(); document.querySelector('#padMap20').open = true; document.querySelector('#padsSwap21').focus(); }); await druck(0); assert.equal(await page.getAttribute('#padsSwap21', 'aria-pressed'), 'true');
+  const stand = await page.evaluate(async () => { const b = qa.save13(); return {rev: b.revision, text: await qa.encode8(b)}; }); assert.equal(stand.rev, 5);
+  await druck(1); await run(3); const a = await lage(); await page.evaluate(() => { pad.axes = [0, 0, 0, -1]; }); await run(30); const b = await lage(); await page.evaluate(() => { pad.axes = [0, 0, 0, 0]; }); assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > .8, 'rechter Stick laeuft'); await run(30);
+  const gelesen = await page.evaluate(async t => { const f = x => qa.decode13(new File([x], 'a.json')).then(b => b.map, e => e.message); const gut = await f(t), o = JSON.parse(t); delete o.sha256; const neu = async v => qa.encode8({...o, ...v}); return {gut, alt: await f(await neu({revision: 4})), leer: await f(await neu({map: {...o.map, sticks: undefined}})), falsch: await f(await neu({map: {...o.map, sticks: 1}}))}; }, stand.text);
+  assert.deepEqual(gelesen, {gut: {keys: [], codes: [], pads: [], sticks: true}, alt: 'Ungültige Tastenbelegung.', leer: 'Ungültige Tastenbelegung.', falsch: 'Ungültige Tastenbelegung.'});
+  await page.evaluate(() => { qa.act('p'); document.querySelector('#padsReset20').click(); }); assert.equal(await page.evaluate(() => qa.mapping20()), null, 'Standard setzt auch die Sticks zurueck');
+  await page.evaluate(m => qa.useMapping20(m), gelesen.gut); assert.equal(await page.getAttribute('#padsSwap21', 'aria-pressed'), 'true', 'Laden tauscht wieder');
+  // B bricht auch die Geraetepruefung ab, der gehaltene Knopf vom Start nicht.
+  await page.evaluate(() => { document.querySelector('#tab2').click(); document.querySelector('#start20').focus(); frame(); pad.buttons[0].pressed = true; frame(); frame(); }); assert.equal((await lage()).dlg, false, 'Pruefung laeuft');
+  await page.evaluate(() => { pad.buttons[0].pressed = false; frame(); }); await druck(1); await page.evaluate(() => { pad.buttons[1].pressed = true; frame(); pad.buttons[1].pressed = false; frame(); }); assert.match(await page.inputValue('#text20'), /Abgebrochen/);
   assert.deepEqual(problems, []); await close();
 });
 

@@ -49,7 +49,7 @@
 <p>In der Standardbelegung läufst du am Computer mit WASD, sprintest mit Umschalt und springst mit der Leertaste. Ziehe mit der Maus oder nutze die Pfeiltasten zum Umsehen. C schaltet Schleichen ein und aus.</p>
 <div class="challenge"><svg aria-hidden="true" class="ico paw" viewBox="0 0 24 24"><path d="M5 17q0-3 5-6 2-1 4 0 5 3 5 6 0 4-4 3-3-1-6 0-4 1-4-3M2 9c0-3 4-2 4 1s-4 2-4-1M7 5c0-4 4-4 4 0s-4 4-4 0m6 0c0-4 4-4 4 0s-4 4-4 0m5 5c0-3 4-4 4-1s-4 4-4 1"/></svg><div><b>Nigin liest Spuren. Digi Cat klettert.</b><p>Mit X am Boden wechseln. E am Ziel drücken. Am Hochsitz bringt E die Katze wieder hinunter.</p></div></div>
 <p>M öffnet die Karte. Wähle ein freies Ziel oder die sechs Uferzeichen. Q zeigt die Route. G folgt ihr. Eine eigene Bewegung stoppt die Hilfe. F lässt dein Tier rufen.</p><p>Links liegen Ruf oder Miau und Schleichen. Rechts liegen Karte oder Folgen, Ausrichten oder Spüren, die Fähigkeit und der Sprung. Das goldene Feld löst die Fähigkeit aus.</p><div id="apGrid"></div>
-<h2>Gamepad</h2><p>In der Standardbelegung springt A, B löst die Spezialaktion aus, X spürt, Y ruht. Select wechselt das Tier, LB schleicht, RB sprintet, Steuerkreuz oben folgt dem Weg, L3 ruft und R3 zentriert. Start pausiert.</p>
+<h2>Gamepad</h2><p>In der Standardbelegung springt A, B löst die Spezialaktion aus, X spürt, Y ruht. Select wechselt das Tier, LB schleicht, RB sprintet, Steuerkreuz oben folgt dem Weg, L3 ruft und R3 zentriert. Start pausiert.</p><p>Im Menü bewegst du dich mit dem Steuerkreuz oder dem linken Stick. A wählt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert. Auf der Karte verschiebt der linke Stick den Ausschnitt, LB und RB zoomen, A wählt die Mitte.</p>
 </section>
 <section class="sheet" id="sheet2" tabindex="0" role="tabpanel" aria-labelledby="tab2" hidden><h2>Darstellung</h2>
 <div class="apSettings"><label>Grafikmodus<select id="apRenderer"><option value="auto">Automatisch</option><option value="full">WebGL · Detail</option><option value="light">WebGL · Leicht</option><option value="cpu">CPU · Direkt</option></select></label><div id="apRenderInfo" role="status"></div></div>
@@ -84,5 +84,5 @@
 <button id="apSave">Nur Zeichen fürs Uferbuch</button><input type="file" hidden id="apFile" accept=".json,application/json"><p role="status" id="apStatus"></p>
 
 <h2>Neue Runde</h2><p>Beim Neustart geht der ungesicherte Fortschritt verloren.</p><button id="apRestart">Neu beginnen</button>
-<small>AAREPLAY &nbsp; R20 &nbsp; / &nbsp; OFFLINE</small></section>
+<small>AAREPLAY &nbsp; R21 &nbsp; / &nbsp; OFFLINE</small></section>
 <footer><button id="apGo"><svg aria-hidden="true" class="ico play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg> Weiterspielen</button></footer></dialog>

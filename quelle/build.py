@@ -1,4 +1,4 @@
-# Baut NIGIN_Aareplay_R20.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
+# Baut NIGIN_Aareplay_R21.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
 #   python quelle/build.py             schreibt die Spieldatei neu
 #   python quelle/build.py --pruefen   vergleicht den Neubau Byte fuer Byte, schreibt nichts (Exit 1 bei Abweichung)
 # Danach: node tools/pruefen.mjs schreiben   erneuert SHA256SUMS.txt
@@ -14,7 +14,7 @@ def edit(s,x,y):
  if s.count(x)!=1:raise ValueError((s.count(x),x[:90]))
  return s.replace(x,y)
 head,a=a.split('<body>',1)
-head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R20 · Freies Aaretal</title>',head)
+head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R21 · Freies Aaretal</title>',head)
 head=head[:head.index('<style')] 
 a,js=a.split("<script>'use strict';",1)
 js="'use strict';"+js.split('\n})();\n\n(function(){\n \'use strict\';\n const photo=')[0]
@@ -85,14 +85,19 @@ js=edit(js,'function append(data){for(let i=0;i<data.length;i+=9){const x=data[i
   function transform(data){for(let i=0;i<data.length;i+=9){const x=data[i],''')
 # Planned paws also lead the fox through a jump: they tuck, reach and land without a cut.
 js=edit(js,'const rawPlan=motion&&!air&&contacts?.[i]','const rawPlan=motion&&contacts?.[i]')
-js=edit(js,'clamp(input.pitch,-.22,.22)','clamp(input.pitch,-.45,.45)')
+js=edit(js,'legs.push({hip,...ik,target,','legs.push({hip,...ik,target,normal:rawPlan?.normal,')
+js=edit(js,'Number.isFinite(input.pitch)&&!air?clamp(input.pitch,-.22,.22)','Number.isFinite(input.pitch)?clamp(input.pitch,-.62,.62)')
+# The body sinks smoothly when sneaking and on steep ground.
+js=edit(js,'*.018*m,drop=sneak?.09:0, legs','*.018*m,drop=input.low??(sneak?.09:0), legs')
 # The trunk also rolls across the slope: one rotation about its long axis after the pitch, paws stay planted.
 js=edit(js,'const tilt=([x,y,z])=>[x,pivot+(y-pivot)*pc-z*ps,(y-pivot)*ps+z*pc];',
- 'const roll=Number.isFinite(input.roll)&&!air?clamp(input.roll,-.35,.35):0,rc=Math.cos(roll),rs=Math.sin(roll);const tilt=([x,y,z])=>{const h=(y-pivot)*pc-z*ps;return [x*rc-h*rs,pivot+x*rs+h*rc,(y-pivot)*ps+z*pc]};')
+ 'const roll=Number.isFinite(input.roll)?clamp(input.roll,-.35,.35):0,rc=Math.cos(roll),rs=Math.sin(roll);const tilt=([x,y,z])=>{const h=(y-pivot)*pc-z*ps;return [x*rc-h*rs,pivot+x*rs+h*rc,(y-pivot)*ps+z*pc]};')
 js=edit(js,'return {legs,map,tail,bob,drop,pitch,pivot};','return {legs,map,tail,bob,drop,pitch,pivot,roll,tilt};')
 js=edit(js,'pc=Math.cos(p.pitch),ps=Math.sin(p.pitch);let o=0;','pc=Math.cos(p.pitch),ps=Math.sin(p.pitch),rc=Math.cos(p.roll),rs=Math.sin(p.roll);let o=0;')
+# Paws turn with the ground under them.
 js=edit(js,'const lx=v[i]+anchor[0];let ly=','let lx=v[i]+anchor[0],ly=')
-js=edit(js,'nz=v[i+5];const nx=v[i+3];','nz=v[i+5],nx=v[i+3];')
+js=edit(js,"const paw=part.id.startsWith('paw'),","const paw=part.id.startsWith('paw'),flat=paw?p.legs[part.id[3]].normal:null,")
+js=edit(js,'nz=v[i+5];const nx=v[i+3];','nz=v[i+5],nx=v[i+3];\n    if(flat){const [a,b,c]=flat,k=(a*v[i]+c*v[i+2])/(1+b),q=(a*nx+c*nz)/(1+b),y=v[i+1],m=ny,u=nx,w=nz;lx=anchor[0]+v[i]-a*k+a*y;ly=anchor[1]+b*y-a*v[i]-c*v[i+2];lz=anchor[2]+v[i+2]-c*k+c*y;nx=u-a*q+a*m;ny=b*m-a*u-c*w;nz=w-c*q+c*m;}')
 js=edit(js,'ny=oldny*pc-nz*ps;nz=oldny*ps+nz*pc;}','ny=oldny*pc-nz*ps;nz=oldny*ps+nz*pc;}\n    if(!paw&&p.roll!==0){const dy=ly-p.pivot,oldx=lx,oldnx=nx;lx=oldx*rc-dy*rs;ly=p.pivot+oldx*rs+dy*rc;nx=oldnx*rc-ny*rs;ny=oldnx*rs+ny*rc;}')
 js=edit(js,'if(p.pitch!==0)for(let i=0;i<tailPts.length;i++){const q=tailPts[i],dy=q[1]-p.pivot,z=q[2];q[1]=p.pivot+dy*pc-z*ps;q[2]=dy*ps+z*pc;}','if(p.pitch!==0||p.roll!==0)for(let i=0;i<tailPts.length;i++)tailPts[i]=p.tilt(tailPts[i]);')
 js=edit(js,'{mesh,pose,solve,vertexCount:count','{mesh,pose,solve,indices,slots,pawSlots,vertexCount:count')
@@ -105,6 +110,7 @@ for tag,module in [('MAP13','atlas13.js'),('WORLD13','world13.js'),('ROUTE13','r
 ap=edit(ap,'/*LENS14*/',read('lens14.js'))
 ap=edit(ap,'/*SICHT18*/',read('sicht18.js'))
 ap=edit(ap,'/*TASTEN18*/',read('tasten18.js'))
+ap=edit(ap,'/*PAD21*/',read('pad21.js'))
 ap=edit(ap,'/*LINK15*/',read('connection15.js'))
 ap=edit(ap,'/*BRIEF15*/',read('brief15.js'))
 ap=edit(ap,'/*PRUEF20*/',read('pruef20.js'))
@@ -118,7 +124,7 @@ js=intro+'\n'+js
 head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
 head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
 html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>'+js+'</script></body></html>'
-ziel=D.parent/'NIGIN_Aareplay_R20.html'
+ziel=D.parent/'NIGIN_Aareplay_R21.html'
 neu=html.encode('utf-8')
 if sys.argv[1:]:
  if not ziel.is_file() or ziel.read_bytes()!=neu:sys.exit('FEHLER   Neubau weicht von '+ziel.name+' ab')

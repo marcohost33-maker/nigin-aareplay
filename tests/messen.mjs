@@ -1,5 +1,6 @@
 // Messungen in der laufenden Spieldatei. Der Browsertest nutzt sie mit kleinen Reihen, von Hand geht es ausfuehrlich:
-//   node tests/messen.mjs gang [wenden|halten|springen] [von] [bis] [katze|fuchs]   Pfoten am Boden, Folgen von bis bis-1
+//   node tests/messen.mjs gang [wenden|halten|springen] [von] [bis] [katze|fuchs] [felder|alle|steil|stufe]
+//                                                                                   Pfoten am Boden, Folgen von bis bis-1
 //   node tests/messen.mjs sicht                                                     freie Sicht auf das Tier an den drei Hochsitzen
 //   node tests/messen.mjs garten [lagen] [folge]                                    freie Sicht auf den Fuchs im Garten des Atelierhauses
 //   node tests/messen.mjs hang                                                      beide Tiere quer am Hang
@@ -27,13 +28,18 @@ export function vorbereiten() {
   window.frame = () => window.tick(now += 16.667);
 }
 
-// Laeuft im Browser. Zufaellige Steuerfolgen von je 150 Takten auf sechs freien Feldern von eben bis steil.
+// Laeuft im Browser. Zufaellige Steuerfolgen von je 150 Takten. `wo` waehlt den Start: 'felder' sind sechs freie Felder von
+// eben bis steil, 'alle' ein zufaelliger Ort der ganzen Welt, 'steil' einer mit ueber 25 Grad Hang, 'stufe' einer an einer
+// Stufe ueber 5 cm (Weg, Mauerfuss, Treppe). Sechs Felder allein zeigen zu wenig: dort war R20 tadellos, am Steilhang nicht.
 // Alle Lagen stammen aus dem gezeichneten Netz, nicht aus den Angaben des Schrittplaners. Ein Kontaktpaar ist dieselbe
 // tragende Pfote in zwei Takten nacheinander; gemessen wird der waagrechte Weg der Sohle. `nah` zaehlt unabhaengig von
 // der Kontaktlogik jede Pfote, deren Sohle in beiden Takten unter 1 cm Hoehe ist; `landung` ist derselbe Weg vom letzten
 // Takt in der Luft zum ersten am Boden, in dem der ganze Koerper noch fliegt, `anflugMm` der im Takt davor. `spaltMm` ist die Hoehe tragender Sohlen ueber
-// dem Boden, `ruck` die Aenderung des senkrechten Rumpfausgleichs je Takt (nur Katze).
-export function gang({art = 'wenden', von, bis, tier = 'katze'}) {
+// dem Boden, `daneben` zaehlt die mit mehr als 15 mm Abstand, `schlimmste` nennt davon bis zu fuenf Fundstellen als
+// [Folge, Takt, Pfote, mm, x, z]. `kippGrad` ist der Winkel zwischen Sohle und Boden: eine waagrechte Pfote am Hang beruehrt
+// ihn mit einer Kante und faellt sonst nicht auf. `ruck` ist die Aenderung des senkrechten Rumpfausgleichs je Takt (nur Katze), `bahn` eine
+// Pruefzahl des Laufwegs: zwei Fassungen mit gleicher Zahl unterscheiden sich nur im Bild, nicht in der Bewegung.
+export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder'}) {
   const zufall = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), felder = [];
   for (let z = -300; z <= 300; z += 20) for (let x = -360; x <= 360; x += 20) {
@@ -45,20 +51,26 @@ export function gang({art = 'wenden', von, bis, tier = 'katze'}) {
     if (frei) felder.push({x, z, relief: hi - lo});
   }
   felder.sort((a, b) => a.relief - b.relief);
+  const hoch = qa.height, passt = {alle: () => true, steil: (x, z) => gefaelle(x, z) > .466, stufe: (x, z) => gefaelle(x, z) < .466 && (Math.abs(hoch(x + .05, z) - hoch(x - .05, z)) > .05 || Math.abs(hoch(x, z + .05) - hoch(x, z - .05)) > .05)}[wo];
+  const gefaelle = (x, z) => Math.hypot(hoch(x + .4, z) - hoch(x - .4, z), hoch(x, z + .4) - hoch(x, z - .4)) / .8;
+  const irgendwo = r => { for (;;) { const x = (r() - .5) * 760, z = (r() - .5) * 720; if (qa.valid(x, z, .3) && passt(x, z)) return {x, z}; } };
   const orte = [0, .1, .25, .45, .7, .95].map(q => felder[Math.floor((felder.length - 1) * q)]);
   // Fuchs: die vier Pfoten sind die letzten festen Koerper vor Beinen (4 x 6 x 12 x 9 Ecken) und Schwanz (6 x 16 x 13).
   const ecken = 270, ende = tier === 'fuchs' ? qa.fox.vertexCount - 4 * 6 * 12 * 9 - 6 * 16 * 13 : 0;
   const sohlen = netz => tier === 'katze' ? qa.soleLists : [0, 1, 2, 3].map(i => {
-    const a = (ende - (4 - i) * ecken) * 9, liste = []; let tief = 1e9;
-    for (let k = a; k < a + ecken * 9; k += 9) tief = Math.min(tief, netz[k + 1]);
-    for (let k = a; k < a + ecken * 9; k += 9) if (netz[k + 1] < tief + .05) liste.push(k);
-    return liste;
+    // Die ganze Pfote zaehlt: am Hang liegt die bergseitige Kante hoeher als der tiefste Punkt, und ein fester Punktsatz
+    // wandert nicht, wenn sich die Pfote mit dem Tier dreht.
+    const a = (ende - (4 - i) * ecken) * 9; return Array.from({length: ecken}, (_, k) => a + k * 9);
   });
   if (probe().isCat !== (tier === 'katze')) qa.act('x');
-  const spalt = [], ruck = [], landung = [], anflug = []; let vorher = null, zuletzt = null;
-  const kontakt = [], nah = [], stand = [0, 0, 0, 0, 0]; let takte = 0, luft = 0, laengste = 0, beine = 0, gestreckt = 0, bein = 0;
+  // Vorderster, hinterster, linkster und rechtester Punkt jeder Sohle, einmal im Stand auf ebenem Boden bestimmt.
+  qa.keys.clear(); qa.here(orte[0].x, orte[0].z); qa.run(30);
+  const kanten = (netz => { const w = probe().hero.h, c = Math.cos(w), s = Math.sin(w); return sohlen(netz).map(l => [q => netz[q] * s - netz[q + 2] * c, q => netz[q] * c + netz[q + 2] * s].map(f => [l.reduce((a, b) => f(b) > f(a) ? b : a), l.reduce((a, b) => f(b) < f(a) ? b : a)])); })(qa.mesh());
+  const kippung = (netz, i) => Math.atan(Math.hypot(...kanten[i].map(([a, b]) => (netz[a + 1] - hoch(netz[a], netz[a + 2]) - netz[b + 1] + hoch(netz[b], netz[b + 2])) / Math.max(.02, Math.hypot(netz[a] - netz[b], netz[a + 2] - netz[b + 2]))))) * 180 / Math.PI;
+  const kipp = [], spalt = [], ruck = [], landung = [], anflug = []; let vorher = null, zuletzt = null;
+  const kontakt = [], nah = [], stand = [0, 0, 0, 0, 0]; let takte = 0, luft = 0, laengste = 0, beine = 0, gestreckt = 0, bein = 0, aufStamm = 0, bahn = 2166136261; const daneben = [];
   for (let folge = von; folge < bis; folge++) {
-    const r = zufall(folge * 7919 + 17), ort = orte[folge % 6];
+    const r = zufall(folge * 7919 + 17), ort = wo === 'felder' ? orte[folge % 6] : irgendwo(r);
     qa.keys.clear(); qa.here(ort.x, ort.z); let h = probe().hero; h.h = r() * 6.283 - 3.1416;
     let yaw = h.h, kurve = 0, geht = true, naechster = 0, alt = null; luft = 0; qa.keys.add('w');
     for (let n = 0; n < 150; n++) {
@@ -72,20 +84,23 @@ export function gang({art = 'wenden', von, bis, tier = 'katze'}) {
         if (art === 'springen' && r() < .6) qa.act(' ');
       }
       yaw = wrap(yaw + kurve); qa.aim(yaw); qa.run(1); h = probe().hero; takte++;
+      for (const v of [h.x, h.y, h.z]) bahn = Math.imul(bahn ^ Math.round(v * 1e5), 16777619);
+      // Auf einem liegenden Stamm steht das Tier hoeher als der Boden der Karte: dort sagt der Abstand zum Boden nichts.
+      const stamm = !h.air && Math.abs(h.y - hoch(h.x, h.z)) > .03; if (stamm) aufStamm++;
       const netz = qa.mesh(), bericht = probe().contactReport;
       const jetzt = sohlen(netz).map((liste, i) => {
-        let x = 0, z = 0, hoch = 1e9; for (const o of liste) { x += netz[o]; z += netz[o + 2]; hoch = Math.min(hoch, netz[o + 1] - qa.height(netz[o], netz[o + 2])); }
-        return {x: x / liste.length, z: z / liste.length, hoch, steht: !h.air && (h.paws ? h.paws[i].stance : hoch < .004)};
+        let x = 0, z = 0, spalt = 1e9; for (const o of liste) { x += netz[o]; z += netz[o + 2]; spalt = Math.min(spalt, netz[o + 1] - qa.height(netz[o], netz[o + 2])); }
+        return {x: x / liste.length, z: z / liste.length, hoch: spalt, steht: !h.air && !stamm && (h.paws ? h.paws[i].stance : spalt < .004)};
       });
-      if (!h.air) for (const p of jetzt) if (p.steht) spalt.push(p.hoch * 1000);
+      jetzt.forEach((p, i) => { if (!p.steht) return; const mm = p.hoch * 1000; spalt.push(mm); kipp.push(kippung(netz, i)); if (Math.abs(mm) > 15) daneben.push([folge, n, i, +mm.toFixed(1), +h.x.toFixed(2), +h.z.toFixed(2)]); });
       if (tier === 'katze') { if (h.air) vorher = null; else { if (vorher !== null) ruck.push(Math.abs(bericht.shift - vorher) * 1000); vorher = bericht.shift; } }
-      if (!h.air) { const n = jetzt.filter(p => p.steht).length; stand[n]++; luft = n ? 0 : luft + 1; laengste = Math.max(laengste, luft); } else luft = 0;
+      if (!h.air && !stamm) { const n = jetzt.filter(p => p.steht).length; stand[n]++; luft = n ? 0 : luft + 1; laengste = Math.max(laengste, luft); } else luft = 0;
       if (tier === 'katze' && h.paws && !h.air) h.paws.forEach((p, i) => {
         if (!jetzt[i].steht) return;
         // Huefte ueber der Pfote: der Rumpf neigt sich ab R19 laengs, ab R20 auch quer, die Huefte geht mit.
         const c = Math.cos(h.h), s = Math.sin(h.h), seite = i % 2 ? .145 : -.145, lz = i < 2 ? -.3 : .3, auf = seite * Math.sin(h.roll || 0) - lz * Math.sin(h.pitch || 0);
-        const boden = Math.max(-.055, Math.min(.11, (qa.height(h.x + (p.x * c - p.z * s) * 1.63, h.z + (p.x * s + p.z * c) * 1.63) - h.y) / 1.63 - auf));
-        const l = Math.hypot(p.x - seite, .35 - (h.sneak ? .075 : 0) - boden, p.z - lz); beine++; bein = Math.max(bein, l); if (l > .4601) gestreckt++;
+        const boden = Math.max(-.16, Math.min(.2, (qa.height(h.x + (p.x * c - p.z * s) * 1.63, h.z + (p.x * s + p.z * c) * 1.63) - h.y) / 1.63 - auf));
+        const l = Math.hypot(p.x - seite, .35 - (h.low ?? (h.sneak ? .075 : 0)) - boden, p.z - lz); beine++; bein = Math.max(bein, l); if (l > .4601) gestreckt++;
       });
       if (alt) jetzt.forEach((p, i) => {
         const weg = Math.hypot(p.x - alt[i].x, p.z - alt[i].z) * 1000;
@@ -99,7 +114,7 @@ export function gang({art = 'wenden', von, bis, tier = 'katze'}) {
   qa.keys.clear();
   const zahl = a => ({paare: a.length, ueber10mm: a.filter(v => v > 10).length, ueber100mm: a.filter(v => v > 100).length, maxMm: +a.reduce((m, v) => Math.max(m, v), 0).toFixed(1), summeMm: Math.round(a.reduce((m, v) => m + v, 0))});
   const lage = (a, ...q) => { a.sort((x, y) => x - y); return q.map(v => +(a[Math.floor((a.length - 1) * v)] ?? 0).toFixed(1)); };
-  return {takte, tier, kontakt: zahl(kontakt), nah: zahl(nah), landung: zahl(landung), anflugMm: lage(anflug, .5, .9), spaltMm: lage(spalt, 0, .01, .5, .99, 1), ruckMm: lage(ruck, .5, .95, .99, 1), tragendePfoten: stand, laengsteLuftphase: laengste, standbeine: beine, ueberstreckt: gestreckt, laengstesBein: +bein.toFixed(3)};
+  return {takte, tier, wo, bahn: (bahn >>> 0).toString(16), aufStamm, kontakt: zahl(kontakt), nah: zahl(nah), landung: zahl(landung), anflugMm: lage(anflug, .5, .9), spaltMm: lage(spalt, 0, .01, .5, .99, 1), daneben: daneben.length, schlimmste: daneben.sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).slice(0, 5), kippGrad: lage(kipp, .5, .9, .99), ruckMm: lage(ruck, .5, .95, .99, 1), tragendePfoten: stand, laengsteLuftphase: laengste, standbeine: beine, ueberstreckt: gestreckt, laengstesBein: +bein.toFixed(3)};
 }
 
 // Laeuft im Browser. Strahlen vom Auge zu 24 Netzpunkten des Tiers gegen Laub, Holz, Haeuser und Gelaende der Welt.
@@ -214,11 +229,11 @@ export function gelaende({raster = 60}) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const [was = 'gang', art = 'wenden', von = '64', bis = '128', tier = 'katze'] = process.argv.slice(2);
-  if (!['gang', 'sicht', 'garten', 'hang', 'gelaende'].includes(was) || was === 'gang' && (!['wenden', 'halten', 'springen'].includes(art) || !['katze', 'fuchs'].includes(tier))) throw Error('Aufruf: messen.mjs gang [wenden|halten|springen] [von] [bis] [katze|fuchs]  oder  messen.mjs sicht  oder  messen.mjs gelaende [raster]');
+  const [was = 'gang', art = 'wenden', von = '64', bis = '128', tier = 'katze', wo = 'felder'] = process.argv.slice(2);
+  if (!['gang', 'sicht', 'garten', 'hang', 'gelaende'].includes(was) || was === 'gang' && (!['wenden', 'halten', 'springen'].includes(art) || !['katze', 'fuchs'].includes(tier) || !['felder', 'alle', 'steil', 'stufe'].includes(wo))) throw Error('Aufruf: messen.mjs gang [wenden|halten|springen] [von] [bis] [katze|fuchs] [felder|alle|steil|stufe]  oder  messen.mjs sicht  oder  messen.mjs gelaende [raster]');
   const browser = await starten(createRequire(import.meta.url)('playwright'));
   const page = await browser.newPage({viewport: {width: 640, height: 400}});
   await page.addInitScript(vorbereiten); await page.goto(FILE);
-  console.log(JSON.stringify(was === 'gang' ? await page.evaluate(gang, {art, von: +von, bis: +bis, tier}) : was === 'sicht' ? await page.evaluate(sicht, {}) : was === 'garten' ? await page.evaluate(sicht, {garten: +art || 600, folge: +von}) : was === 'hang' ? await page.evaluate(hang, {}) : await page.evaluate(gelaende, {raster: +art || 30}), null, 1));
+  console.log(JSON.stringify(was === 'gang' ? await page.evaluate(gang, {art, von: +von, bis: +bis, tier, wo}) : was === 'sicht' ? await page.evaluate(sicht, {}) : was === 'garten' ? await page.evaluate(sicht, {garten: +art || 600, folge: +von}) : was === 'hang' ? await page.evaluate(hang, {}) : await page.evaluate(gelaende, {raster: +art || 30}), null, 1));
   await browser.close();
 }

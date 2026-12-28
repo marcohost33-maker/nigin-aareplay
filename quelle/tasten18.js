@@ -58,7 +58,7 @@ $('mapping18').ontoggle=()=>{if(waiting18&&!$('mapping18').open){waiting18=null;
 // Fill in the key caps once at start; until then the list showed empty ones.
 showKeys18();
 
-// The same for gamepad buttons, named as on an Xbox pad. Start stays pause, the sticks stay as they are.
+// The same for gamepad buttons, named as on an Xbox pad. Start stays pause, the sticks can only trade places.
 const padNames20=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→'];
 const padBase20=[[' ',0],['e',1],['q',2],['r',3],['c',4],['shift',5],['x',8],['f',10],['t',11],['g',12],['m',-1],['h',-1]];
 const padOf20=new Map(padBase20),title18=k=>actions18.find(v=>v[0]===k)[1];
@@ -72,7 +72,7 @@ function showPads20(note=''){
  label('padNote20',note)
 }
 function listenPad20(action){
- waiting20=waiting20===action?null:action;let pad;try{pad=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')}catch{}
+ waiting20=waiting20===action?null:action;const pad=padNow21();
  // A pad only appears with its first press. That press already counts.
  armed20=!pad;if(waiting20&&waiting18)listen18(waiting18);
  showPads20(waiting20?'Knopf am Gamepad drücken. Esc bricht ab.':'')
@@ -85,7 +85,7 @@ function capturePad20(pad){
  if(!armed20)return true;
  armed20=false;
  if(i===9||i>15){label('padNote20','Dieser Knopf ist fest vergeben. Bitte einen anderen drücken.');return true}
- const action=waiting20,other=assignPad20(action,i),left=other&&padOf20.get(other);waiting20=null;menuReleased=false;
+ const action=waiting20,other=assignPad20(action,i),left=other&&padOf20.get(other);waiting20=null;
  showPads20(title18(action)+': '+padNames20[i]+(other?' · '+title18(other)+(left<0?' hat jetzt keinen Knopf':' liegt jetzt auf '+padNames20[left]):'')+'.');
  return true
 }
@@ -94,29 +94,29 @@ for(const [k] of padBase20){
  const b=document.createElement('button'),key=document.createElement('kbd'),text=document.createElement('span');
  b.dataset.pad=k;text.textContent=title18(k);b.append(text,key);b.onclick=()=>listenPad20(k);$('pads20').append(b)
 }
-$('padsReset20').onclick=()=>{waiting20=null;for(const [k,i] of padBase20)padOf20.set(k,i);showPads20('Standard wiederhergestellt.')};
+$('padsReset20').onclick=()=>{waiting20=null;for(const [k,i] of padBase20)padOf20.set(k,i);swapSticks21(false);showPads20('Standard wiederhergestellt.')};
 $('padMap20').ontoggle=()=>{if(waiting20&&!$('padMap20').open)listenPad20(waiting20)};
 showPads20();
 // What differs from the standard, for the save file. Null while nothing does.
 function mapping20(){
  const keys=actions18.map(([k])=>[k,keyOf18.get(k)]).filter(([k,v])=>k!==v),pads=padBase20.map(([k])=>[k,padOf20.get(k)]).filter(([k,v],i)=>v!==padBase20[i][1]);
- return keys.length||pads.length?{keys,codes:[...codes18].filter(([,raw])=>actionOf18.has(raw)),pads}:null
+ return keys.length||pads.length||swapped21?{keys,codes:[...codes18].filter(([,raw])=>actionOf18.has(raw)),pads,...swapped21&&{sticks:true}}:null
 }
 // A file is outside input: every action known, every key and button free and used once.
-function checkMapping20(m){
+function checkMapping20(m,sticks=false){
  const bad=()=>{throw Error('Ungültige Tastenbelegung.')},pairs=v=>Array.isArray(v)&&v.length<=40&&v.every(q=>Array.isArray(q)&&q.length===2);
- if(!m||!pairs(m.keys)||!pairs(m.codes)||!pairs(m.pads)||new Set(m.keys.map(v=>v[0])).size!==m.keys.length||new Set(m.pads.map(v=>v[0])).size!==m.pads.length)bad();
+ if(!m||sticks!==(m.sticks===true)||!pairs(m.keys)||!pairs(m.codes)||!pairs(m.pads)||new Set(m.keys.map(v=>v[0])).size!==m.keys.length||new Set(m.pads.map(v=>v[0])).size!==m.pads.length)bad();
  const keys=new Map(actions18.map(([k])=>[k,k])),pads=new Map(padBase20);
  for(const [k,v] of m.keys){if(!keys.has(k)||typeof v!=='string'||!v||v.length>20||v!==v.toLowerCase()||reserved18.includes(v))bad();keys.set(k,v)}
  for(const [k,v] of m.pads){if(!pads.has(k)||!Number.isInteger(v)||v<-1||v>15||v===9)bad();pads.set(k,v)}
  const used=[...pads.values()].filter(v=>v>=0),raws=new Set(keys.values());
  if(raws.size!==keys.size||new Set(used).size!==used.length)bad();
  for(const [code,raw] of m.codes)if(typeof code!=='string'||!/^[A-Za-z0-9]{1,24}$/.test(code)||!raws.has(raw))bad();
- return {keys:m.keys,codes:m.codes,pads:m.pads}
+ return {keys:m.keys,codes:m.codes,pads:m.pads,...sticks&&{sticks}}
 }
 function useMapping20(m){
  stopListen18();resetKeys18();actionOf18.clear();
  for(const [k,v] of m.keys)keyOf18.set(k,v);for(const [k,v] of keyOf18)actionOf18.set(v,k);for(const [c,raw] of m.codes)codes18.set(c,raw);
  for(const [k,i] of padBase20.concat(m.pads))padOf20.set(k,i);
- showKeys18();showPads20()
+ swapSticks21(!!m.sticks);showKeys18();showPads20()
 }
