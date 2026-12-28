@@ -1,0 +1,109 @@
+# Baut NIGIN_Aareplay_R17.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
+#   python quelle/build.py             schreibt die Spieldatei neu
+#   python quelle/build.py --pruefen   vergleicht den Neubau Byte fuer Byte, schreibt nichts (Exit 1 bei Abweichung)
+# Danach: node tools/pruefen.mjs schreiben   erneuert SHA256SUMS.txt
+from pathlib import Path
+import re,base64,hashlib,json,sys
+if sys.argv[1:] not in ([],['--pruefen']):sys.exit('Aufruf: build.py [--pruefen]')
+D=Path(__file__).resolve().parent
+read=lambda f:(D/f).read_text(encoding='utf-8')
+a=read('aarewelt.html')
+cat=read('katze.js')
+def digest(s):return base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
+def edit(s,x,y):
+ if s.count(x)!=1:raise ValueError((s.count(x),x[:90]))
+ return s.replace(x,y)
+head,a=a.split('<body>',1)
+head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R17 · Freies Aaretal</title>',head)
+head=head[:head.index('<style')] 
+a,js=a.split("<script>'use strict';",1)
+js="'use strict';"+js.split('\n})();\n\n(function(){\n \'use strict\';\n const photo=')[0]
+if 'nx-lab-script' in js:raise ValueError('legacy script')
+canvas=re.search('<canvas id="view".*?</canvas>',a).group()
+a=a.replace(canvas,'')
+js=edit(js,'try{update(FIXED)}','try{AP.step(FIXED)}')
+js=edit(js,"if($('xa30Finish').open||$('xa28Book').open||$('xa29Panel').open||!xa26Pass(now))return;","if(AP.paused()){last=0;accumulator=0;return;}")
+js=edit(js,'const camera=perspectiveCam(elapsed);','const camera=AP.camera(elapsed);')
+i=js.index('const fox31=x33Test()');j=js.index('if(ch){',i)
+js=js[:i]+'''let ch=r100LifeCombine(AP.mesh(true),camera);'''+js[j:]
+js=js.replace("niginStart2DFallback('aare','view'", "window.apFail('aare','view'")
+js=js.replace("console.error(e);","window.apFail();console.error(e);")
+js=edit(js,"if(!S.motionPaused&&!r77MenuOpen)S.time+=FIXED;","if(!S.motionPaused)S.time+=FIXED;")
+js=edit(js,"const R90_MAX_DYNAMIC_BYTES = 4 * 1024 * 1024;","const R90_MAX_DYNAMIC_BYTES = 6 * 1024 * 1024;")
+def source(parts):
+ return '\n'.join(line for line in cat.splitlines() if line.startswith(tuple(parts)))
+rig=source(['const assetLittleEndian=', 'function skinDecode(', 'function skinFrame(', 'const skinBind=', 'function skinDirectedFrame(', 'function skinMatrices(', 'function skinApply('])
+s=json.loads(cat.split('const skinAsset=')[1].split(';')[0])
+rig=edit(rig,'function skinApply(m,fr){','function skinApply(m,fr,mats){')
+rig=edit(rig,'mats=skinMatrices(fr),v=m.v','v=m.v')
+rig=edit(rig,'let len=Math.hypot(ax,ay,az);','let len=Math.sqrt(ax*ax+ay*ay+az*az);')
+js=edit(js,"antialias:!matchMedia('(pointer: coarse)').matches","antialias:true")
+js=edit(js,'gl_FragColor=vec4(clamp(pow(sky,vec3(.94)),0.,1.),1.);',read('alps.glsl')+'gl_FragColor=vec4(clamp(pow(sky,vec3(.94)),0.,1.),1.);')
+js=edit(js,'if(tiles)gl.generateMipmap(gl.TEXTURE_2D);',"""if(tiles){
+   gl.generateMipmap(gl.TEXTURE_2D);
+   const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+   if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  }""")
+js=edit(js,'Math.min(1.25,Math.max(.48,sane(q,1)))','Math.min(1.65,Math.max(.48,sane(q,1)))')
+js=edit(js,'Math.sqrt(4200000/(cssW*cssH))','Math.sqrt((q>1.3?6600000:4200000)/(cssW*cssH))')
+# Sweep colours are independent of pose for both the tail and the four legs.
+js=edit(js,'const limbBuffer=scratch(9*12),tailBuffer=scratch(13*16);',"""const limbBuffer=scratch(9*12),tailBuffer=scratch(13*16);
+ const palette=(n,s,fn)=>{
+  const lut=Array.from({length:n*s},(_,i)=>fn(Math.floor(i/s)/(n-1),i%s/s));
+  return (u,v)=>lut[Math.round(u*(n-1))*s+Math.round(v*s)]
+ };
+ const legColour=palette(9,12,(u,v)=>blend(blend(red,gold,.30+.12*Math.sin(2*Math.PI*v)),dark,clamp((u-.35)*1.6,0,1)));
+ const tailColour=palette(13,16,(u,v)=>blend(blend(red,gold,.36+.18*Math.cos(2*Math.PI*v)),cream,clamp((u-.72)*6,0,1)));""")
+js=edit(js,'(u,v)=>blend(blend(red,gold,.30+.12*Math.sin(2*Math.PI*v)),dark,clamp((u-.35)*1.6,0,1)),limbBuffer','legColour,limbBuffer')
+js=edit(js,'(u,v)=>blend(blend(red,gold,.36+.18*Math.cos(2*Math.PI*v)),cream,clamp((u-.72)*6,0,1)),tailBuffer','tailColour,tailBuffer')
+js=edit(js,'float lint=.83+.21*strands+.10*noise','float lint=.91+.12*strands+.054*noise')
+js=edit(js,'const r94bTreeStart=vertices.length/9;',read('bank.js')+'\nconst r94bTreeStart=vertices.length/9;')
+js=edit(js,'uniform sampler2D uLight1bDepth;', 'uniform vec4 uApOne;uniform sampler2D uLight1bDepth;')
+js=edit(js,'// R61 local display-referred',read('grade')+'// R61 local display-referred')
+js=edit(js,'gl.useProgram(next.program);','gl.useProgram(next.program);AP.light(next);')
+js=edit(js,'accumulator+=Math.min(elapsed,.12);','accumulator+=AP.cap(elapsed);')
+js=edit(js,'if(accumulator>=FIXED)accumulator=0;if(r59Benchmark)','if(accumulator>=FIXED)accumulator%=FIXED;if(r59Benchmark)')
+js=edit(js,'gl.drawArrays(gl.TRIANGLES,0,ch.length/VERTEX_STRIDE);drawCount++','AP.draw(ch)')
+js=edit(js,'document.body.appendChild(root);',"""$('legacy').appendChild(root);""")
+js=edit(js,'S.frame++;if(xaTrail)xa25Sample(now,xa25StartTime);','S.frame++;AP.present(now,xa25HadLast,elapsed);if(xaTrail)xa25Sample(now,xa25StartTime);')
+exec(read('makeworld13.py'))
+exec(read('optimize.py'))
+js=edit(js,'dpr=Math.min(3,Math.max(.5,sane(dpr,1)))','dpr=Math.min(2,Math.max(.5,sane(dpr,1)))')
+js=edit(js,'function mesh(input){const p=pose(input),cs=',read('topology.js')+' function mesh(input,packed=false){const out=packed?small:expanded;const p=pose(input),cs=')
+js=edit(js,'6*16*13,out=new Float32Array(count*9)','6*16*13,expanded=new Float32Array(count*9)')
+js=edit(js,'v=part.baked;\n   for(let i=0;i<v.length;i+=9)', 'v=packed?part.unique:part.baked;\n   for(let i=0;i<v.length;i+=9)')
+js=edit(js,'function append(data){for(let i=0;i<data.length;i+=9){const x=data[i],','''function append(data){
+   if(packed){
+    const limb=data===limbBuffer.o,buf=limb?limbBuffer:tailBuffer;
+    transform(buf.v);transform(data.subarray(data.length-(limb?12:16)*54))
+   }else transform(data)
+  }
+  function transform(data){for(let i=0;i<data.length;i+=9){const x=data[i],''')
+js=edit(js,'{mesh,pose,solve,vertexCount:count','{mesh,pose,solve,indices,slots,pawSlots,vertexCount:count')
+js=edit(js,'indices,slots,pawSlots,vertexCount:count,byteLength:out.byteLength','indices,slots,pawSlots,vertexCount:count,byteLength:expanded.byteLength')
+exec(read('backend9.py'))
+exec(read('fast10.py'))
+exec(read('fast17.py'))
+ap=read('ap.js').replace('/*SKIN9*/',skin9).replace('/*SAVE8*/',read('save8.js')).replace('/*TWIN*/',read('twin.js')+'\n'+read('practice17.js')).replace('/*JOURNEY*/',read('journey.js')+'\n'+read('detour.js')).replace('/*STRIDE*/',read('stride.js')).replace('/*DISPLAY*/',read('display.js').replace('/*MINUTE10*/',read('trial12.js'))+'\n'+raster17(raster10(read('soft11.js')))).replace('/*NAVIGATION*/',read('navigation.js')).replace('/*INDEXED*/',read('indexed.js')).replace('/*RECORD*/',read('record.js')).replace('/*RIG*/','const skinAsset='+json.dumps(s,separators=(',',':'))+';\n'+rig)
+for tag,module in [('MAP13','atlas13.js'),('WORLD13','world13.js'),('ROUTE13','route13.js')]:ap=edit(ap,'/*'+tag+'*/',read(module))
+ap=edit(ap,'/*LENS14*/',read('lens14.js'))
+ap=edit(ap,'/*LINK15*/',read('connection15.js'))
+ap=edit(ap,'/*BRIEF15*/',read('brief15.js'))
+net=json.loads(read('edges14.json'))
+if len(net['sizes'])!=1 or sum(net['runs'][::2])!=397*377:raise ValueError('invalid topology')
+ap=edit(ap,'/*EDGE14*/',json.dumps(net['runs'],separators=(',',':')))
+js+='\nconst AP=(()=>{\n'+ap+'\n})();\n})();'
+css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')
+intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',window.apFail);for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);"""
+js=intro+'\n'+js
+head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
+head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
+html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript>Bitte lokal im Browser mit JavaScript öffnen.</noscript><script>'+js+'</script></body></html>'
+ziel=D.parent/'NIGIN_Aareplay_R17.html'
+neu=html.encode('utf-8')
+if sys.argv[1:]:
+ if not ziel.is_file() or ziel.read_bytes()!=neu:sys.exit('FEHLER   Neubau weicht von '+ziel.name+' ab')
+ print('ok       Neubau bytegleich',hashlib.sha256(neu).hexdigest())
+else:
+ ziel.write_bytes(neu)
+ print('gebaut  ',ziel.name,hashlib.sha256(neu).hexdigest())

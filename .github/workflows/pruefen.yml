@@ -1,0 +1,34 @@
+name: Prüfen
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Neubau bytegleich
+        run: python3 -B quelle/build.py --pruefen
+      - name: CSP-Hashes und Prüfsumme
+        run: |
+          node tools/pruefen.mjs
+          sha256sum --check --strict SHA256SUMS.txt
+      - name: Rechenmodule
+        run: node --test "tests/module/test_*.mjs"
+      - name: Rauchtest in Chromium
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+          node --test tests/browser.test.mjs

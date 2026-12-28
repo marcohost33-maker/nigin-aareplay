@@ -1,0 +1,15 @@
+/* R9 compact landscape: reserve the centre for hints. */
+@media(min-width:420px) and (max-height:319px){
+ #apHud.touch{--pad:clamp(66px,25dvh,78px);--spaceB:4px}
+ .touch #apBar{grid-template-columns:1fr auto 1fr;gap:3px}
+ .touch #apMission{grid-row:1;grid-column:2;max-width:42vw;padding:3px 6px}
+ .touch #apNote{max-width:calc(100% - 238px);padding:3px 5px;line-height:1.14;overflow-wrap:anywhere}
+ .touch #apMoves #rightHand .actions{width:108px}
+ .touch #apMoves #leftHand .actions{width:72px}
+ .touch #apMoves button span,.touch #apWho>div,.touch #apWho>span,.touch #apMission small{
+  position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+ }
+ .touch #apWho .swap,.touch #apMoves kbd{display:none}
+ .touch #apMoves button .ico{display:block!important;width:24px;height:24px}
+ .touch #apMoves button{min-height:44px}
+}

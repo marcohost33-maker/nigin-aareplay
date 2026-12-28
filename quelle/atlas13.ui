@@ -1,0 +1,15 @@
+<div id="atlas13" hidden>
+ <div class="mapIntro"><div><small>AARETAL · FREIES ERKUNDEN</small><h2 id="title13">Flusskarte</h2></div><div class="zoom14" role="group" aria-label="Kartenausschnitt"><button id="zoomOut14" aria-label="Verkleinern">−</button><button id="zoomHome14" aria-label="Ganze Karte anzeigen" title="Ganze Karte anzeigen">1×</button><button id="zoomIn14" aria-label="Vergrössern">+</button><button id="pan14" aria-label="Karte per Tipp verschieben" aria-pressed="false"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M12 2v20M9 5l3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3m-4-4-3-3 3-3"/></svg></button></div><button id="mapClose" aria-label="Karte schliessen">✕</button></div>
+ <div class="mapBody">
+  <div class="sheetMap"><canvas width="1000" height="950" id="riverMap" role="img" tabindex="0" aria-describedby="key14" aria-label="Beide Ufer, Vogelinsel und zwei Brücken. Wähle ein Ziel auf der Karte oder aus der Liste."></canvas></div>
+  <div class="mapList">
+   <div class="mapCaption"><span class="hereDot"></span><span id="here13"></span></div>
+   <p id="mapExplain">Tippe auf festen Boden oder wähle einen Ort.</p>
+
+   <p id="mapInfo13" role="status"></p>
+   <button id="mark13">Ziel markieren</button>
+   <div id="places13"></div><button id="unmark13">Ohne Ziel erkunden</button>
+   <button id="mission13">Uferzeichen verfolgen</button>
+  <p id="key14">+ und − zoomen. Auf der Karte verschieben Pfeile den Ausschnitt, Umschalt + Pfeil in Einmeterschritten. Enter wählt die Mitte. 0 zeigt alles.</p></div>
+ </div>
+</div>

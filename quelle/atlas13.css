@@ -1,0 +1,60 @@
+#apMission{pointer-events:auto;text-align:left;cursor:pointer;color:var(--paper)}
+#apMission::after{content:"";width:20px;height:19px;flex:none;background:var(--mint);clip-path:polygon(0 10%,32% 0,68% 14%,100% 4%,100% 90%,68% 100%,32% 86%,0 96%,0 10%,28% 9%,28% 78%,9% 84%,9% 17%,28% 9%,0 10%,37% 12%,37% 77%,63% 88%,63% 22%,37% 12%,0 10%,72% 21%,72% 89%,91% 83%,91% 16%,72% 21%,0 10%)}
+#apMission #apDots:empty{display:none}
+#apMission:focus-visible{outline:3px solid var(--gold)}
+#apDialog.mapOpen{width:min(935px,96vw);height:min(740px,95dvh);max-height:95dvh;overflow:hidden}
+#apDialog.mapOpen>:not(#atlas13){display:none}
+#atlas13{height:100%;display:flex;flex-direction:column;overflow:auto}
+.mapIntro{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid #ffffff20;background:#123e39}
+.mapIntro small{font-size:10px;letter-spacing:2px;color:var(--mint);font-weight:800}
+.mapIntro h2{font:700 26px/1.2 Georgia,serif;margin:2px 0}
+#mapClose{border-radius:50%;width:46px;font-size:20px;flex:none}
+.mapBody{flex:1;display:grid;min-height:0;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}
+.sheetMap{display:flex;align-items:center;justify-content:center;padding:12px;background:#183c37;min-height:0}
+#riverMap{display:block;width:100%;max-height:100%;object-fit:contain;aspect-ratio:100/95;cursor:crosshair;touch-action:manipulation;border-radius:12px}
+.mapList{padding:16px;overflow:auto;min-height:0;background:#0d302f}
+.mapList button,#openMap13{width:100%;margin-top:7px}
+.mapList p{font-size:.9rem;line-height:1.4;margin:9px 0;color:#c5ddd2}
+.mapCaption{display:flex;align-items:center;gap:10px;font-weight:bold}
+.hereDot{display:inline-block;width:13px;height:13px;background:#ff943e;border:2px solid #fff9dd;border-radius:100%}
+#places13{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#places13 button{font-size:.86rem;padding:7px 4px;margin:0;text-align:center}
+#places13 button[aria-pressed=true]{background:#286858;box-shadow:inset 0 0 0 2px #ade5bf}
+#mapInfo13{min-height:2.9em;color:#ffda88}
+#mark13{background:#ffda88;color:#17352d}
+#mark13:disabled{opacity:.5}
+#openMap13{margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;background:#28584b}
+#openMap13 span{color:var(--mint);font-size:.85rem}
+@media(max-width:660px) and (orientation:portrait){
+ .mapBody{display:block;overflow:auto}.sheetMap{padding:8px}.mapList{overflow:visible;padding:12px 16px 19px}
+ .mapIntro{padding:7px 15px}.mapIntro h2{font-size:21px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .mapBody{grid-template-columns:minmax(0,1fr) minmax(232px,42%)}
+ .mapIntro{padding:4px 12px}.mapIntro small{display:none}.mapIntro h2{font-size:20px}
+ .sheetMap{padding:5px}.mapList{padding:10px}
+ #apMission::after{display:none}
+}
+@media(max-width:400px){#apMission::after{display:none}}
+.zoom14{display:flex;gap:5px;margin-left:auto}
+.zoom14 button{padding:0;min-width:46px;min-height:46px;font-size:22px;display:grid;place-items:center}
+.zoom14 #zoomHome14{font-size:14px;width:57px;letter-spacing:.02em}
+#pan14[aria-pressed=true]{background:var(--gold);color:#102f2a}
+#riverMap{touch-action:none}
+#riverMap:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#places13{margin:15px 0 7px}
+#key14{border-top:1px solid #fff2;padding-top:12px;font-size:.8rem}
+#mapInfo13{min-height:2.6em;margin-bottom:0}
+@media(max-width:565px){
+ .mapIntro{gap:4px;padding:6px}.mapIntro small{display:none}.mapIntro h2{font-size:17px}
+ .zoom14{gap:3px}.zoom14 button,#mapClose{min-width:44px;width:44px;min-height:44px;padding:0}
+ .zoom14 #zoomHome14{width:47px}
+}
+@media(max-width:390px){
+ .mapIntro h2{font-size:14px}.mapIntro{padding:6px 4px}.zoom14{gap:2px}
+}
+@media(max-width:350px){.mapIntro h2{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}.zoom14{margin-left:0}.mapIntro{justify-content:space-around}}
+.privacy15{margin:18px 0 14px;background:#0b3434;border:1px solid #87beac59;border-radius:16px;padding:15px}
+.privacy15 h3{color:var(--mint);font-size:1.05rem;margin:0}
+.privacy15 p:empty{display:none}
+#brief15{width:100%;background:#a9ebcf;color:#123634}

@@ -1,0 +1,64 @@
+// Intervals between actual animation callbacks. Exclude the first frame after a pause.
+const cadence={window:[],all:[],next:0,cool:0,seconds:0,total:0,changes:0,large:0};
+let pictureURL='',photoSerial=0;
+function percentile(arr,q){return arr[Math.ceil(arr.length*q)-1]}
+function timeSample(ms){
+ if(!Number.isFinite(ms)||ms<=0)return;
+ let t=cadence;
+ t.total++;t.seconds+=ms/1000;if(ms>250)t.large++;
+ t.all[t.next]=ms;t.next=(t.next+1)%3600;
+ track10(ms);
+ if(!automatic)return;
+ if(t.cool>0){t.cool--;return}
+ t.window.push(ms);
+ if(t.window.length<90)return;
+ const sorted=t.window.sort((a,b)=>a-b);t.window=[];
+ const before=S.quality,next=clamp(vqNextQuality(before,percentile(sorted,.95),percentile(sorted,.5),true),.72,1.05);
+ if(next!==before){S.quality=next;t.changes++;t.cool=next<before?180:270;resize()}
+}
+function reportTimes(){
+ const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
+ return {cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R17',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
+}
+function showTimes(){
+ const d=reportTimes();$('apPurge').disabled=!!trial10||!(record10||d.frames);
+ $('apTimes').textContent=(d.windowSize?d.activeSeconds.toFixed(1)+' s aktiv · letzte '+d.windowSize+' Bildabstände · Median '+d.medianMs.toFixed(1)+' ms · '+(d.windowSize>=600?'P95 '+d.p95Ms.toFixed(1)+' ms · P99 '+d.p99Ms.toFixed(1)+' ms':'Kurzprobe, für P95 mindestens 600 Abstände sammeln')+' · '+d.over250ms+' über 250 ms im Lauf.':'Laufe ein Stück, um Bildzeiten zu messen.')+' Aktuell '+Math.round(S.quality*100)+' % · '+d.autoChanges+' automatische Anpassungen.'
+}
+function resetTimes(){
+ Object.assign(cadence,{window:[],all:[],next:0,cool:0,seconds:0,total:0,changes:0,large:0});renderSwaps=0;dropped=0;last=accumulator=0;showTimes()
+}
+$('apClearTime').onclick=resetTimes;
+$('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
+function downloadTimes(r,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,r.fullIntervalsMs?0:2)],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download='Aareplay_R17_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+};
+/*MINUTE10*/
+function forgetPhoto(){
+ photo=false;photoSerial++;
+ const link=$('apPicture');link.hidden=true;link.removeAttribute('href');
+ if(pictureURL)URL.revokeObjectURL(pictureURL);
+ pictureURL='';$('apTake').disabled=false;$('apCameraInfo').textContent=''
+}
+$('apTake').onclick=()=>{
+ forgetPhoto();
+ if(lost){$('apCameraInfo').textContent='Grafik ist unterbrochen.';return}
+ photo=true;$('apTake').disabled=true;$('apCameraInfo').textContent='Foto entsteht …'
+};
+function present(now,hadLast,elapsed){
+ if(photo){
+  photo=false;last=accumulator=0;
+  const serial=photoSerial,done=blob=>{
+   if(serial!==photoSerial||!dlg.open)return;
+   $('apTake').disabled=false;
+   if(!blob){$('apCameraInfo').textContent='Foto nicht verfügbar.';return}
+   const link=$('apPicture');
+   link.href=pictureURL=URL.createObjectURL(blob);
+   link.download='Aareplay_'+(isCat?'Digi Cat':'Nigin')+'_'+stage+'.png';
+   link.hidden=false;$('apCameraInfo').textContent='Foto bereit. Vor dem Weiterspielen speichern.'
+  };
+  try{(softOn?softCanvas:c).toBlob(done,'image/png')}catch{done(null)}
+  return
+ }
+ if(hadLast&&!dlg.open&&!document.hidden&&document.hasFocus())timeSample(elapsed*1000)
+}

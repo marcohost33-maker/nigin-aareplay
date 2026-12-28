@@ -1,0 +1,35 @@
+ if((abs(material-5.)<.5||abs(material-7.)<.5) && vWorld.y<2.5){
+  vec2 q1=vWorld.xz-uApOne.xy;
+  float d1=dot(q1,vec2(sin(uApOne.z),-cos(uApOne.z)));
+  float s1=exp(-6.*max(0.,dot(q1,q1)-.71*d1*d1))*uApOne.w;
+  col*=1.-.54*s1;
+  float shade=smoothstep(.43,.81,noise(vWorld.xz*.31)+.12*noise(vWorld.xz*2.3));
+  col*=mix(vec3(1.055,1.024,.976),vec3(.76,.845,.88),shade);
+ }
+ // Late afternoon light on the illustrated riverbank.
+ float farA=distance(uEye,vWorld);
+ if(material>.5&&material<1.5){
+  vec2 flowUV=vec2(vWorld.x*.47,vWorld.z*2.46+uTime*.61);
+  float riffle=noise(flowUV+noise(flowUV*.38)*2.5);
+  float fleck=smoothstep(.73,.91,riffle)*(.2+.8*noise(vWorld.xz*.72));
+  col=mix(col*vec3(.62,1.14,1.15),vec3(.036,.54,.54)*(.3+.7*uDay),.31*(1.-smoothstep(14.,140.,farA)));
+  col+=vec3(1.,.956,.77)*fleck*(1.-smoothstep(24.,100.,farA))*.56*uDay;
+ }
+ if(abs(material-5.)<.5||abs(material-7.)<.5){
+  float dapple=noise(vWorld.xz*.74)+.35*noise(vWorld.xz*3.9+uTime*.018);
+  float lit=smoothstep(.29,.75,dapple);
+  col*=mix(vec3(.62,.78,.92),vec3(1.095,1.07,1.01),lit);
+  if(material<5.5){
+   col=mix(col*vec3(.89,1.05,.84),col*vec3(.59,.94,.89),smoothstep(.34,.71,noise(vWorld.xz*.32)));
+   col+=vec3(.024,.028,.007)*noise(vWorld.xz*23.)*(1.-smoothstep(6.,18.,farA));
+  }else{
+   col*=vec3(1.075,1.018,.941);
+   col*=.94+.115*noise(vWorld.xz*32.)*(1.-smoothstep(8.,24.,farA));
+  }
+ }
+ if(material>1.5&&material<4.5){
+   col=col*vec3(.83,1.065,.93)+vec3(.014,.03,.015)*uDay;
+ }
+ if(material<.5&&bark>.5)col*=vec3(1.12,1.005,.89);
+ col=mix(col,vec3(.54,.75,.82)*(.36+.64*uDay),.32*smoothstep(45.,210.,farA));
+ col=mix(vec3(dot(col,vec3(.2126,.7152,.0722))),col,1.11);
