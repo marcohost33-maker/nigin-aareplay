@@ -18,7 +18,7 @@ const mouth23=()=>[hero.x+Math.sin(hero.h)*.62,hero.y+.72,hero.z-Math.cos(hero.h
 function flyStep23(b,dt){
  if(b.gone>0){if((b.gone-=dt)<=0){const f=free23(b.hx+5*(dice23()-.5),b.hz+5*(dice23()-.5));b.x=f.x;b.z=f.z;b.y=floorAt(f.x,f.z)+3;b.zest=1;b.rest=0}return}
  const dx=b.x-hero.x,dz=b.z-hero.z,q=Math.hypot(dx,dz);if(q>62)return;
- const ground=floorAt(b.x,b.z),scare=prey23===b?0:hero.sneak||hero.rest?1.15:hero.speed<.3?1.5:hero.speed<5?3:5;
+ const ground=floorAt(b.x,b.z),scare=(prey23===b?0:hero.sneak||hero.rest?1.15:hero.speed<.3?1.5:hero.speed<5?3:5)*(has25('samt')?.6:1);
  b.t-=dt;
  const flee=q<scare&&b.zest>.12;
  if(flee){b.rest=0;b.zest=Math.max(0,b.zest-dt*.3)}else if(q>6)b.zest=Math.min(1,b.zest+dt*.14);
@@ -51,7 +51,7 @@ function catch23(b){
 function lose23(){const b=bag23.pop();if(b)free23fly.push({...b,t:0,vx:2*(dice23()-.5),vz:2*(dice23()-.5)})}
 // The one in front within a leap, for the button label and the aim.
 function reach23(){
- if(hero.trunk||climb||hero.perch)return null;let best=null,d=3.7;
+ if(hero.trunk||climb||hero.perch)return null;let best=null,d=me25().spot;
  for(const b of flies23){
   if(b.gone>0)continue;const dx=b.x-hero.x,dz=b.z-hero.z,q=Math.hypot(dx,dz),y=b.y-hero.y;
   if(q<d&&y>-.4&&y<2.7&&(q<1||Math.abs(wrap(Math.atan2(dx,-dz)-hero.h))<1)){d=q;best=b}
@@ -66,7 +66,7 @@ function chase23(dt){
  const v=Math.min(6.6,q/.22),k=1-Math.exp(-dt*11);hero.mx+=(dx/(q||1)*v-hero.mx)*k;hero.mz+=(dz/(q||1)*v-hero.mz)*k
 }
 function flies23tick(dt){
- const m=mouth23(),grab=hero.air?.92:hero.sneak?.62:.5;
+ const m=mouth23(),grab=(hero.air?.92:hero.sneak?.62:.5)*me25().grab;
  for(const b of flies23){
   flyStep23(b,dt);
   if(!(b.gone>0)&&!held23s&&Math.hypot(b.x-m[0],(b.y-m[1])*.85,b.z-m[2])<grab)catch23(b)

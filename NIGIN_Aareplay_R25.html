@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-7qpQc3/8sMZK0wKhRwQoe51UXNXEvRmQGlvls8Mhuxo='; style-src 'sha256-rlD/TCSqrpEfIBTvBCKxrWWPz5CH8R3Uh5zwOPGqt8Y='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R24 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-eNoHQJR1uXq9dfR+NVDSITpHmovwmP+mGZxlW1WfnX0='; style-src 'sha256-ONczVWEu987qcfjskbVxEoS2fed+g0LBs0uXk8Olqak='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R25 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -387,6 +387,48 @@ html.doubleType{font-size:200%}
 #buch23 li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;color:#c7dcd5;overflow-wrap:anywhere}
 #buch23 li.yes{border-left-color:var(--falter);color:#f4fff9}
 .readable #lage23{flex-wrap:wrap}
+/* R25: talents. */
+#apMenu{position:relative}
+#punkte25{position:absolute;top:-5px;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ffc861;color:#142c2a;font-size:.75rem;line-height:20px;text-align:center;box-shadow:0 1px 4px #0007}
+#punkte25[hidden]{display:none}
+#herz25{display:flex;align-items:center;gap:4px;min-height:28px;padding:3px 10px;border-radius:15px;background:var(--glass);border:1px solid #f0ffea45;box-shadow:var(--shadow)}
+#herz25[hidden]{display:none}
+#herz25 i{width:15px;height:14px;background:#0004;clip-path:path('M7.5 14C3 10.5 0 8 0 4.4 0 0 5.4-1.4 7.5 2.4 9.6-1.4 15 0 15 4.4 15 8 12 10.5 7.5 14Z');opacity:.9}
+#herz25 i:not(.voll){background:#8fa8a2;opacity:.55}
+#herz25 i.voll{background:#ff7f6e}
+#ability.schnell25{border-color:#fff3cf;box-shadow:0 0 0 2px #ffd77a88}
+#ability.wartet25{opacity:.62}
+nav button{min-width:0}
+.tiere25{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.tiere25 button{min-height:44px;font-weight:700}
+#apDialog .tiere25 button[aria-pressed=true]{border-color:var(--gold);background:#4d4323;color:#ffe9b4}
+.zeichen25{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125rem;margin:6px 0 10px}
+.zeichen25 span{display:inline-flex;align-items:center;gap:6px}
+.zeichen25 i,.balken25 i{display:block;height:9px;border-radius:3px;background:#0d2b29;border:1px solid #47706a;position:relative;box-sizing:border-box}
+.zeichen25 i{width:16px;flex:none}
+i.eigen{background:#7fc7b4!important;border-color:#7fc7b4!important}
+i.dazu{background:#ffc861!important;border-color:#ffc861!important}
+i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;height:15px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #0d2b29}
+.zeichen25 i.anderes{background:none;border-color:transparent}.zeichen25 i.anderes::after{right:6px}
+#werte25,#gaben25,#quellen25{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}
+#werte25{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#werte25 li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:5px 7px;padding:8px 10px;border-radius:12px;background:#143b39}
+#werte25 b{overflow-wrap:anywhere}
+#werte25 .stufe25{display:block;font-weight:400;font-variant-numeric:tabular-nums;color:#c7dcd5;font-size:.875rem;white-space:nowrap}
+#werte25 button{width:44px;height:44px;padding:0;margin:0;font-size:1.25rem;line-height:1}
+#apDialog #werte25 button[aria-disabled=true]{opacity:.42}
+.balken25{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#werte25 p{grid-column:1/-1;margin:0;font-size:.8125rem;line-height:1.35}
+#werte25 .plus25{display:block;color:#ffdc93}
+#gaben25{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px}
+#gaben25 li.offen{border-left-color:#ffc861}
+#gaben25 em{font-style:normal;font-size:.8125rem;color:#c7dcd5}#gaben25 .offen em{color:#ffdc93}
+#gaben25 p{flex:1 0 100%;margin:0;font-size:.8125rem;line-height:1.4}
+#quellen25 li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff1c;padding:5px 2px;font-size:.875rem}
+#quellen25 b{text-align:right}
+.readable .tiere25,.readable #quellen25 li{display:block}.readable .tiere25 button{width:100%;margin:0 0 6px}
+@media(max-width:530px){nav button{flex:1 1 auto}}
 </style></head><body><div hidden inert id="legacy"><noscript><div class="nigin-nojs" role="alert"><strong>NIGIN braucht JavaScript, um zu starten.</strong><p>Diese Ansicht führt keine Scripts aus – zum Beispiel die Vorschau der Dateien-App auf iPhone und iPad.</p><p>So geht es: die Datei über „Teilen“ in einem Browser oder einer HTML-Viewer-App öffnen, die JavaScript ausführt; am Computer die Datei direkt im Browser öffnen.</p><p>Die Welt läuft vollständig offline, es werden keine Daten gesendet.</p></div></noscript>
 <section id="x31" hidden aria-label="Besuch im Uferhaus">
  <section id="pool33" hidden aria-label="Schwimmprobe und Bojenkurs">
@@ -722,8 +764,8 @@ html.doubleType{font-size:200%}
 <div id="apBar">
 <button id="apWho" title="Figur wechseln · X"><svg class="portrait" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#33534f"/><path id="apFace" fill="#ff9944" d="M7 6Q18 8 25 18Q32 16 39 18Q47 9 57 6L54 29 59 40 36 55Q32 58 28 55L5 40 10 29Z"/><path fill="#582b22" d="M11 11 23 21 14 26ZM53 11 41 21 50 26Z"/><path fill="#fff0cf" d="M5 40 13 36Q24 35 30 45H34Q41 34 51 36L59 40 36 55Q32 58 28 55Z"/><path fill="#231c21" d="M15 29Q22 30 26 35Q18 37 15 29M49 29Q42 30 38 35Q46 37 49 29M27 44Q32 42 37 44Q32 52 27 44"/><path class="stripes" d="M24 18 28 26 28 17M40 18 36 26 36 17M31 17 32 29 34 17M7 31 16 34 9 27M55 27 48 34 57 31" fill="#87471f"/></svg><span><small id="apMode">AAREPLAY</small><b id="apName">Nigin</b></span><svg aria-hidden="true" class="ico swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4m5 12H5l4 4"/></svg></button>
 <button id="apMission" title="Flusskarte · M" aria-haspopup="dialog"><div id="compass"><svg aria-hidden="true" class="ico compass" viewBox="0 0 24 24"><path d="M12 2 21 21 12 16 3 21Z"/></svg></div><div><small id="apArea">KIESELBANK</small><b id="apGoal">Fährte finden</b><div id="apDots"></div></div></button>
-<div id="apTools"><button id="apFull" title="Vollbild" aria-label="Vollbild"><svg aria-hidden="true" class="ico fs" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="apMenu" title="Pause und Menü" aria-label="Pause und Menü"><svg aria-hidden="true" class="ico pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
-<div id="lage23"><div id="beute23" role="img" hidden><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 7C9 2 2 2 3 8q1 5 6 5-5 1-3 5t6-3q4 7 6 3t-3-5q5 0 6-5c1-6-6-6-9-1v11"/></svg><b id="beuteText23"></b></div><div id="wach23" role="status" hidden><svg id="wachPfeil23" aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20Z"/></svg><b id="wachText23"></b></div></div><div id="apNote" role="status" hidden></div></div>
+<div id="apTools"><button id="apFull" title="Vollbild" aria-label="Vollbild"><svg aria-hidden="true" class="ico fs" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="apMenu" title="Pause und Menü" aria-label="Pause und Menü"><svg aria-hidden="true" class="ico pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><b id="punkte25" aria-hidden="true" hidden></b></button></div>
+<div id="lage23"><div id="beute23" role="img" hidden><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 7C9 2 2 2 3 8q1 5 6 5-5 1-3 5t6-3q4 7 6 3t-3-5q5 0 6-5c1-6-6-6-9-1v11"/></svg><b id="beuteText23"></b></div><div id="herz25" role="img" hidden></div><div id="wach23" role="status" hidden><svg id="wachPfeil23" aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20Z"/></svg><b id="wachText23"></b></div></div><div id="apNote" role="status" hidden></div></div>
 <div id="apFoot"><div id="apKeys"><kbd data-hint="walk">WASD</kbd> Laufen <kbd data-hint="m">M</kbd> Karte <kbd data-hint="shift">⇧</kbd> Sprint <kbd data-hint="x">X</kbd> Wechsel</div><div id="apMoves">
 <div class="hand" id="leftHand"><div class="actions"><button  data-ap="f"><svg aria-hidden="true" class="ico sound" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span id="apVoice">Ruf</span><kbd data-hint="f">F</kbd></button><button id="sneakKey" data-ap="c" aria-pressed="false"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M3 15q4-6 10-4l4-5 2 4 3 1-2 3-4 1-4 4H4M9 11Q2 12 3 6M13 19h6"/></svg><span>Schleichen</span><kbd data-hint="c">C</kbd></button></div><div class="pad" role="group" aria-label="Laufen · linker Stick" id="apPad"><span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></span><svg class="dial" viewBox="0 0 100 100" aria-hidden="true"><circle class="rim23" cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="31" stroke-dasharray="1 3.87"/><path d="M45 12L50 7L55 12M45 88L50 93L55 88M12 45L7 50L12 55M88 45L93 50L88 55"/></svg></div></div>
 <div class="hand" id="rightHand"><div class="actions"><button id="apGuide" data-ap="g"><svg aria-hidden="true" class="ico route" viewBox="0 0 24 24"><path d="M6 15c-6 0-6 7 0 7s6-7 0-7ZM10 18h6c7 0 7-7 0-7H8C2 11 1 4 9 4h8m-3-3 4 3-4 3"/></svg><span id="apGText">Folgen</span><kbd data-hint="g">G</kbd></button><button  data-ap="q"><svg aria-hidden="true" class="ico scan" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m13-5v5h-5M5 12q7-9 14 0-7 9-14 0M11 12a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/></svg><span id="scanLabel">Spüren</span><kbd data-hint="q">Q</kbd></button><button id="ability" data-ap="e"><svg aria-hidden="true" class="ico paw" viewBox="0 0 24 24"><path d="M5 17q0-3 5-6 2-1 4 0 5 3 5 6 0 4-4 3-3-1-6 0-4 1-4-3M2 9c0-3 4-2 4 1s-4 2-4-1M7 5c0-4 4-4 4 0s-4 4-4 0m6 0c0-4 4-4 4 0s-4 4-4 0m5 5c0-3 4-4 4-1s-4 4-4 1"/></svg><span id="apAct">Spur</span><kbd data-hint="e">E</kbd></button><button id="leap" data-ap=" "><svg aria-hidden="true" class="ico jump" viewBox="0 0 24 24"><path d="M3 18Q9 -3 21 9m-7 0h7V2M3 22h5m8 0h5"/></svg><span id="jumpLabel">Sprung</span><kbd data-hint="space">␣</kbd></button></div><div class="pad" role="group" aria-label="Umsehen · rechter Stick" id="apCam"><span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><svg class="dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" stroke-dasharray="1 5.126"/><path d="M45 12L50 7L55 12M45 88L50 93L55 88M12 45L7 50L12 55M88 45L93 50L88 55"/></svg></div></div>
@@ -746,7 +788,7 @@ html.doubleType{font-size:200%}
  </div>
 </div>
 <header><svg class="land" viewBox="0 0 600 132" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#81b7ad"/><stop offset="1" stop-color="#ffdc93"/></linearGradient><path id="pine" d="M0 0 -7 19 -3 18 -11 32 -6 31 -14 46 -2 44 -2 50 2 50 2 44 14 46 6 31 11 32 3 18 7 19Z"/></defs><path fill="url(#twilight)" d="M0 0h600v132H0z"/><circle cx="447" cy="48" r="28" fill="#ffeca9"/><path fill="#62948e" d="M0 70 98 18 180 56 253 23 300 55 350 32 371 42 397 24 472 73 512 44 550 65 600 29V130H0Z"/><path fill="#f7edcc" d="M365 47 397 24 428 44 407 37 404 41 397 32 392 44 387 38Z"/><path fill="#3d756c" d="M0 40Q105 49 219 72T376 63Q414 58 453 79L600 47V110H0Z"/><path fill="#66a999" d="M0 81H600V132H0Z"/><path stroke="#fadd92" d="M429 86h34m-28 5h41m-34 6h18m-43 6h46m-27 6h15" stroke-width="2"/><path fill="#193d39" d="M0 20 280 79 391 91 270 107 410 132H0ZM600 54 453 84 568 90 467 106 524 124 387 132H600Z"/><use href="#pine" fill="#193d39" transform="translate(288 27) scale(1.4)"/><use href="#pine" fill="#193d39" transform="translate(311 47) scale(1)"/><use href="#pine" fill="#193d39" transform="translate(332 59) scale(0.7)"/><use href="#pine" fill="#193d39" transform="translate(267 2) scale(1.8)"/><use href="#pine" fill="#193d39" transform="translate(549 19) scale(1.4)"/><use href="#pine" fill="#193d39" transform="translate(586 2) scale(2)"/><use href="#pine" fill="#193d39" transform="translate(513 49) scale(0.65)"/><use href="#pine" fill="#193d39" transform="translate(488 58) scale(0.5)"/><path d="M505 23q4-1 7 3 0-4 7-5M484 32q4-1 7 3 0-4 7-5" stroke="#244c49" stroke-width="2" fill="none"/></svg><div class="titles"><small>NIGIN &nbsp; / &nbsp; AAREPLAY</small><h1 id="apHeading">Uferpause</h1></div><button id="apClose" autofocus aria-label="Schliessen"><svg aria-hidden="true" class="ico close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
-<nav role="tablist" aria-label="Spielmenü"><button role="tab" id="tab0" aria-controls="sheet0" aria-selected="true" tabindex="0">Reise</button><button role="tab" id="tab1" aria-controls="sheet1" aria-selected="false" tabindex="-1">Steuerung</button><button role="tab" id="tab2" aria-controls="sheet2" aria-selected="false" tabindex="-1">Bild & Ton</button><button role="tab" id="tab3" aria-controls="sheet3" aria-selected="false" tabindex="-1">Spielstand</button></nav>
+<nav role="tablist" aria-label="Spielmenü"><button role="tab" id="tab0" aria-controls="sheet0" aria-selected="true" tabindex="0">Reise</button><button role="tab" id="tab4" aria-controls="sheet4" aria-selected="false" tabindex="-1">Talente</button><button role="tab" id="tab1" aria-controls="sheet1" aria-selected="false" tabindex="-1">Steuerung</button><button role="tab" id="tab2" aria-controls="sheet2" aria-selected="false" tabindex="-1">Bild & Ton</button><button role="tab" id="tab3" aria-controls="sheet3" aria-selected="false" tabindex="-1">Spielstand</button></nav>
 <section class="sheet" id="sheet0" tabindex="0" role="tabpanel" aria-labelledby="tab0" >
 <button id="openMap13">Flusskarte <span id="mapHint18">Freie Welt · M</span></button><div class="row"><h2>Dein Uferweg</h2><strong id="progress"></strong></div>
 <div class="stops"></div>
@@ -773,6 +815,15 @@ html.doubleType{font-size:200%}
 </div>
 <div class="apSettings"><button id="apTake"><svg aria-hidden="true" class="ico cam" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3ZM8 13a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/></svg> Uferfoto</button><a id="apPicture" hidden>PNG speichern</a><button id="apBack">Zum letzten Zeichen</button></div>
 <p id="apCameraInfo" role="status"></p></section>
+<section class="sheet" id="sheet4" tabindex="0" role="tabpanel" aria-labelledby="tab4" hidden><div class="row"><h2>Talente</h2><strong id="talentFrei25"></strong></div>
+<div class="tiere25" role="group" aria-label="Tier wählen"><button id="tier250" aria-pressed="true">Nigin</button><button id="tier251" aria-pressed="false">Digi Cat</button></div>
+<p id="talentArt25"></p>
+<p class="zeichen25"><span><i class="eigen" aria-hidden="true"></i> angeboren</span><span><i class="dazu" aria-hidden="true"></i> von dir verteilt</span><span><i class="anderes" aria-hidden="true"></i> das andere Tier</span></p>
+<ul id="werte25" aria-label="Zehn Talente"></ul>
+<div class="apSettings"><button id="vorschlag25">Vorschlag übernehmen</button><button id="leer25">Punkte zurücknehmen</button></div><p id="talentInfo25" role="status"></p>
+<h2>Spezialfähigkeiten</h2><ul id="gaben25"></ul>
+<h2>So bekommst du Punkte</h2><p>Jeder Punkt zählt für beide Tiere. Umverteilen kostet nichts und geht jederzeit.</p><ul id="quellen25"></ul></section>
+
 <section class="sheet" id="sheet1" tabindex="0" role="tabpanel" aria-labelledby="tab1" hidden><h2>Laufen und umsehen</h2>
 <p>Links läufst du, rechts drehst und neigst du die Kamera. Je weiter du links auslenkst, desto schneller wird dein Tier. Ab dem goldenen Ring sprintet es, ganz am Rand am schnellsten. «Folgen» beendet das Schleichen. Über das Tierbild wechselst du am Boden die Figur. Lieber umgekehrt? «Sticks tauschen» steht unter «Gamepad umbelegen» und gilt auch für die Steuerfelder.</p>
 <div class="apSettings"><label>Rechter Stick<select id="camSpeed"><option value=".62">Ruhig</option><option selected value="1">Normal</option><option value="1.45">Schnell</option></select></label><button id="inverted" aria-pressed="false">Blickhöhe umkehren · <span id="axisState">Aus</span></button></div>
@@ -801,14 +852,14 @@ html.doubleType{font-size:200%}
 
 <p>In der Standardbelegung läufst du am Computer mit WASD, sprintest mit Umschalt und springst mit der Leertaste. Ziehe mit der Maus oder nutze die Pfeiltasten zum Umsehen. C schaltet Schleichen ein und aus.</p>
 <div class="challenge"><svg aria-hidden="true" class="ico paw" viewBox="0 0 24 24"><path d="M5 17q0-3 5-6 2-1 4 0 5 3 5 6 0 4-4 3-3-1-6 0-4 1-4-3M2 9c0-3 4-2 4 1s-4 2-4-1M7 5c0-4 4-4 4 0s-4 4-4 0m6 0c0-4 4-4 4 0s-4 4-4 0m5 5c0-3 4-4 4-1s-4 4-4 1"/></svg><div><b>Nigin liest Spuren. Digi Cat klettert.</b><p>Mit X am Boden wechseln. E am Ziel drücken. Die Katze klettert an jedem Baum: E am Stamm, oben bringt E sie wieder hinunter. Im Sprung hält sie sich selbst am Stamm fest.</p></div></div>
-<h2>Hunde, Falter, Verstecke</h2><p>Sechs Hunde streifen durchs Tal. Sie sehen dich vor sich, hören schnelle Schritte und deinen Ruf. Schleichen macht dich leise. Jagt dich einer, dann sprinte weg, verschwinde in einem Busch oder im hohen Gras oder rette dich nach oben auf Ballen, Felsen oder einen Ast. In einen Busch kommt kein Hund hinein, er wartet kurz davor. Im Gras bist du nur sicher, wenn dich keiner hineingehen sah. Unter «Bild &amp; Ton» stellst du die Hunde auf «Zahm» oder «Keine».</p><p>Schmetterlinge fängst du im Sprung. Heisst die Sprungtaste «Haschen», ist einer in Reichweite. Gefangene Falter fliegen mit dir, bis du sie in ein Versteck oder nach oben bringst. Dann stehen sie im Falterbuch. Erwischt dich vorher ein Hund, entwischen zwei.</p><p>Halte die Sprungtaste länger, um höher zu springen. An Kanten ziehen sich beide Tiere hoch, im Sprint nehmen sie niedrige Hindernisse von selbst.</p>
+<h2>Hunde, Falter, Verstecke</h2><p>Sechs Hunde streifen durchs Tal. Sie sehen dich vor sich, hören schnelle Schritte und deinen Ruf. Schleichen macht dich leise. Jagt dich einer, dann sprinte weg, verschwinde in einem Busch oder im hohen Gras oder rette dich nach oben auf Ballen, Felsen oder einen Ast. In einen Busch kommt kein Hund hinein, er wartet kurz davor. Im Gras bist du nur sicher, wenn dich keiner hineingehen sah. Unter «Bild &amp; Ton» stellst du die Hunde schärfer, gemütlicher, auf «Zahm» oder auf «Keine».</p><p>Schmetterlinge fängst du im Sprung. Heisst die Sprungtaste «Haschen», ist einer in Reichweite. Gefangene Falter fliegen mit dir, bis du sie in ein Versteck oder nach oben bringst. Dann stehen sie im Falterbuch. Jeder Fang durch einen Hund kostet ein Herz. Erst beim letzten entwischen bis zu drei Falter. Ruhe und Verstecke heilen schneller.</p><p>Halte die Sprungtaste länger, um höher zu springen. An Kanten ziehen sich beide Tiere hoch, im Sprint nehmen sie niedrige Hindernisse von selbst.</p><p>Im Sprint wird das goldene Feld zur Spezialfähigkeit: Nigin schlägt einen Haken, Digi Cat macht einen Riesensatz. Weitere Fähigkeiten schaltest du im Menü unter «Talente» frei.</p>
 <p>M öffnet die Karte. Wähle ein freies Ziel oder die sechs Uferzeichen. Q zeigt die Route. G folgt ihr. Eine eigene Bewegung stoppt die Hilfe. F lässt dein Tier rufen.</p><p>Links liegen Ruf oder Miau und Schleichen. Rechts liegen Karte oder Folgen, Ausrichten oder Spüren, die Fähigkeit und der Sprung. Das goldene Feld löst die Fähigkeit aus.</p><div id="apGrid"></div>
 <h2>Gamepad</h2><p>In der Standardbelegung springt A, B löst die Spezialaktion aus, X spürt, Y ruht. Select wechselt das Tier, LB schleicht, RB sprintet, Steuerkreuz oben folgt dem Weg, L3 ruft und R3 zentriert. Start pausiert.</p><p>Im Menü bewegst du dich mit dem Steuerkreuz oder dem linken Stick. A wählt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert. Auf der Karte verschiebt der linke Stick den Ausschnitt, LB und RB zoomen, A wählt die Mitte.</p>
 </section>
 <section class="sheet" id="sheet2" tabindex="0" role="tabpanel" aria-labelledby="tab2" hidden><h2>Darstellung</h2>
 <div class="apSettings"><label>Grafikmodus<select id="apRenderer"><option value="auto">Automatisch</option><option value="full">WebGL · Detail</option><option value="light">WebGL · Leicht</option><option value="cpu">CPU · Direkt</option></select></label><div id="apRenderInfo" role="status"></div></div>
 <div class="apSettings"><label>Auflösung<select id="apRes"><option value="auto" selected>Automatisch</option><option value=".72">Sparsam</option><option value="1">Normal</option><option value="1.25">Hoch</option><option value="1.65">Ultra</option></select></label><label>Licht<select id="apSun"><option>Tag</option><option>Abend</option><option>Dämmerung</option></select></label>
-<label>Hunde<select id="hunde23"><option value="wach" selected>Wachsam</option><option value="sanft">Gemütlich</option><option value="zahm">Zahm</option><option value="keine">Keine</option></select></label>
+<label>Hunde<select id="hunde23"><option value="wach" selected>Wachsam</option><option value="scharf">Scharf</option><option value="sanft">Gemütlich</option><option value="zahm">Zahm</option><option value="keine">Keine</option></select></label>
 <button id="apAudio" aria-label="Ton" aria-pressed="true">Ton an</button><button id="apMotion" aria-label="Wind">Wind an</button><button id="apFS" aria-pressed="false">Vollbild</button><button id="apTouch" aria-label="Touch">Touch</button><button id="summ23" aria-label="Vibration">Vibration an</button><button id="apType" aria-pressed="false">Grosse Schrift</button></div>
 <p>Kein Ton am iPhone? Der Stummschalter am Gerät schaltet auch das Spiel stumm.</p>
 <p id="apPerf"></p>
@@ -834,13 +885,13 @@ html.doubleType{font-size:200%}
 <div class="apSettings"><button id="apClearTime">Zurücksetzen</button><button id="apTimeSave">Messung sichern</button></div></details>
 
 </section>
-<section class="sheet" id="sheet3" tabindex="0" role="tabpanel" aria-labelledby="tab3" hidden><h2>Spielstand und Uferbuch</h2><p>Der Spielstand enthält Zeichen, Tier und Stammsprünge. Auf festem Boden werden auch Ort und Blickrichtung gespeichert. Im Sprung und am Hochsitz setzt du an der letzten Station fort. Die Wahl zwischen freiem Spiel und Uferzeichen bleibt erhalten. Eine geänderte Tasten- oder Gamepadbelegung kommt mit, eigene Zielmarkierungen nicht. Falter zählen erst, wenn sie im Falterbuch stehen. Für das Uferbuch R22A kannst du die Zeichen separat ausgeben.</p>
+<section class="sheet" id="sheet3" tabindex="0" role="tabpanel" aria-labelledby="tab3" hidden><h2>Spielstand und Uferbuch</h2><p>Der Spielstand enthält Zeichen, Tier und Stammsprünge. Auf festem Boden werden auch Ort und Blickrichtung gespeichert. Im Sprung und am Hochsitz setzt du an der letzten Station fort. Die Wahl zwischen freiem Spiel und Uferzeichen bleibt erhalten. Eine geänderte Tasten- oder Gamepadbelegung kommt mit, eigene Zielmarkierungen nicht. Falter zählen erst, wenn sie im Falterbuch stehen. Talente und abgehängte Hunde kommen mit. Für das Uferbuch R22A kannst du die Zeichen separat ausgeben.</p>
 <div class="apSettings"><button id="apBackup">Spielstand sichern</button><button id="apLoad">Stand laden</button></div>
 <button id="apSave">Nur Zeichen fürs Uferbuch</button><input type="file" hidden id="apFile" accept=".json,application/json"><p role="status" id="apStatus"></p>
 
 <h2>Falterbuch</h2><p id="buchZahl23"></p><ul id="buch23"></ul>
 <h2>Neue Runde</h2><p>Beim Neustart geht der ungesicherte Fortschritt verloren.</p><button id="apRestart">Neu beginnen</button>
-<small>AAREPLAY &nbsp; R23 &nbsp; / &nbsp; OFFLINE</small></section>
+<small>AAREPLAY &nbsp; R25 &nbsp; / &nbsp; OFFLINE</small></section>
 <footer><button id="apGo"><svg aria-hidden="true" class="ico play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg> Weiterspielen</button></footer></dialog><div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);
 'use strict';
 // NIGIN portable 2D fallback: explicitly an orientation aid, not a 3D or GIS renderer.
@@ -6878,9 +6929,11 @@ function r95CreateFoxRig(){
  if(slots>=65536||topology.length!==count)throw Error('FOX_TOPOLOGY');
  const indices=new Uint16Array(topology),small=new Float32Array(slots*9);
  function mesh(input,packed=false){const out=packed?small:expanded;const p=pose(input),cs=Math.cos(input.heading),sn=Math.sin(input.heading),pc=Math.cos(p.pitch),ps=Math.sin(p.pitch),rc=Math.cos(p.roll),rs=Math.sin(p.roll);let o=0;
-  for(const part of parts){const paw=part.id.startsWith('paw'),flat=paw?p.legs[part.id[3]].normal:null,anchor=paw?p.map.get(part.id):[0,p.bob-p.drop,0],v=packed?part.unique:part.baked;
+  for(const part of parts){const paw=part.id.startsWith('paw'),dash=paw||part.id==='body'?0:input.dash||0,ear=/^(ear|inner)/.test(part.id)?dash:0,ec=Math.cos(ear),es=Math.sin(ear),flat=paw?p.legs[part.id[3]].normal:null,anchor=paw?p.map.get(part.id):[0,p.bob-p.drop,0],v=packed?part.unique:part.baked;
    for(let i=0;i<v.length;i+=9){let lx=v[i]+anchor[0],ly=v[i+1]+anchor[1],lz=v[i+2]+anchor[2],ny=v[i+4],nz=v[i+5],nx=v[i+3];
     if(flat){const [a,b,c]=flat,k=(a*v[i]+c*v[i+2])/(1+b),q=(a*nx+c*nz)/(1+b),y=v[i+1],m=ny,u=nx,w=nz;lx=anchor[0]+v[i]-a*k+a*y;ly=anchor[1]+b*y-a*v[i]-c*v[i+2];lz=anchor[2]+v[i+2]-c*k+c*y;nx=u-a*q+a*m;ny=b*m-a*u-c*w;nz=w-c*q+c*m;}
+    if(ear){const y=ly-anchor[1]-1.27,z=lz+.62,m=ny,w=nz;ly=anchor[1]+1.27+y*ec-z*es;lz=z*ec+y*es-.62;ny=m*ec-w*es;nz=w*ec+m*es;}
+    if(dash){ly-=.09*dash;lz-=.07*dash;}
     if(!paw&&p.pitch!==0){const dy=ly-p.pivot,oldz=lz,oldny=ny;ly=p.pivot+dy*pc-oldz*ps;lz=dy*ps+oldz*pc;ny=oldny*pc-nz*ps;nz=oldny*ps+nz*pc;}
     if(!paw&&p.roll!==0){const dy=ly-p.pivot,oldx=lx,oldnx=nx;lx=oldx*rc-dy*rs;ly=p.pivot+oldx*rs+dy*rc;nx=oldnx*rc-ny*rs;ny=oldnx*rs+ny*rc;}
     out[o++]=input.x+lx*cs-lz*sn;out[o++]=input.y+ly;out[o++]=input.z+lx*sn+lz*cs;out[o++]=nx*cs-nz*sn;out[o++]=ny;out[o++]=nx*sn+nz*cs;out[o++]=v[i+6];out[o++]=v[i+7];out[o++]=v[i+8];
@@ -9920,7 +9973,7 @@ let tail23;
 }
 
 cat.out=new Float32Array(cat.v.length);cat.normal=new Float32Array(cat.v.length);
-const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9),sc=1.63;
+const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9);let sc=1.63;
 // Indices remain resident across frames. The two layouts use different offsets.
 let indexBuffer=null,foxBuffer=null,markers=0,meshEnd=0;
 function atlas(actor,first){
@@ -10016,8 +10069,8 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  const lean=p.climbing?0:p.pitch||0,ls=Math.sin(lean),lc=Math.cos(lean),mid=.43+bias;
  // Across the slope the same trunk rolls about its long axis, positive = right side up.
  const roll=p.climbing?0:p.roll||0,rs=Math.sin(roll),rc=Math.cos(roll),bent=(y,z,x=0)=>{const h=(y-mid)*lc-z*ls;return [x*rc-h*rs,mid+x*rs+h*rc,(y-mid)*ls+z*lc]};
- const trunk=(y,z)=>{const o=bent(y,z);return lean||roll?skinFrame(o,[o[0]-lc*rs,o[1]+lc*rc,o[2]+ls]):skinFrame(o)},skull=bent(.62+bias,-.53);
- let fr=[trunk(.43+bias,-.22),trunk(.46+bias+.004*Math.sin(p.time*4),0),trunk(.43+bias,.24),skinFrame(skull,[skull[0]-.5*rs,skull[1]+1,skull[2]+tilt+.5*ls])];
+ const trunk=(y,z)=>{const o=bent(y,z);return lean||roll?skinFrame(o,[o[0]-lc*rs,o[1]+lc*rc,o[2]+ls]):skinFrame(o)},dash=p.dash||0,arch=p.air||p.climbing?0:.035*dash*Math.cos(p.phase-.46*TAU),skull=bent(.62+bias-.05*dash,-.53-.04*dash);
+ let fr=[trunk(.43+bias,-.22),trunk(.46+bias+arch+.004*Math.sin(p.time*4),0),trunk(.43+bias,.24),skinFrame(skull,[skull[0]-.5*rs,skull[1]+1,skull[2]+tilt+.5*ls])];
  for(let i=0;i<4;i++){
   let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,paw=p.paws?.[i],stance=paw?paw.stance:t<duty,r=paw?paw.u:stance?t/duty:(t-duty)/(1-duty);
   let hip=bent(.4+bias,.30*f,side*.145),stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);
@@ -10176,7 +10229,8 @@ function trailFloor13(x,z){
 }
 // Each foot has a fixed-step world target. Rendering can be repeated without advancing it.
 // Walk: lateral sequence, each hind paw lands a quarter before the fore paw of its own side.
-// Trot: diagonal pairs.
+// Trot: diagonal pairs. Sprint: a gallop, both hind paws push off, then both fore paws catch the body, and for a
+// moment none is down.
 function pawPhase(p,i){
  const offsets=[0,.5,.5,0],run=gaitOf(p).run,walk=p.walkMix&&i>1?.25*p.walkMix:0;
  return (1+p.phase/TAU+lerp(offsets[i],run[i],p.runMix||0)-walk)%1
@@ -10193,10 +10247,10 @@ function pawStands(p,i){
 // the zone is lifted instead of being dragged along. rise: how high a free paw is carried.
 const GAIT18={sc:1.63,half:.16,front:-.3,hind:.3,hip:.145,height:.35,crouch:.075,lie:0,tilt:.16,climb:.2,leg:.452,near:.03,
  inner:.158,outer:.235,along:.28,quick:.5,step:.346,touch:.05,hurry:.1,look:6,slack:.03,settle:8,rise:.04,
- duty:.56,runCut:.19,run:[0,.405,.49,-.085],air:[-.387,.387],rate:catRate14,walkDuty:.12,lift:.095};
+ duty:.56,runCut:.19,run:[.05,.95,.5,.4],rock:.1,air:[-.387,.387],rate:catRate14,walkDuty:.12,lift:.095};
 const FOX19={sc:1,half:.22,front:-.39,hind:.53,hip:.22,height:.735,crouch:.09,lie:.09,tilt:.3,climb:.5,leg:.925,near:.05,
  inner:.2,outer:.34,along:.44,quick:.5,step:.40,touch:.07,hurry:.1,look:6,slack:.03,settle:9,rise:.12,
- duty:.56,runCut:.10,run:[0,.5,.5,0],air:[-.29,.43],rate:()=>9,walkDuty:.12,lift:.15};
+ duty:.56,runCut:.12,run:[.05,.95,.5,.4],rock:.085,air:[-.29,.43],rate:()=>9,walkDuty:.12,lift:.15};
 const gaitOf=p=>p.gait||GAIT18,homeX=(g,i)=>i%2?g.half:-g.half,homeZ=(g,i)=>i<2?g.front:g.hind;
 // How far the body is lowered, in body units: when sneaking, and on steep ground so that the downhill legs still reach.
 const lowOf21=p=>p.low??(p.sneak?gaitOf(p).crouch:0);
@@ -10263,16 +10317,22 @@ function leanBody19(p){
  p.low=was+clamp(low-was,-.15*g.crouch,.15*g.crouch);
  const ease=(now,to)=>{now=(now||0)+clamp((to-(now||0))*.2,-.05,.05);return Math.abs(now)<1e-4?0:now};
  // Set down somewhere new, for instance by loading a game: lie to the slope at once.
- if(p.leanAt===undefined){p.leanAt=p.h;p.pitch=lean;p.roll=bank;return}
+ if(p.leanAt===undefined){p.leanAt=p.h;p.pitch=p.slope=lean;p.roll=bank;return}
  // Turning on a slope swaps climb and bank at once. Carry the lean along with the heading, so that only real changes ease in.
- const d=wrap(p.h-(p.leanAt??p.h)),c=Math.cos(d),n=Math.sin(d),up=p.pitch||0,over=p.roll||0;p.leanAt=p.h;
- p.pitch=ease(up*c+1.5*over*n,lean);p.roll=ease(over*c-up*n/1.5,bank)
+ const d=wrap(p.h-(p.leanAt??p.h)),c=Math.cos(d),n=Math.sin(d),up=p.slope||0,over=p.roll||0;p.leanAt=p.h;
+ p.slope=ease(up*c+1.5*over*n,lean);p.roll=ease(over*c-up*n/1.5,bank);
+ // Gallop: the nose rises while the hind legs push and dips while the fore legs carry. On steep ground the legs need their
+ // reach for the slope.
+ p.dash=(p.dash||0)+clamp(clamp((p.speed-6)/5,0,1)-(p.dash||0),-.06,.06);
+ p.pitch=clamp(p.slope+(p.air||p.perch||p.climbing||logAt(p.x,p.z)?0:g.rock*p.dash*(1-clamp((Math.hypot(rise,over21)-.2)/.25,0,1))*Math.cos(p.phase-.735*TAU)),-.62,.62)
 }
 function pawPlant(p,foot){foot.stance=true;foot.u=0;foot.wy=logAt(p.x,p.z)?NaN:sole23(foot.wx,foot.wz)}
 function planPaws(p){
  level23=p.y;
  const desired=clamp((p.speed-4.7)/2.65,0,1);
- p.runMix=(p.runMix??desired)+clamp(desired-(p.runMix??desired),-.13,.13);
+ // Out of the gallop two legs give back nearly half a step. No faster than they step anyway, or their clock would run
+ // backwards and the paw would be dragged along.
+ p.runMix=(p.runMix??desired)+clamp(desired-(p.runMix??desired),p.speed<.05||p.air?-.13:-Math.min(4.9,p.speed/1.12)/55,.13);
  const g=gaitOf(p);
  // Slow means walking: more paws down for longer. The change is tied to the step rate, so the
  // clock of a hind leg slows down at most by half and never runs backwards.
@@ -10414,22 +10474,22 @@ function pawNormal21(p,foot){
 const upright21=(a,b,c)=>(x,y,z)=>{const k=(a*x+c*z)/(1+b);return [x-a*k+a*y,b*y-a*x-c*z,z-c*k+c*y]};
 // The mesh points on the lower half of the fox paw, an ellipsoid of .082 x .075 x .135 m in 9 x 6 parts.
 const under21=[1,2,3].flatMap(k=>Array.from({length:9},(_,j)=>[.082*Math.sin(k*PI/6)*Math.cos(j*TAU/9),-.075*Math.cos(k*PI/6),.135*Math.sin(k*PI/6)*Math.sin(j*TAU/9)]));
-// The fox takes the planned paws as inverse-kinematics targets, body units are metres here.
+// The fox takes the planned paws as inverse-kinematics targets in body units. mesh() makes metres of them.
 function foxPaws19(p){
- const base=p.perch||logAt(p.x,p.z);
+ const base=p.perch||logAt(p.x,p.z),sc=FOX19.sc;
  return p.paws&&p.paws.map((foot,i)=>{
   const stance=foot.stance&&!p.air,level=base?p.y:p.air?Math.max(p.y,sole23(foot.wx,foot.wz)):stance&&Number.isFinite(foot.wy)?foot.wy:sole23(foot.wx,foot.wz);
-  const lift=p.air?Math.max(0,.19*(foot.air??1)-level+p.y):stance?0:(FOX19.lift-.06*(p.walkMix||0))*foot.lift*Math.sin(PI*foot.u);
+  const lift=p.air?Math.max(0,.19*(foot.air??1)-(level-p.y)/sc):stance?0:(FOX19.lift-.06*(p.walkMix||0))*foot.lift*Math.sin(PI*foot.u);
   // The reach counts from the hip, as in pawRise: on a slope the hip has risen or sunk with the body.
   const up=p.air?0:hipRise19(p,i);
-  const n=pawNormal21(p,foot),long=Math.hypot(...n),y=.075*long+up+clamp(level-p.y-up,-FOX19.tilt,FOX19.climb)+lift;
+  const n=pawNormal21(p,foot),long=Math.hypot(...n),y=.075*long+up+clamp((level-p.y)/sc-up,-FOX19.tilt,FOX19.climb)+lift;
   let clear=0;
   if(!base&&!p.air){
    // On the edge of a step the whole sole counts, not only its centre.
    const c=Math.cos(p.h),s=Math.sin(p.h),turn=upright21(n[0]/long,1/long,n[2]/long);
    for(const q of under21){
     const [a,b,d]=turn(...q),x=foot.x+a,z=foot.z+d;
-    clear=Math.max(clear,sole23(p.x+x*c-z*s,p.z+x*s+z*c)-p.y-y-b)
+    clear=Math.max(clear,(sole23(p.x+(x*c-z*s)*sc,p.z+(x*s+z*c)*sc)-p.y)/sc-y-b)
    }
   }
   return {stance,normal:[n[0]/long,1/long,n[2]/long],target:[foot.x,y+Math.min(clear,.2),foot.z]}
@@ -10606,24 +10666,24 @@ function scoreLeap(){
  }else flight.previous={x:hero.x,z:hero.z,y:hero.y}
 }
 const tabs=[...dlg.querySelectorAll('[role=tab]')];
+// The number of a page is part of its name, the order of the tabs is another matter.
+const page25=tab=>Number(tab.id.slice(3)),besides25=(tab,d)=>page25(tabs[(tabs.indexOf(tab)+d+tabs.length)%tabs.length]);
 function selectTab(n,focus=false){
  if(n!==1){stopTest17();stopListen18()}
- activeTab=n;tabs.forEach((tab,i)=>{
-  tab.tabIndex=n===i?0:-1;tab.setAttribute('aria-selected',n===i);$('sheet'+i).hidden=n!==i
+ activeTab=n;tabs.forEach(tab=>{
+  const i=page25(tab);tab.tabIndex=n===i?0:-1;tab.setAttribute('aria-selected',n===i);$('sheet'+i).hidden=n!==i;if(focus&&n===i)tab.focus({preventScroll:true})
  });
  const box=$('sheet'+n);box.scrollTop=0;
  if(n===2){showTimes();rasterInfo()}
  if(n!==3)forget();
  if(n!==3&&resetPending){resetPending=false;label('apRestart','Neu beginnen')}
- if(focus)tabs[n].focus({preventScroll:true})
 }
-tabs.forEach((el,i)=>{
- el.onclick=()=>selectTab(i);
+tabs.forEach(el=>{
+ el.onclick=()=>selectTab(page25(el));
 });
 function menuKeys(e){
-  const i=tabs.indexOf(e.target);
-  if(i<0||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
-  const n={Home:0,End:3,ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4}[e.key];
+  if(!tabs.includes(e.target)||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  const n={Home:page25(tabs[0]),End:page25(tabs.at(-1)),ArrowRight:besides25(e.target,1),ArrowLeft:besides25(e.target,-1)}[e.key];
   if(Number.isInteger(n)){e.preventDefault();selectTab(n,true)}
 }
 function journey(){
@@ -10714,7 +10774,7 @@ function label(id,value){const e=$(id);if(e.textContent!==value)e.textContent=va
 function refresh(){
  const j=target(),d=j?dist(j,hero):0;
  if(!taught23.fly&&clock>1&&reach23()){taught23.fly=true;tip('Ein Schmetterling! «Haschen» springt nach ihm.',2.6)}
- const skill=hero.perch||hero.trunk||hero.top?.kind==='ast'?'Abstieg':isCat?'Klettern':'Spur',leap=reach23()?'Haschen':'Sprung';
+ const move=move25(),skill=hero.perch||hero.trunk||hero.top?.kind==='ast'?'Abstieg':move?quickLabel25():isCat?'Klettern':'Spur',leap=reach23()?'Haschen':'Sprung';
  const state=[isCat,skill,leap,following,hero.sneak,hero.rest,!!j,!!walk22&&(walk22.run?2:1),sprint22].join();
  if(state!==hudState){
   hudState=state;hud.classList.toggle('cat',isCat);$('apGuide').classList.toggle('on',following);
@@ -10723,7 +10783,7 @@ function refresh(){
 
  $('sneakKey').setAttribute('aria-pressed',String(hero.sneak));
  $('apName').textContent=isCat?'Digi Cat':'Nigin';$('apFace').setAttribute('fill',isCat?'#ebc492':'#ff9e50');
- $('apVoice').textContent=isCat?'Miau':'Ruf';$('apAct').textContent=skill;$('jumpLabel').textContent=leap;
+ $('apVoice').textContent=isCat?'Miau':'Ruf';$('apAct').textContent=skill;$('ability').classList.toggle('schnell25',move);$('ability').classList.toggle('wartet25',move&&!ready25());$('jumpLabel').textContent=leap;
  }
  const toward=following&&trail.length?trail[0]:j;
  bearing(toward?wrap(Math.atan2(toward.x-hero.x,hero.z-toward.z)-yaw):-yaw);
@@ -10768,6 +10828,7 @@ function award(){
 }
 function special(){
  if(hero.trunk){if(!hero.trunk.over)hero.trunk.auto=-1;return}
+ if(move25()&&special25())return;
  if(hero.air||climb)return;
  if(hero.top?.kind==='ast'&&descend23())return;
  if(hero.perch){let j=hero.perch;hero.perch=null;climb={t:j,start:clock,x:j.x,z:j.z+2.68,down:true,up:0};hero.air=hero.climbing=true;return}
@@ -10790,11 +10851,11 @@ function act(k){
  if(k==='g'){toggleGuide();if(dlg.open)return}
  else if(k==='x'){
   if(hero.air||hero.perch||climb||hero.trunk||hero.top?.kind==='ast'){tip('Zum Wechseln zuerst auf den Boden.');return}
-  isCat=!isCat;hero.paws=null;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert auf Bäume':'Nigin · liest Spuren, rennt mit Anlauf auf Bäume',1.65)
+  isCat=!isCat;hero.paws=null;hook25=null;quick25=0;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert auf Bäume':'Nigin · liest Spuren, rennt mit Anlauf auf Bäume',1.65)
  }else if(k==='b')toggleWalk22();
  else if(k==='shift'){if(latch22){sprint22=!sprint22;if(sprint22)hero.sneak=false;tip(sprint22?'Sprint ein':'Sprint aus')}}
  else if(k==='e')special();
- else if(k===' '&&!climb){jump=.15;held23=null}
+ else if(k===' '&&!climb){jump=me25().early;held23=null}
  else if(k==='q'){if(!target()){yaw=hero.h;tip('Blick in Laufrichtung. Auf der Karte ein Ziel wählen.');return}sense=clock+8;guide();let q=trail[0]||target();if(q&&dist(hero,q)>1)yaw=Math.atan2(q.x-hero.x,hero.z-q.z);tip('Die Pfoten zeigen den Weg. Mein Ziel liegt '+(target()?Math.ceil(dist(hero,target()))+' m entfernt.':'hier.'),1.8)}
  else if(k==='f')voice();
  else if(k==='c'){hero.sneak=!hero.sneak;if(hero.sneak)sprint22=false;tip(hero.sneak?'Schleichen':'Normaler Gang')}
@@ -10807,21 +10868,201 @@ function act(k){
  refresh()
 }
 function logAt(x,z){return apLogs.find(t=>Math.abs(x-t.x)<=1.87&&Math.abs(z-t.z)<=.53)}
+// Ten talents per animal. Both start with the same total, spread the opposite way: Nigin is the strong runner, Digi Cat
+// the light acrobat. Points come from what you do, both animals get the same number and spend them on their own.
+// The menu shows the very numbers the movement works with: one function gives both.
+const names25=['Stärke','Gewicht','Grösse','Antritt','Geschwindigkeit','Agilität','Reaktion','Sprungkraft','Gesundheit','Balance'];
+const base25=[[6,6,6,4,7,4,4,4,6,3],[3,3,4,7,4,7,5,7,3,7]],TOP25=10,GIFT25=5;
+let add25=[names25.map(()=>0),names25.map(()=>0)],flights25=0,hearts25=[4,3],heal25=0,mercy25=0;
+const FLEE25=[1,3,6,10,15],FLY25=[10,25,50];
+const level25=(i,k)=>base25[i][k]+add25[i][k];
+// What a set of levels means in metres, seconds and hearts. i = 0 fox, 1 cat.
+function body25(i,l){
+ const [power,weight,size,start,speed,agile,react,spring,health,balance]=l;
+ return {
+  pull:.5+.07*power+(i?.24:0),climb:(2.4+.2*power)/3,slow:11.5-.33*power,hold:1.45-.085*power,
+  grip:.045*weight,loud:.85+.027*weight,
+  scale:1+.03*(size-base25[i][2]),grab:.8+.05*size,seen:.88+.03*size,
+  start:6+2*start,top:10.6+.35*speed,
+  steer:32+4*agile,air:7+1.5*agile,wait:9-.5*agile,
+  warn:.45+.1*react,early:.1+.0125*react,coyote:.06+.01*react,spot:3+.17*react,
+  jump:5.8+.2*spring,
+  hearts:1+Math.ceil(health/2),heal:50-3*health,
+  keep:.08*balance,land:.9-.09*balance
+ }
+}
+let able25=[0,1].map(i=>body25(i,base25[i]));
+const me25=()=>able25[+isCat];
+// Special abilities: the first is there from the start, the others open at a level of one talent.
+const perks25=[[
+ {id:'haken',name:'Haken',text:()=>'Im Sprint '+press24('e','Haken')+' drücken: Nigin schlägt sofort einen Haken und behält das Tempo. Hunde schiessen vorbei.'},
+ {id:'blitz',name:'Blitzstart',k:3,at:7,text:()=>'Jagt ein Hund los, rennt Nigin 2,5 Sekunden lang 12 % schneller.'},
+ {id:'nase',name:'Feine Nase',k:6,at:8,text:()=>'Zeigt Hunde bis 70 Meter an, auch wenn sie dich noch nicht bemerkt haben.'},
+ {id:'rempler',name:'Rempler',k:1,at:9,text:()=>'Im Sprint stösst Nigin einen Hund zur Seite, statt sich fangen zu lassen. Alle 15 Sekunden.'}
+],[
+ {id:'satz',name:'Riesensatz',text:()=>'Im Sprint '+press24('e','Satz')+' drücken: Digi Cat springt rund 14 Meter weit. Hunde bleiben kurz stehen und staunen.'},
+ {id:'samt',name:'Samtpfoten',k:9,at:10,text:()=>'Laufen macht kein Geräusch, der Sprint nur halb so viel. Schmetterlinge fliehen später.'},
+ {id:'doppel',name:'Doppelsprung',k:7,at:10,text:()=>'In der Luft nochmals springen.'},
+ {id:'neun',name:'Neun Leben',k:8,at:7,text:()=>'Das letzte Herz geht höchstens alle 90 Sekunden verloren.'}
+]];
+const has25=id=>{const i=+isCat,p=perks25[i].find(p=>p.id===id);return !!p&&(p.k===undefined||level25(i,p.k)>=p.at)};
+// Points: a gift to begin with, then marks, log leaps, every new kind of butterfly, many butterflies and dogs left behind.
+const points25=(marks,logs,book,flights)=>GIFT25+marks+logs+book.filter(Boolean).length+FLY25.filter(n=>book.reduce((a,b)=>a+b,0)>=n).length+FLEE25.filter(n=>flights>=n).length;
+const earned25=()=>points25(stage,logsCleared.size,book23,flights25);
+const free25=i=>earned25()-add25[i].reduce((a,b)=>a+b,0);
+let known25=GIFT25,news25=false,told25=false;
+function apply25(){
+ able25=[0,1].map(i=>body25(i,base25[i].map((v,k)=>v+add25[i][k])));
+ for(const i of [0,1])hearts25[i]=clamp(hearts25[i],1,able25[i].hearts);
+ // A new size: the paws are set down anew.
+ const size=[FOX19.sc,GAIT18.sc].join();FOX19.sc=able25[0].scale;GAIT18.sc=sc=1.63*able25[1].scale;
+ if(size!==[FOX19.sc,GAIT18.sc].join())hero.paws=null;
+ badge25()
+}
+function set25(talents,flights){
+ add25=talents?talents.map(l=>[...l]):[names25.map(()=>0),names25.map(()=>0)];flights25=flights||0;able25=[0,1].map(i=>body25(i,names25.map((_,k)=>level25(i,k))));
+ able25.forEach((a,i)=>{hearts25[i]=a.hearts});heal25=mercy25=0;rest25.fill(0);known25=earned25();news25=false;apply25()
+}
+function badge25(){
+ const n=Math.max(free25(0),free25(1)),b=$('punkte25');label('punkte25',String(n));b.hidden=n<1;
+ const t='Pause und Menü'+(n>0?' · '+n+(n===1?' Talentpunkt':' Talentpunkte')+' frei':'');if($('apMenu').getAttribute('aria-label')!==t)$('apMenu').setAttribute('aria-label',t)
+}
+// Special moves. rest25: when each of them is ready again, by the game clock.
+const rest25=[0,0,0,0];let hook25=null,boost25=0,quick25=0,surge25=0,twice25=false;
+const ready25=()=>rest25[+isCat]<=clock;
+const quickLabel25=()=>{const w=rest25[+isCat]-clock;return (isCat?'Satz':'Haken')+(w>0?' '+Math.ceil(w):'')};
+// Is the ability button the special move right now? A moment longer than the sprint, so that the label does not flicker.
+const fast25=()=>quick25>clock&&!hero.trunk&&!climb&&!hero.perch;
+// A tree right ahead or a mark to read comes first.
+function move25(){
+ if(!fast25()||hero.top?.kind==='ast')return false;
+ if(!isCat){const j=jobs[stage];return !(quest13&&j&&!j.cat&&dist(hero,j)<=2.25)}
+ const t=hero.top?null:tree23(hero.x,hero.z,1.7,hero.h);return !(t&&Math.abs(wrap(Math.atan2(t.x-hero.x,hero.z-t.z)-hero.h))<.6)
+}
+function special25(){
+ if(hero.air&&!hero.coy)return false;
+ if(!ready25()){tip((isCat?'Der Satz':'Der Haken')+' ist gleich wieder bereit.',1);return true}
+ const v=Math.max(hero.speed,.96*me25().top);rest25[+isCat]=clock+me25().wait;buzz23(18);
+ if(isCat){
+  const a=Math.atan2(hero.mx,-hero.mz);beginLeap();surge25=.9;hero.air=true;hero.top=null;hero.rest=false;hero.coy=jump=0;hero.cutAt=0;
+  hero.vy=me25().jump+.8;hero.mx=Math.sin(a)*(v+3.4);hero.mz=-Math.cos(a)*(v+3.4);prey23=reach23();puff24(hero.x,hero.y,hero.z,9,.16,2.1);whoosh25(1);
+  // Dogs close behind stop for a moment and stare after it.
+  for(const d of dogs23)if(!d.far&&d.state==='jagt'&&dist(d,hero)<12)d.awe=.7;
+  return true
+ }
+ // Where to? The way the stick already points, otherwise away from the dog, into the open.
+ const now=Math.atan2(hero.mx,-hero.mz),d=alarm23(),free=a=>{let m=0;while(m<9&&!blocked13(hero.x+m*Math.sin(a),hero.z-m*Math.cos(a),.1))m+=.6;return m};
+ let turn=want25===null?0:wrap(want25-now),swing=Math.abs(turn)<.5;
+ if(swing){const side=d&&d.state==='jagt'?Math.sign(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-now))||1:1,l=free(now-1.25*side),m=free(now+1.25*side);turn=1.25*(l>=Math.min(5,m)?-side:side)}
+ hook25={turn:clamp(turn,-2.2,2.2),v,left:.13,swing:swing?clamp(turn,-2.2,2.2):0};puff24(hero.x,hero.y,hero.z,11,.17,2.4);whoosh25(.8);return true
+}
+let want25=null;
+// The sharp turn itself: the way swings round within eight ticks at full speed, the view follows more calmly.
+function hookStep25(dt){
+ const h=hook25;if(!h)return false;
+ if(h.left>0){const k=Math.min(1,dt/h.left),a=Math.atan2(hero.mx,-hero.mz)+h.turn*k;h.turn*=1-k;h.left-=dt;hero.mx=Math.sin(a)*h.v;hero.mz=-Math.cos(a)*h.v}
+ if(h.swing){const s=clamp(h.swing,-5.5*dt,5.5*dt);yaw=wrap(yaw+s);h.swing-=s}
+ if(h.left<=0&&!h.swing)hook25=null;
+ return h.left>0||!!h.swing
+}
+function talentTick25(dt){
+ if(hero.speed>.55*me25().top&&!hero.air)quick25=clock+.5;
+ surge25=hero.air?Math.max(0,surge25-dt):0;if(!hero.air)twice25=false;
+ const i=+isCat,m=me25();
+ if(hearts25[i]<m.hearts){
+  const hunted=dogs23.some(d=>!d.far&&d.state==='jagt');heal25+=hunted?0:dt*(hero.rest||cover23?3:1);
+  if(heal25>=m.heal){heal25=0;hearts25[i]++}
+ }else heal25=0;
+ const all=earned25();if(all>known25){known25=all;news25=true;badge25()}
+ if(news25&&clock>msg+.3){news25=false;tip('Neuer Talentpunkt für beide Tiere! Verteile ihn im Menü unter «Talente».',3.2);chime23(3)}
+ else if(!told25&&clock>14&&clock>msg+1&&!following&&!alarm23()){told25=true;if(free25(i)>0)tip('Du hast '+free25(i)+' Talentpunkte. Verteile sie im Menü unter «Talente».',3.4)}
+}
+// A dog gave up: that counts.
+function shaken25(d){
+ d.hot=false;flights25++;mercy25=Math.max(0,mercy25-1);tip(breeds23[d.breed].name+' abgehängt! '+(flights25===1?'Dein erster Hund.':'Schon '+flights25+' Hunde.'),2)
+}
+
+// The menu page. It is built once and then only updated, so that the focus stays on the button just pressed.
+const num25=(v,n=1)=>v.toFixed(n).replace('.',','),cent25=v=>Math.round(100*v)+' %',animal25=['Nigin','Digi Cat'];
+const works25=[
+ (m,i)=>'zieht sich '+num25(m.pull,2)+' m hoch, klettert '+num25(4.6*m.climb)+' m/s',
+ (m,i)=>'entgleitet '+num25(m.grip,2)+' s lang jedem Hund, Schritte '+cent25(m.loud)+' laut',
+ (m,i)=>'hascht '+cent25(m.grab)+' weit, für Hunde auf '+cent25(m.seen)+' der Weite zu sehen',
+ (m,i)=>'in '+num25((m.top-JOG23)/m.start,2)+' s im vollen Sprint',
+ (m,i)=>'sprintet '+num25(3.6*m.top)+' km/h',
+ (m,i)=>'engste Kurve im Sprint '+num25(m.top*m.top/m.steer)+' m Radius, '+(i?'Satz':'Haken')+' alle '+num25(m.wait)+' s',
+ (m,i)=>num25(m.warn,2)+' s Vorsprung vor Hunden, hascht ab '+num25(m.spot)+' m',
+ (m,i)=>'springt aus dem Stand '+num25(m.jump*(m.jump/UP23-1/60)/2,2)+' m hoch',
+ (m,i)=>m.hearts+' Herzen, eines heilt in '+num25(m.heal,0)+' s',
+ (m,i)=>'behält in Kurven '+cent25(m.keep)+' des Tempos, harte Landung bremst bis '+cent25(m.land)
+];
+const plan25=[[[3,7],[1,9],[6,8],[4,10],[0,10],[8,10],[5,10],[7,10],[9,10],[2,10]],[[9,10],[7,10],[8,7],[3,10],[5,10],[4,10],[6,10],[0,10],[8,10],[2,10],[1,10]]];
+let shown25=0;const rows25=[];
+function el25(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function plus25(i,k,d){
+ if(d>0?free25(i)<1||level25(i,k)>=TOP25:add25[i][k]<1)return false;
+ add25[i][k]+=d;apply25();return true
+}
+for(let k=0;k<10;k++){
+ const li=el25('li'),name=el25('b','',names25[k]),step=el25('span','stufe25'),bar=el25('span','balken25'),text=el25('p'),less=el25('button','','−'),more=el25('button','','+');
+ bar.setAttribute('aria-hidden','true');for(let n=0;n<TOP25;n++)bar.append(el25('i'));
+ for(const [b,d] of [[less,-1],[more,1]])b.onclick=()=>{
+  const ok=plus25(shown25,k,d);showTalents25(shown25);
+  label('talentInfo25',ok?names25[k]+' jetzt auf Stufe '+level25(shown25,k)+'. '+left25(shown25):d<0?'Hier ist kein Punkt verteilt.':level25(shown25,k)>=TOP25?'Höchste Stufe erreicht.':'Kein Punkt mehr frei.')
+ };
+ name.append(step);li.append(name,less,more,bar,text);$('werte25').append(li);rows25.push({li,step,bar,text,less,more})
+}
+const left25=i=>{const n=free25(i);return n===1?'Noch 1 Punkt frei.':n?'Noch '+n+' Punkte frei.':'Alle Punkte verteilt.'};
+function showTalents25(i=+isCat){
+ shown25=i;const o=1-i,m=body25(i,names25.map((_,k)=>level25(i,k)));
+ [0,1].forEach(n=>{$('tier25'+n).setAttribute('aria-pressed',n===i)});
+ label('talentFrei25',left25(i));label('talentArt25',i?'Leicht, wendig, sprungstark. Setzt über alles hinweg.':'Schnell, stark, kräftig gebaut. Rennt schneller als Digi Cat.');
+ rows25.forEach((r,k)=>{
+  const now=level25(i,k),base=base25[i][k],free=free25(i)>0&&now<TOP25,text=works25[k](m,i);
+  let next='';if(free){const l=names25.map((_,j)=>level25(i,j)+(j===k));next=works25[k](body25(i,l),i)}
+  r.step.textContent=now+' / '+TOP25;[...r.bar.children].forEach((e,n)=>{e.className=(n<base?'eigen':n<now?'dazu':'')+(n===level25(o,k)-1?' anderes':'')});
+  r.text.replaceChildren(text[0].toUpperCase()+text.slice(1)+'.',...next&&next!==text?[el25('span','plus25','Nächster Punkt: '+next+'.')]:[]);
+  for(const [b,word,ok] of [[r.less,'weniger',add25[i][k]>0],[r.more,'mehr',free]]){b.setAttribute('aria-label',names25[k]+' '+word);b.setAttribute('aria-disabled',String(!ok))}
+ });
+ $('gaben25').replaceChildren(...perks25[i].map(p=>{
+  const on=p.k===undefined||level25(i,p.k)>=p.at,li=el25('li',on?'offen':'');li.append(el25('b','',p.name),el25('em','',on?'Freigeschaltet':'ab '+names25[p.k]+' '+p.at),el25('p','',p.text()));return li
+ }));
+ const sum=book23.reduce((a,b)=>a+b,0),up=(list,n)=>list.find(v=>v>n);
+ $('quellen25').replaceChildren(...[
+  ['Startgeschenk',GIFT25+' Punkte'],['Uferzeichen',stage+' von 6'],['Stammsprünge',logsCleared.size+' von 3'],['Falterarten im Buch',book23.filter(Boolean).length+' von 6'],
+  ['Viele Falter',sum+(up(FLY25,sum)?' · nächster Punkt bei '+up(FLY25,sum):' · alles geholt')],['Hunde abgehängt',flights25+(up(FLEE25,flights25)?' · nächster Punkt bei '+up(FLEE25,flights25):' · alles geholt')]
+ ].map(([a,b])=>{const li=el25('li');li.append(el25('span','',a),el25('b','',b));return li}))
+}
+[0,1].forEach(n=>{$('tier25'+n).onclick=()=>{showTalents25(n);label('talentInfo25','')}});
+$('vorschlag25').onclick=()=>{
+ const i=shown25,before=free25(i);for(const [k,to] of plan25[i])while(level25(i,k)<to&&plus25(i,k,1));
+ showTalents25(i);label('talentInfo25',before?'Verteilt nach den Stärken von '+animal25[i]+'. Du kannst alles wieder ändern.':'Kein Punkt mehr frei.')
+};
+$('leer25').onclick=()=>{add25[shown25].fill(0);apply25();showTalents25(shown25);label('talentInfo25','Alle Punkte von '+animal25[shown25]+' sind wieder frei.')};
+
 // Movement with momentum. Speeds in m/s: the pace rises with the stick, the last quarter of its way is the sprint
 // and the full speed lies on the rim. Going up a jump is slower than coming down, which feels less like floating.
-const SPRINT23=11,JOG23=4.05,UP23=15,DOWN23=21,calm23=matchMedia('(prefers-reduced-motion: reduce)');
-const pace23=a=>a<=.74?JOG23*a/.74:lerp(JOG23,SPRINT23,((a-.74)/.26)**1.35);
+const JOG23=4.05,UP23=15,DOWN23=21,calm23=matchMedia('(prefers-reduced-motion: reduce)');
+const pace23=a=>a<=.74?JOG23*a/.74:lerp(JOG23,top25(),((a-.74)/.26)**1.35);
+// Full speed of the animal in play. A fox with a head start runs faster for a moment.
+const top25=()=>me25().top*(boost25>clock?1.12:1);
 // A short buzz on phones that can. Off with reduced motion, and there is a switch.
 let buzzOn23=!calm23.matches;
 function buzz23(ms){if(buzzOn23&&hud.classList.contains('touch'))try{navigator.vibrate?.(ms)}catch{}}
 let rush23=0,held23=false,rim23=0;
-// Chase the wanted velocity. Speeding up to a jog and turning are quick, only the sprint takes a run-up of half a second.
+// Chase the wanted velocity. Speeding up to a jog is quick, the sprint takes a run-up. How long, how tight the curves are and
+// how much speed is left after them depends on the animal.
 function drive23(p,wx,wz,dt){
- const now=Math.hypot(p.mx,p.mz),want=Math.hypot(wx,wz);
- const top=want>now?Math.min(want,Math.max(JOG23,now)+(p.air?5:17)*dt):want;
+ const now=Math.hypot(p.mx,p.mz),want=Math.hypot(wx,wz),m=me25();
+ // A great leap is not slowed down by the stick.
+ if(p.air&&surge25>0&&now>want&&want>0){wx*=now/want;wz*=now/want}
+ const top=want>now?Math.min(want,Math.max(JOG23,now)+(p.air?5:m.start*(boost25>clock?1.6:1))*dt):Math.max(want,surge25>0?now:0);
  if(want>top&&want>0){wx*=top/want;wz*=top/want}
- const dx=wx-p.mx,dz=wz-p.mz,d=Math.hypot(dx,dz),most=(p.air?13:want<.05?38:44)*dt,k=d>most?most/d:1;
- p.mx+=dx*k;p.mz+=dz*k
+ // Let go on top of a bale or rock and the claws hold: at full speed it would slide off the far side again.
+ const dx=wx-p.mx,dz=wz-p.mz,d=Math.hypot(dx,dz),most=(p.air?m.air:want<.05?(p.top?130:38):m.steer)*dt,k=d>most?most/d:1,along=p.mx*wx+p.mz*wz;
+ p.mx+=dx*k;p.mz+=dz*k;
+ // Good balance carries the speed round the bend.
+ const after=Math.hypot(p.mx,p.mz);if(!p.air&&now>JOG23+1&&top>=now-.01&&along>0&&after<now&&after>.1){const s=lerp(after,now,m.keep)/after;p.mx*=s;p.mz*=s}
 }
 // The nearest tree a cat could hold on to. With a heading, one in front wins over one at its side.
 function tree23(x,z,reach,h){
@@ -10860,9 +11101,9 @@ function trunkStep23(x,z,fast,dt){
  }
  if(jump>0){leapOff23(x,z);return}
  if(Math.hypot(x,z)>.3)k.auto=0;
- const fox=!isCat,up=fox?1:k.auto||clamp(z,-1,1),side=fox?0:k.auto?0:x*Math.sign(Math.sin(yaw-k.ang)||1),rate=fast?4.6:3;
+ const fox=!isCat,up=fox?1:k.auto||clamp(z,-1,1),side=fox?0:k.auto?0:x*Math.sign(Math.sin(yaw-k.ang)||1),rate=(fast?4.6:3)*me25().climb;
  k.in=Math.min(1,k.in+dt/.16);k.ang=wrap(k.ang+side*dt*2.4);
- k.run=Math.max(0,k.run-(fox?9.5:13)*dt);if(fox&&k.run<.5){slip24();return}
+ k.run=Math.max(0,k.run-(fox?me25().slow:13)*dt);if(fox&&k.run<.5){slip24();return}
  hero.y=clamp(hero.y+(fox?k.run:up>0?Math.max(up*rate,k.run):up*rate)*dt,Math.min(y0-.01,hero.y+6*dt),Math.max(t.y-.55,hero.y-6*dt));
  const X=t.x+t.R*Math.cos(k.ang),Z=t.z+t.R*Math.sin(k.ang);
  hero.x=lerp(k.from.x,X,k.in);hero.z=lerp(k.from.z,Z,k.in);hero.h=wrap(hero.h+clamp(wrap(Math.atan2(-Math.cos(k.ang),Math.sin(k.ang))-hero.h),-16*dt,16*dt));
@@ -10908,6 +11149,8 @@ function move(p,dx,dz,dt){
   for(let i=0;i<parts;i++){
    const a=dx/parts,b=dz/parts;
    if(can(p.x+a,p.z+b)){p.x+=a;p.z+=b;continue}
+   // An edge within reach is for climbing up, not for slipping round it.
+   if(edge25(p,dx/far,dz/far))break;
    const okX=can(p.x+a,p.z),okZ=can(p.x,p.z+b);
    if(okX&&(!okZ||Math.abs(a)>=Math.abs(b)))p.x+=a;else if(okZ)p.z+=b;
    if(okX&&Math.abs(a)>.3*far/parts||okZ&&Math.abs(b)>.3*far/parts)continue;
@@ -10930,21 +11173,29 @@ function move(p,dx,dz,dt){
  if(p.y-y>(p.top||top?.r?.24:.1)+.75*Math.hypot(p.x-x,p.z-z))p.air=true;
  if(p.air){
   p.vy-=(p.vy>0?UP23:DOWN23)*dt;p.y+=p.vy*dt;
-  if(p.y<=y&&p.vy<=0){p.air=false;p.y=y;p.fell=-p.vy;p.dip=clamp((p.fell-5)/7,0,1);p.vy=0;p.top=top;p.coy=0}else{p.top=null;
+  if(p.y<=y&&p.vy<=0){p.air=false;p.y=y;p.fell=-p.vy;p.dip=clamp((p.fell-5)/7,0,1);p.vy=0;p.top=top;p.coy=0;const s=1-hard25(p.fell);p.mx*=s;p.mz*=s}else{p.top=null;
    // Jumping uphill the ground may rise faster than the leap: it carries the animal, which never sinks in.
    if(p.y<y)p.y=y}
  }else{p.y=y;p.top=top}
 }
+// The edge right ahead that the animal can pull itself up on, if it is in the air.
+function edge25(p,ux,uz){
+ if(!p.air)return null;
+ const w=wall23(p.x+ux*.34,p.z+uz*.34,p.y,.06);return w&&w.y>p.y&&w.y-p.y<=me25().pull?w:null
+}
 // Something is in the way. A cat holds on to trees, a fox at a sprint runs up the trunk, both animals pull themselves up what is within reach,
 // and at a sprint they take a low obstacle in their stride.
 function blocked23(p,ux,uz,dt){
- const want=Math.hypot(p.mx,p.mz),w=wall23(p.x+ux*.34,p.z+uz*.34,p.y,.06),log=logAt(p.x+ux*.3,p.z+uz*.3);
+ const want=Math.hypot(p.mx,p.mz),w=edge25(p,ux,uz);
  if((isCat&&p.air||want>6.5)&&!climb){
   const t=tree23(p.x,p.z,.16);
   if(t&&(t.x-p.x)*ux+(t.z-p.z)*uz>.72*t.R){grab23(t,want>6.5&&(!p.air||!isCat)?1:0,want>6.5?.92*want+.3*Math.max(0,p.vy):0);buzz23(12);return}
  }
  if(!isCat&&want>2&&!p.air&&!taught23.tree&&tree23(p.x,p.z,.16)){taught23.tree=true;tip('Mit vollem Anlauf rennt Nigin den Stamm hinauf.',2.6)}
- if(p.air&&w&&w.y>p.y&&w.y-p.y<=(isCat?.95:.72)&&want>.5){p.vy=Math.max(p.vy,Math.sqrt(2*UP23*(w.y-p.y+.13)));p.pull=true;return}
+ if(w&&want>.5){
+  // Hanging on the edge takes the run-up out of it. Otherwise the animal shoots across the top and lands behind it.
+  const k=Math.min(1,Math.max(4.4,p.speed)/want);if(p.speed<.5*want){p.mx*=k;p.mz*=k}
+  p.vy=Math.max(p.vy,Math.sqrt(2*UP23*(w.y-p.y+.13)));p.pull=true;return}
  p.mx=p.vx;p.mz=p.vz
 }
 // Looking ahead at speed: a low thing within a stride gets jumped, no key needed.
@@ -10960,8 +11211,10 @@ function stride23(){
 }
 function leap23(){
  const v=Math.hypot(hero.mx,hero.mz);
- beginLeap();hero.air=true;hero.vy=6.6+.9*clamp((v-JOG23)/(SPRINT23-JOG23),0,1);hero.rest=false;hero.top=null;hero.coy=0;prey23=reach23();hero.cutAt=held23===false?.08:0;jump=0
+ beginLeap();hero.air=true;hero.vy=me25().jump+.9*clamp((v-JOG23)/7,0,1);hero.rest=false;hero.top=null;hero.coy=0;prey23=reach23();hero.cutAt=held23===false?.08:0;jump=0
 }
+// The share of the pace a hard landing costs: from a bough or a stack of bales, never after a jump of its own on the flat.
+const hard25=fell=>clamp((fell-1.183*(me25().jump+1.7))/4,0,1)*me25().land;
 // Letting go early makes a shorter hop, but never a useless one.
 function release23(){held23=false;if(hero.air&&hero.vy>4.3&&!hero.trunk&&!assisted&&!climb)hero.vy=4.3}
 
@@ -11001,22 +11254,25 @@ function step(dt){
   if(progress>=1&&climb.down){climb=null;hero.air=hero.climbing=false;hero.speed=hero.vx=hero.vz=0}
   else if(progress>=1){climb=null;hero.air=hero.climbing=false;hero.perch=t;hero.speed=hero.vx=hero.vz=0;if(quest13&&jobs[stage]?.t===t)award();else tip('Aussichtspunkt · '+press24('e','Abstieg')+' führt hinunter')}
  }else{
-  if(!hero.air)hero.coy=.1;else hero.coy=Math.max(0,hero.coy-dt);
+  if(!hero.air)hero.coy=me25().coyote;else hero.coy=Math.max(0,hero.coy-dt);
   if(jump>0&&(!hero.air||hero.coy>0)){
    assisted=!!ready()&&len<=.05;const from=hero.perch;hero.perch=null;
    leap23();if(from){hero.launch={z:hero.z,t:0};hero.h=pi;flight=null}
+  }else if(jump>0&&hero.air&&!twice25&&has25('doppel')&&!assisted&&hero.vy<4.5&&hero.y-shade23(hero)>.45){
+   twice25=true;hero.vy=.92*me25().jump;jump=0;hero.cutAt=0;puff24(hero.x,hero.y,hero.z,6,.1,1.2);whoosh25(.5);prey23=reach23()||prey23
   }
   jump=Math.max(0,jump-dt);
   if(hero.cutAt>0&&(hero.cutAt-=dt)<=0)release23();
   if(assisted&&len>.05)assisted=false;
   if(assisted){hero.mx=0;hero.mz=-JOG23;move(hero,0,-JOG23*dt,dt);if(!hero.air){assisted=false;hero.mz=0}}
   else if(!hero.perch){
-   if(snap){hero.mx=ux*pace;hero.mz=uz*pace}else drive23(hero,ux*pace,uz*pace,dt);
+   want25=len>.05?Math.atan2(ux,-uz):null;
+   if(hookStep25(dt));else if(snap){hero.mx=ux*pace;hero.mz=uz*pace}else drive23(hero,ux*pace,uz*pace,dt);
    stride23();move(hero,hero.mx*dt,hero.mz*dt,dt)
   }
   if(len>.25&&!hero.speed&&!hero.air&&!hero.perch&&clock>msg)tip(logAt(hero.x+Math.sin(yaw)*.25,hero.z-Math.cos(yaw)*.25)?'Spring über den Stamm oder lauf aussen vorbei.':'Hier geht es seitlich weiter.',1.3)
  }
- rush23+=(clamp((hero.speed-5)/6,0,1)-rush23)*Math.min(1,dt*(hero.speed>5?3.2:5));
+ rush23+=(clamp((hero.speed-5)/8,0,1)-rush23)*Math.min(1,dt*(hero.speed>5?3.2:5));
  tip24(dt);scoreLeap();beastTick23(dt);hero.gait=isCat?GAIT18:FOX19;planPaws(hero);
  S.p=[hero.x,hero.y,hero.z];S.velocity=[hero.vx,hero.vz];S.heading=yaw;
  r100LifeTick(dt);refresh()
@@ -11320,7 +11576,7 @@ function toggleGuide(){
  guide();if(!trail.length){tip('Kein freier Weg. Einen Schritt zurückgehen.');return}
  following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
-let reach18=1,pace19=0,settle18=0;
+let reach18=1,pace19=0,settle18=0,lift25=0,rise25=0;
 // Terrain between eye and animal lifts the eye until the line of sight to the middle of the
 // body, .45 m below the point it looks at, runs above the meadow. The ground is continuous, so the result needs no smoothing over time.
 function overHill19(tgt,dx,dz,high){
@@ -11329,11 +11585,31 @@ function overHill19(tgt,dx,dz,high){
  }
  return high
 }
+// Bales, boulders and wood piles: the eye swings up on its circle around the animal until it either looks over the thing or
+// stands in front of it. The sides count as steep slopes, so the angle grows with the way instead of jumping.
+function overThings25(tgt,dx,dz,f,up){
+ const from=up;
+ for(let d=.3;d<f*Math.cos(up)+.35;d+=.2){
+  const x=tgt[0]+dx*d,z=tgt[2]+dz*d,list=near23(x,z);if(!list)continue;
+  let high=none23;
+  for(const t of list){
+   if(t.kind==='ast')continue;
+   const a=x-t.x,b=z-t.z,out=t.r?Math.hypot(a,b)-t.r:Math.max(Math.abs(a*t.c+b*t.s)-t.a,Math.abs(b*t.c-a*t.s)-t.b);
+   if(out<.7)high=Math.max(high,t.y-3*Math.max(0,out-.1))
+  }
+  const over=Math.atan((high+.12-tgt[1]+.55*Math.max(0,1-d/f))/d),before=Math.acos(clamp((d-.35)/f,0,1));
+  up=Math.max(up,Math.min(over,before,1.2))
+ }
+ return up-from
+}
 function camera(dt){
- let f=zoom*(innerWidth/innerHeight<.8?1.33:1),co=Math.cos(pitch),tgt=[hero.x,hero.y+1.05,hero.z];
- let dx=-Math.sin(yaw),dz=Math.cos(yaw),span=f*co,hit=span;
+ const dash=calm23.matches?0:rush23*rush23*(3-2*rush23);let f=zoom*(innerWidth/innerHeight<.8?1.33:1)*(1-.09*dash),tgt=[hero.x,hero.y+1.05,hero.z];
+ let dx=-Math.sin(yaw),dz=Math.cos(yaw);
+ const lift=overThings25(tgt,dx,dz,f,pitch);
+ if(dt>0){const off=lift25-lift,w=off<0?22:9,push=(rise25+w*off)*dt,fade=Math.exp(-w*dt);lift25=lift+(off+push)*fade;rise25=(rise25-w*push)*fade}
+ const up=dt>0?lift25+pitch:lift+pitch,span=f*Math.cos(up);let hit=span;
  const deck=lookout18(hero);
- hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(pitch));
+ hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(up));
  // Obstacles pull the camera in at once. Everything else, around a lookout also the way in, runs on a critically damped
  // spring (closed form, so any frame time is stable). It sets off gently: close to the animal a small step turns the view a lot.
  if(dt>0){
@@ -11344,13 +11620,14 @@ function camera(dt){
   else{reach18=next;pace19=(pace19-w*push)*fade}
   hit=reach18*span
  }
- let high=Math.sin(pitch)*f;const part=hit/span;
+ let high=Math.sin(up)*f;const part=hit/span;
  high=Math.max(high*part,clamp((1-part)/.12,0,1)*(1.15+.5*(1-part)));
  high=overHill19(tgt,dx*hit,dz*hit,high);
  let ey=[hero.x+hit*dx,tgt[1]+high,hero.z+hit*dz];
  updateVeil18(ey,tgt,dt);
- // A sprint opens the view a little. The CPU view needs the same angle.
- const fov=(58+(calm23.matches?0:8*rush23*rush23*(3-2*rush23)))*PI/180;
+ // A sprint opens the view and brings it a little closer: the animal keeps its size while the world rushes past. The CPU view
+ // needs the same angle.
+ const fov=(58+10*dash)*PI/180;
  return {ey,tgt,tan:Math.tan(fov/2),mat:mul(persp(fov,vqAspect(),.09,1100),lookAt(ey,tgt))}
 }
 
@@ -11358,7 +11635,7 @@ const ringX=Array.from({length:13},(_,i)=>Math.cos(i*TAU/12)),ringZ=Array.from({
 const scratch=new Float32Array(384000);
 // Turn the finished fox up along a trunk, about a point in its chest: the paws then face the bark.
 function upright24(p,n){
- const a=1.18*p.up,cp=Math.cos(a),sp=Math.sin(a),cs=Math.cos(p.heading),sn=Math.sin(p.heading),mid=p.y+.72;
+ const a=1.18*p.up,cp=Math.cos(a),sp=Math.sin(a),cs=Math.cos(p.heading),sn=Math.sin(p.heading),mid=p.y+.72*FOX19.sc;
  for(let i=0;i<n;i+=9)for(const [k,X,Y,Z] of [[i,p.x,mid,p.z],[i+3,0,0,0]]){
   const x=scratch[k]-X,y=scratch[k+1]-Y,z=scratch[k+2]-Z,lx=x*cs+z*sn,lz=z*cs-x*sn,v=y*sp+lz*cp;
   scratch[k]=X+lx*cs-v*sn;scratch[k+1]=Y+y*cp-lz*sp;scratch[k+2]=Z+lx*sn+v*cs
@@ -11508,6 +11785,8 @@ function mesh(packed=false,omitCat=false){
   fp.contacts=foxPaws19(fp);actor=r95FoxRig.mesh(fp,packed)
  }
  scratch.set(actor);let o=actor.length;
+ // The fox is built in its first size. Points in size make it bigger, about the spot it stands on.
+ if(!isCat&&FOX19.sc!==1)for(let i=0;i<o;i+=9)for(const [k,m] of [[i,fp.x],[i+1,fp.y],[i+2,fp.z]])scratch[k]=m+(scratch[k]-m)*FOX19.sc;
  if(!isCat&&fp.up>0)upright24(fp,o);
  for(let i=4;i<o;i+=9)scratch[i]+=80;
  function v(x,y,z,color){scratch[o++]=x;scratch[o++]=y;scratch[o++]=z;scratch[o++]=0;scratch[o++]=1;scratch[o++]=0;for(let a of color)scratch[o++]=a}
@@ -11673,14 +11952,20 @@ function dogMesh23(target,start,d){
 
 // Six dogs, each with its own meadow. They see in a cone, hear footsteps, grow suspicious step by step,
 // search where they last noticed something and give chase. Nobody gets hurt.
-// A chase: half a second of warning, a burst faster than any sprint, then the dog tires. At that speed it runs wide
-// curves and answers a moment late, so a sharp turn right before its nose makes it overshoot. Running straight on
-// does not help for long, hiding, climbing and turning do.
+// A chase: a moment of warning, a burst, then the dog tires. At that speed it runs wide curves and answers a moment
+// late, so a sharp turn right before its nose makes it overshoot. With a good start a runner gets away on a straight
+// line, close by only hiding, climbing and turning help. A catch costs a heart, butterflies go with the last one.
 // Rules for the player: high up is safe, and no dog pushes into a bush, it waits outside for a while.
 // Tall grass hides you only from those who did not see you go in.
 const homes23=[[-72,206],[-2,-66],[-222,258],[126,98],[256,-250],[-306,-130]];
-const WARN24=.5,BURST24=14.6,GRIP24=11,LATE24=17;
-let past24=[];
+const GRIP24=11,LATE24=17;
+// How the dogs behave in each mode: burst speed in m/s and for how long, share of the warning, how far they see, how fast
+// they grow suspicious, seconds of peace afterwards.
+const modes25={wach:{burst:15,rush:7,warn:1,see:.82,grow:.8,calm:15},scharf:{burst:15.6,rush:7,warn:.6,see:1,grow:1,calm:9},sanft:{burst:8.7,rush:11,warn:1,see:.82,grow:.8,calm:15}};
+const mode25=()=>modes25[dogMode23]||modes25.wach;
+// Caught again and again, they ease off a little. Shaking one off takes that back.
+const burst25=()=>mode25().burst*(1-.04*mercy25);
+let past24=[],shove25=0,nine25=0;
 // Where the dog believes you are: what it saw a moment ago, carried on in a straight line. A sharp turn proves it wrong.
 function guess24(){
  const n=past24.length,a=past24[0],b=past24[Math.min(3,n-1)];if(n<5)return hero;
@@ -11758,7 +12043,7 @@ function search23(d){
 }
 function perceive23(d,q,dt){
  const calm=d.calm>0?.3:1,off=Math.abs(wrap(Math.atan2(hero.x-d.x,d.z-hero.z)-d.h-d.look*.8));
- let reach=(hero.sneak||hero.rest?10.5:hero.speed>6?30:22)*(off<.95?1:off<1.75?.42:.13)*calm;
+ let reach=(hero.sneak||hero.rest?10.5:hero.speed>6?30:22)*(off<.95?1:off<1.75?.42:.13)*calm*me25().seen*mode25().see;
  if(q<3&&!cover23)reach=Math.max(reach,3);
  // Dogs rarely look up.
  if(highUp23(hero))reach*=.4;
@@ -11767,7 +12052,7 @@ function perceive23(d,q,dt){
  // In a chase it keeps its eyes on you further round and further away.
  if(d.state==='jagt'&&!(cover23&&!d.knows)&&!d.calm)reach=Math.max(reach,off<1.9?32:9);
  d.sees=d.open&&q<reach;
- if(d.sees){d.seen=clock;d.last={x:hero.x,z:hero.z};d.doubt+=dt*lerp(3.4,.62,Math.min(1,q/reach))*(cover23&&!d.knows?.34:1)*calm}
+ if(d.sees){d.seen=clock;d.last={x:hero.x,z:hero.z};d.doubt+=dt*lerp(3.4,.62,Math.min(1,q/reach))*(cover23&&!d.knows?.34:1)*calm*mode25().grow}
  else{
   if(noise23>q&&d.calm<=0){d.doubt=Math.max(d.doubt,Math.min(.72,d.doubt+dt*lerp(1.5,.5,q/noise23)));d.last={x:hero.x,z:hero.z};d.heard=clock}
   else d.doubt=Math.max(0,d.doubt-dt*(d.state==='sucht'?.05:.17))
@@ -11779,7 +12064,7 @@ function hunt23(d,q,dt){
  if(d.sees)d.lost=0;else d.lost=(d.lost||0)+dt;
  if(cover23&&d.lost<.35&&q<7)d.knows=true;
  // Tired, too far from home, or nothing left to follow.
- if(d.since>19||Math.hypot(d.x-d.hx,d.z-d.hz)>108){bark23(d);set23(d,'heim');d.doubt=0;d.calm=9;d.knows=false;return}
+ if(d.since>19||Math.hypot(d.x-d.hx,d.z-d.hz)>108){bark23(d);set23(d,'heim');d.doubt=0;d.calm=mode25().calm;d.knows=false;return}
  if(high&&q<5.2&&(d.sees||q<3)){set23(d,'bellt',6.5);return}
  if(bush23in()&&d.knows&&q<cover23.r+1.5){set23(d,'bellt',5.5);return}
  if(d.lost>2.6&&!d.knows){d.doubt=.7;set23(d,'sucht',13);d.plan=search23(d);return}
@@ -11788,34 +12073,52 @@ function hunt23(d,q,dt){
  if(!flat){for(let i=crumbs23.length-1;i>=0;i--)if(Math.hypot(crumbs23[i].x-d.x,crumbs23[i].z-d.z)<26&&visible13(d,crumbs23[i])){to=crumbs23[i];break}}
  const t=d.since;
  // The warning: it stops, stares and barks before it runs.
- if(t<WARN24&&q>2.4)face23to(d,hero.x,hero.z,dt);
- else trot23(d,to.x,to.z,dogMode23==='sanft'?t<11?8.7:lerp(8.7,6.6,(t-11)/8):t<7?BURST24:t<10?lerp(BURST24,8.4,(t-7)/3):lerp(8.4,6,Math.min(1,(t-10)/6)),dt);
+ const m=mode25(),top=burst25(),low=Math.min(top,8.2);
+ // Baffled by a great leap or pushed aside: it slides to a stop and looks.
+ if(d.awe>0){d.awe-=dt;d.skid=d.speed>5;d.speed=Math.max(0,d.speed-26*dt);d.hold=0;const X=d.x+Math.sin(d.h)*d.speed*dt,Z=d.z-Math.cos(d.h)*d.speed*dt;if(d.speed>.4&&dogOk23(X,Z)){d.x=X;d.z=Z}else d.speed=0;return}
+ if(t<me25().warn*m.warn&&q>2.4)face23to(d,hero.x,hero.z,dt);
+ else trot23(d,to.x,to.z,t<m.rush?top:t<m.rush+3?lerp(top,low,(t-m.rush)/3):lerp(low,6,Math.min(1,(t-m.rush-3)/6)),dt);
  if(d.stuck>1.4){set23(d,'bellt',3);return}
- if(q<1.5&&Math.abs(hero.y-d.y)<1&&!safe23())caught23(d)
+ // It has to get hold first: a heavy animal slips away from a short touch.
+ if(q<1.5&&Math.abs(hero.y-d.y)<1&&!safe23()&&!held23s){d.hold=(d.hold||0)+dt;if(d.hold>=me25().grip)caught23(d)}else d.hold=Math.max(0,(d.hold||0)-2*dt)
 }
 function visibleWay23(d){
  if((d.way=(d.way||0)-1)<=0){d.way=9;const p=d.sees||d.knows?hero:d.last;d.clear=!!p&&!logAt(p.x,p.z)&&valid(p.x,p.z)&&visible13(d,p,.05)}
  return d.clear
 }
 function caught23(d){
- const n=Math.min(2,bag23.length),b=breeds23[d.breed];for(let i=0;i<n;i++)lose23();
- tip(b.name+' hat dich erwischt und schleckt dich ab!'+(n?' '+(n>1?'Zwei Falter entwischen.':'Ein Falter entwischt.'):''),2.6);
- held23s=1.15;hero.mx=hero.mz=0;stopWalk22();buzz23([30,50,30]);bark23(d,2,.7);
+ const b=breeds23[d.breed],i=+isCat;d.hold=0;
+ if(has25('rempler')&&hero.speed>8&&shove25<=clock){
+  // Shoulder first: the dog slides off to the side and needs a moment.
+  const s=Math.sign(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-hero.h))||1;d.slip={x:s*Math.cos(hero.h),z:s*Math.sin(hero.h),v:7};
+  shove25=clock+15;d.speed=0;d.awe=1.6;bark23(d,1,.6);buzz23(35);puff24(d.x,d.y,d.z,10,.2,2);whoosh25(.6);tip('Rempler! '+b.name+' kugelt zur Seite.',1.8);return
+ }
+ let left=--hearts25[i];d.hot=false;mercy25=Math.min(3,mercy25+1);heal25=0;
+ if(left<1&&has25('neun')&&nine25<=clock){left=hearts25[i]=1;nine25=clock+90;tip('Neun Leben! '+b.name+' schleckt dich ab, das letzte Herz bleibt.',2.8)}
+ else if(left>0)tip(b.name+' hat dich erwischt und schleckt dich ab! Noch '+(left>1?left+' Herzen.':'ein Herz.')+(left===1?' Ruhen und Verstecke heilen.':''),2.8);
+ else{
+  // The last heart: a nap, and what flew along flies off. Nobody loses more than that.
+  const n=Math.min(3,bag23.length);for(let k=0;k<n;k++)lose23();hearts25[i]=me25().hearts;
+  tip(b.name+' hat dich erwischt! '+(isCat?'Digi Cat':'Nigin')+' verschnauft.'+(n?' '+(n>1?n+' Falter entwischen.':'Ein Falter entwischt.'):''),3)
+ }
+ held23s=me25().hold+(left>0?0:.9);hero.mx=hero.mz=0;hook25=null;stopWalk22();buzz23([30,50,30]);bark23(d,2,.7);
  for(let i=0;i<7;i++)hearts23.push({x:(hero.x+d.x)/2+.5*(dice23()-.5),y:hero.y+.7+.3*dice23(),z:(hero.z+d.z)/2+.5*(dice23()-.5),t:-.12*i,w:dice23()*6});
- for(const e of dogs23)if(e!==d&&e.state==='jagt')set23(e,'heim');
- set23(d,'froh',5);d.doubt=0;d.calm=17;d.knows=false
+ for(const e of dogs23)if(e!==d&&e.state==='jagt'){e.hot=false;e.doubt=0;e.calm=9;set23(e,'heim')}
+ set23(d,'froh',5);d.doubt=0;d.calm=mode25().calm+9;d.knows=false
 }
 function dogStep23(d,dt){
- const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';if(d.far){
+ const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';if(d.hot&&!d.far&&(d.state==='heim'||d.state==='streift'))shaken25(d);if(d.far){d.hot=false;
   if(d.state!=='streift'||Math.hypot(d.x-d.hx,d.z-d.hz)>30){const f=free23(d.hx,d.hz);d.x=f.x;d.z=f.z;d.y=floorAt(d.x,d.z);d.air=false;d.doubt=0;d.knows=false;set23(d,'streift',1)}
   return
  }
  d.time+=dt;d.since+=dt;d.t-=dt;d.skid=false;d.calm=Math.max(0,d.calm-dt);const was=d.state;let nod=0,look=0,jaw=0,mood=.4,wag=.25,alert=0,sit=0,lie=0,dig=false;
  const tame=dogMode23==='zahm';
+ if(d.slip){const X=d.x+d.slip.x*d.slip.v*dt,Z=d.z+d.slip.z*d.slip.v*dt;if(dogOk23(X,Z)){d.x=X;d.z=Z}d.slip.v-=18*dt;if(d.slip.v<=0)d.slip=null}
+ if(d.state!=='jagt')d.awe=0;
  if(d.state==='froh')d.doubt=0;else if(!tame)perceive23(d,q,dt);
  const calmState=d.state==='streift'||d.state==='heim'||d.state==='ruht'||d.state==='schnuppert';
  if(!tame&&calmState&&d.doubt>.33){set23(d,'horcht',2.1);bark23(d,1,.5);if(!taught23.dog){taught23.dog=true;tip(breeds23[d.breed].name+' hat etwas bemerkt. '+(isCat?'Versteck dich im Busch oder klettere auf einen Baum.':'Versteck dich im Busch, oder renn mit Anlauf auf einen Baum.'),3.2)}}
- if(!tame&&d.doubt>=1&&d.state!=='jagt'&&d.state!=='bellt'&&d.state!=='froh'){set23(d,'jagt');d.lost=0;bark23(d,2);buzz23(28);if(cover23&&q<2.6)d.knows=true}
+ if(!tame&&d.doubt>=1&&d.state!=='jagt'&&d.state!=='bellt'&&d.state!=='froh'){set23(d,'jagt');d.lost=0;d.hot=true;d.hold=0;if(has25('blitz'))boost25=clock+2.5;bark23(d,2);buzz23(28);if(cover23&&q<2.6)d.knows=true}
  if(tame&&calmState&&q<13&&q>1.8&&!highUp23(hero)&&d.calm<=0&&line23(d))set23(d,'freund',9);
  switch(d.state){
   case 'streift':
@@ -11871,8 +12174,8 @@ function dogs23tick(dt){
  const old=cover23;cover23=coverAt23(hero);
  if(cover23&&!old){rustle23();if(!dogs23.some(d=>!d.far&&(d.state==='jagt'||d.state==='sucht')))tip(cover23.kind==='busch'?'Im Busch versteckt. Hier kommt kein Hund hinein.':'Im hohen Gras versteckt. Bleib ruhig.',1.8);
   else if(cover23.kind==='gras'&&!taught23.grass&&dogs23.some(d=>!d.far&&d.state==='jagt'&&d.sees)){taught23.grass=true;tip('Der Hund hat dich gesehen, da hilft hohes Gras nicht. Lauf zu einem Busch oder nach oben.',2.6)}}
- const v=hero.speed;noise23=hero.trunk||hero.top?0:cover23?(v>2.6?6:0):hero.sneak||hero.rest?.8:v<.4?0:v<5.2?7.5:v<8?13:17.5;
- if(hero.fell>5.5&&!hero.sneak)noise23=Math.max(noise23,9);hero.fell=0;
+ const v=hero.speed,m=me25(),soft=has25('samt');noise23=(hero.trunk||hero.top?0:cover23?(v>2.6?6:0):hero.sneak||hero.rest?.8:v<.4?0:v<5.2?(soft?0:7.5):(v<8?13:17.5)*(soft?.5:1))*m.loud;
+ if(hero.fell>5.5&&!hero.sneak)noise23=Math.max(noise23,1+13*m.land);hero.fell=0;
  if(call23>0){noise23=Math.max(noise23,42);call23=0;for(const d of dogs23)if(!d.far&&Math.hypot(hero.x-d.x,hero.z-d.z)<42&&d.calm<=0&&dogMode23!=='zahm'){d.doubt=Math.max(d.doubt,.62);d.last={x:hero.x,z:hero.z}}}
  for(const d of dogs23)dogStep23(d,dt);
  for(const h of hearts23)h.t+=dt;hearts23=hearts23.filter(h=>h.t<1.7)
@@ -11880,10 +12183,11 @@ function dogs23tick(dt){
 let call23=0;
 // The most pressing dog, for the display.
 function alarm23(){
- let best=null,rank=0;
+ const nose=has25('nase');let best=null,rank=0,near=70;
  for(const d of dogs23){
-  if(d.far)continue;const r=d.state==='jagt'?5:d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:d.state==='freund'||d.state==='froh'?1.2:d.doubt>.08?1:0;
-  if(r>rank&&(r!==1.2||Math.hypot(hero.x-d.x,hero.z-d.z)<12)){rank=r;best=d}
+  if(d.far)continue;const r=d.state==='jagt'?5:d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:d.state==='freund'||d.state==='froh'?1.2:d.doubt>.08?1:nose&&Math.hypot(hero.x-d.x,hero.z-d.z)<near?.5:0;
+  if(r>rank&&(r!==1.2||Math.hypot(hero.x-d.x,hero.z-d.z)<12)){rank=r;best=d}else if(r===.5&&rank===.5)best=d;
+  if(r===.5)near=Math.hypot(hero.x-d.x,hero.z-d.z)
  }
  return best
 }
@@ -11907,7 +12211,7 @@ const mouth23=()=>[hero.x+Math.sin(hero.h)*.62,hero.y+.72,hero.z-Math.cos(hero.h
 function flyStep23(b,dt){
  if(b.gone>0){if((b.gone-=dt)<=0){const f=free23(b.hx+5*(dice23()-.5),b.hz+5*(dice23()-.5));b.x=f.x;b.z=f.z;b.y=floorAt(f.x,f.z)+3;b.zest=1;b.rest=0}return}
  const dx=b.x-hero.x,dz=b.z-hero.z,q=Math.hypot(dx,dz);if(q>62)return;
- const ground=floorAt(b.x,b.z),scare=prey23===b?0:hero.sneak||hero.rest?1.15:hero.speed<.3?1.5:hero.speed<5?3:5;
+ const ground=floorAt(b.x,b.z),scare=(prey23===b?0:hero.sneak||hero.rest?1.15:hero.speed<.3?1.5:hero.speed<5?3:5)*(has25('samt')?.6:1);
  b.t-=dt;
  const flee=q<scare&&b.zest>.12;
  if(flee){b.rest=0;b.zest=Math.max(0,b.zest-dt*.3)}else if(q>6)b.zest=Math.min(1,b.zest+dt*.14);
@@ -11940,7 +12244,7 @@ function catch23(b){
 function lose23(){const b=bag23.pop();if(b)free23fly.push({...b,t:0,vx:2*(dice23()-.5),vz:2*(dice23()-.5)})}
 // The one in front within a leap, for the button label and the aim.
 function reach23(){
- if(hero.trunk||climb||hero.perch)return null;let best=null,d=3.7;
+ if(hero.trunk||climb||hero.perch)return null;let best=null,d=me25().spot;
  for(const b of flies23){
   if(b.gone>0)continue;const dx=b.x-hero.x,dz=b.z-hero.z,q=Math.hypot(dx,dz),y=b.y-hero.y;
   if(q<d&&y>-.4&&y<2.7&&(q<1||Math.abs(wrap(Math.atan2(dx,-dz)-hero.h))<1)){d=q;best=b}
@@ -11955,7 +12259,7 @@ function chase23(dt){
  const v=Math.min(6.6,q/.22),k=1-Math.exp(-dt*11);hero.mx+=(dx/(q||1)*v-hero.mx)*k;hero.mz+=(dz/(q||1)*v-hero.mz)*k
 }
 function flies23tick(dt){
- const m=mouth23(),grab=hero.air?.92:hero.sneak?.62:.5;
+ const m=mouth23(),grab=(hero.air?.92:hero.sneak?.62:.5)*me25().grab;
  for(const b of flies23){
   flyStep23(b,dt);
   if(!(b.gone>0)&&!held23s&&Math.hypot(b.x-m[0],(b.y-m[1])*.85,b.z-m[2])<grab)catch23(b)
@@ -12004,17 +12308,31 @@ function rustle23(){
 function chime23(n){
  voice23((s,t)=>{for(let i=0;i<3;i++){const o=s.createOscillator(),g=s.createGain(),at=t+i*.075;o.type='sine';o.frequency.value=[660,784,880,988,1175,1319][Math.min(5,n-1)]*[1,1.25,1.5][i];g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.07,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+.5);o.connect(g).connect(s.destination);o.start(at);o.stop(at+.52)}})
 }
+// Air rushing past at a hook or a great leap.
+function whoosh25(gain){
+ voice23((s,t)=>{const n=s.createBufferSource(),f=s.createBiquadFilter(),g=s.createGain();n.buffer=noiseOf23(s);f.type='bandpass';f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(1900,t+.12);f.frequency.exponentialRampToValueAtTime(600,t+.34);f.Q.value=1.1;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.15*gain,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.38);n.connect(f).connect(g).connect(s.destination);n.start(t);n.stop(t+.4)})
+}
+// Soft paw beats at a gallop, one for the hind pair and one for the fore pair. Nigin sounds lower, velvet paws hardly at all.
+function beat25(k){
+ if(!enabled||!sound||sound.state!=='running')return;
+ try{const s=sound,t=s.currentTime+.005,o=s.createOscillator(),g=s.createGain(),low=isCat?190:150;o.type='sine';o.frequency.setValueAtTime(low*1.5,t);o.frequency.exponentialRampToValueAtTime(low*.6,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05*k,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.085);o.connect(g).connect(s.destination);o.start(t);o.stop(t+.09)}catch{}
+}
+let paws25=0,beatAt25=0;
+function beatTick25(){
+ let now=0;hero.paws?.forEach((p,i)=>{if(p.stance)now|=1<<i});
+ if(hero.speed>8.5&&!hero.air&&!hero.trunk&&!climb&&now&~paws25&&clock>beatAt25){beatAt25=clock+.055;beat25(has25('samt')?.25:1)}paws25=now
+}
 // Puffs of dust and torn grass: they show speed, a landing and a dog that overshoots. Off with reduced motion.
 let dust24=[];
 const soil24=(x,z)=>{
  if(spanAt13(x,z)||logAt(x,z)||near23(x,z)?.some(t=>heightOn23(t,x,z)>floorAt(x,z)+.2))return null;
- const road=Math.abs(x-xaRoadMid(z))<1.4||floorAt(x,z)-r94bSurface(x,z)>.02;return road?[.88,.81,.65]:[.65,.71,.43]
+ const road=Math.abs(x-xaRoadMid(z))<1.4||floorAt(x,z)-r94bSurface(x,z)>.02;return road?[.62,.56,.43]:[.27,.36,.17]
 };
 function puff24(x,y,z,n,size,speed=.6){
  if(calm23.matches)return;const col=soil24(x,z);if(!col)return;
  for(let i=0;i<n&&dust24.length<70;i++){
   const a=dice24()*TAU,v=speed*(.4+.6*dice24()),k=.9+.2*dice24();
-  dust24.push({x:x+.12*Math.cos(a),y:y+.06,z:z+.12*Math.sin(a),vx:v*Math.cos(a),vy:.5+.7*dice24(),vz:v*Math.sin(a),t:0,end:.38+.25*dice24(),size:size*(.7+.6*dice24()),col:col.map(c=>c*k)})
+  dust24.push({x:x+.12*Math.cos(a),y:y+.06,z:z+.12*Math.sin(a),vx:v*Math.cos(a),vy:.5+.7*dice24(),vz:v*Math.sin(a),t:0,end:.38+.25*dice24(),size:size*(.7+.6*dice24()),spin:dice24()*TAU,grass:col[0]<.4,col:col.map(c=>c*k)})
  }
 }
 // Its own dice: the picture must never change what the dogs and butterflies do.
@@ -12036,12 +12354,34 @@ function dustMesh24(){
  const cs=Math.cos(yaw),sn=Math.sin(yaw),n=[0,1,0];
  for(const d of dust24){
   const u=d.t/d.end,s=d.size*Math.min(1,.45+u*2.2)*(u>.55?(1-u)/.45:1),P=(a,b)=>[d.x+cs*a*s,d.y+b*s,d.z+sn*a*s],q=[P(-1,0),P(-.5,.8),P(.5,.8),P(1,0),P(.5,-.8),P(-.5,-.8)];
+  // Torn grass is a tumbling blade or two, dust on the road a soft ball.
+  if(d.grass){const w=d.spin+9*d.t,l=1.25,e=(a,k)=>P(l*k*Math.cos(w+a),l*k*Math.sin(w+a)),k1=e(0,1),k2=e(2.7,.55),k3=e(-2.7,.45),k4=e(1.5,.9),k5=e(-1.2,.3);wingTri23(k1,k2,k3,d.col,n);wingTri23(k1,k3,k2,d.col,n);wingTri23(k4,k3,k5,d.col,n);wingTri23(k4,k5,k3,d.col,n);continue}
   for(let i=1;i<5;i++)wingTri23(q[0],q[i+1],q[i],d.col,n)
+ }
+}
+// Wind at a full sprint: thin bright streaks beside the way that the animal runs past. They widen the feeling of speed
+// without blurring the picture. Off with reduced motion.
+let wind25=[],windNext25=0;
+function windTick25(dt){
+ for(const w of wind25)w.t+=dt;wind25=wind25.filter(w=>w.t<w.end);
+ const v=hero.speed,on=!calm23.matches&&v>9.2&&!hero.trunk&&!climb;if(!on){windNext25=0;return}
+ if((windNext25-=dt)<=0&&wind25.length<26){
+  windNext25=.034-.014*clamp((v-10)/4,0,1);const a=Math.atan2(hero.vx,-hero.vz),s=(dice24()<.5?-1:1)*(1.1+2.4*dice24()),f=3+6*dice24();
+  wind25.push({x:hero.x+Math.sin(a)*f+Math.cos(a)*s,y:hero.y+.35+2.1*dice24(),z:hero.z-Math.cos(a)*f+Math.sin(a)*s,a,len:.7+.075*v*(.6+dice24()),t:0,end:.42+.2*dice24()})
+ }
+}
+function windMesh25(){
+ // As thin on the screen near the eye as far from it, and none right in front of it.
+ const n=[0,1,0],{ex,ey,ez}=veil18;
+ for(const w of wind25){
+  const far=Math.hypot(w.x-ex,w.y-ey,w.z-ez);if(far<1.6)continue;
+  const k=Math.sin(PI*w.t/w.end),l=w.len*k/2,h=clamp(.0024*far,.003,.03)*(.5+.5*k),dx=Math.sin(w.a)*l,dz=-Math.cos(w.a)*l,c=[.93,.97,.95],a=[w.x-dx,w.y,w.z-dz],b=[w.x+dx,w.y,w.z+dz],u=[w.x,w.y+h,w.z],d=[w.x,w.y-h,w.z];
+  wingTri23(a,d,b,c,n);wingTri23(a,b,u,c,n);wingTri23(b,d,a,c,n);wingTri23(b,a,u,c,n)
  }
 }
 
 function beastTick23(dt){
- held23s=Math.max(0,held23s-dt);chase23(dt);dustTick24(dt);dogs23tick(dt);flies23tick(dt);panel23()
+ held23s=Math.max(0,held23s-dt);chase23(dt);beatTick25();dustTick24(dt);windTick25(dt);talentTick25(dt);dogs23tick(dt);flies23tick(dt);panel23()
 }
 const beast23near=(x,z,cam,far)=>{
  const dx=x-hero.x,dz=z-hero.z;return dx*dx+dz*dz<far*far&&(dx*Math.sin(yaw)-dz*Math.cos(yaw)>-zoom*1.5-3)
@@ -12079,7 +12419,7 @@ function beasts23(o){
  for(const d of dogs23)if(!d.far&&beast23near(d.x,d.z,0,95)){dogMesh23(scratch,at23,d);sign23(d)}
  for(const b of flies23)if(!(b.gone>0)&&beast23near(b.x,b.z,0,58))flyMesh23(b);
  for(const b of bag23)flyMesh23(b,.8);for(const b of free23fly)flyMesh23(b,.9);
- dustMesh24();
+ dustMesh24();windMesh25();
  for(const h of hearts23)if(h.t>0){
   const s=.13*Math.min(1,h.t*5)*(h.t>1.2?1-(h.t-1.2)*2:1),x=h.x+.16*Math.sin(h.w+h.t*4),y=h.y+h.t*.85,z=h.z,cs=Math.cos(yaw)*s,sn=Math.sin(yaw)*s,n=[0,1,0],P=(u,v)=>[x+cs*u,y+s*v,z+sn*u],c=rgb23('#f4506c');
   wingTri23(P(0,-1),P(1,.25),P(-1,.25),c,n);wingTri23(P(-1,.25),P(0,.25),P(-.5,.85),c,n);wingTri23(P(0,.25),P(1,.25),P(.5,.85),c,n)
@@ -12090,7 +12430,7 @@ function beasts23(o){
 let panelState23='';
 const count23=()=>book23.reduce((a,b)=>a+b,0);
 function panel23(){
- const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+' jagt dich!':d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':' wartet draussen'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':name+' in der Nähe';
+ const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+' jagt dich!':d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':' wartet draussen'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':d.doubt>.08?name+' in der Nähe':name+' · '+Math.round(Math.hypot(d.x-hero.x,d.z-hero.z)/5)*5+' m';
  const mood=!d?'gut':d.state==='jagt'?'rot':d.state==='sucht'||d.state==='horcht'?'gelb':'gut',hidden=!!cover23&&!!d&&!d.knows&&d.state!=='jagt';
  const total=count23(),near=flies23.some(b=>!(b.gone>0)&&Math.hypot(b.x-hero.x,b.z-hero.z)<20),flies=bag23.length?bag23.length+' dabei'+(total?' · '+total+' im Buch':''):total?total+' im Buch':near?'Falter in der Nähe':'';
  const text=word+(hidden?' · versteckt':''),state=text+'|'+mood+'|'+flies;
@@ -12098,13 +12438,21 @@ function panel23(){
   panelState23=state;$('wach23').hidden=!text;$('wach23').dataset.mood=mood;label('wachText23',text);$('wachPfeil23').style.display=d?'':'none';
   $('beute23').hidden=!flies;label('beuteText23',flies);$('beute23').setAttribute('aria-label',bag23.length+' Falter fliegen mit, '+total+' im Falterbuch')
  }
+ showHearts25(d);
  if(d){const a=Math.round(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw)*180/pi/4)*4;if(d.arrow!==a){d.arrow=a;$('wachPfeil23').style.transform='rotate('+a+'deg)'}}
+}
+let heartState25='';
+function showHearts25(d){
+ const i=+isCat,n=hearts25[i],all=me25().hearts,on=n<all||!!d&&(d.state==='jagt'||d.state==='sucht'),state=on?n+'/'+all:'';
+ if(state===heartState25)return;heartState25=state;const box=$('herz25');box.hidden=!on;if(!on)return;
+ box.setAttribute('aria-label',n+' von '+all+' Herzen');
+ box.replaceChildren(...Array.from({length:all},(_,k)=>{const e=document.createElement('i');e.className=k<n?'voll':'';return e}))
 }
 function showBook23(){
  const box=$('buch23');box.replaceChildren(...kinds23.map((k,i)=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span');b.textContent=book23[i]?k.name:'Noch unbekannt';t.textContent=book23[i]?book23[i]+'×':'–';li.className=book23[i]?'yes':'';li.style.setProperty('--falter','rgb('+k.a.map(v=>Math.round(v*255)).join(' ')+')');li.append(b,t);return li}));
  label('buchZahl23',book23.filter(Boolean).length+' von 6 Arten · '+count23()+' Falter')
 }
-$('hunde23').onchange=e=>{dogMode23=e.target.value;for(const d of dogs23){d.doubt=0;d.knows=false;set23(d,'streift',.5)}};
+$('hunde23').onchange=e=>{dogMode23=e.target.value;for(const d of dogs23){d.doubt=0;d.knows=d.hot=false;set23(d,'streift',.5)}mercy25=0};
 const buzzLabel23=()=>{const b=$('summ23');b.setAttribute('aria-pressed',String(buzzOn23));b.textContent=buzzOn23?'Vibration an':'Vibration aus'};buzzLabel23();
 $('summ23').hidden=!navigator.vibrate;$('summ23').onclick=()=>{buzzOn23=!buzzOn23;buzzLabel23();buzz23(20)};
 
@@ -12112,7 +12460,8 @@ let pending=null,revision=0;
 // Standalone save. Preserve the exact revision 1 wire format for R22A. Revision 4 is revision 3 plus
 // a changed key or button mapping, revision 5 the same with the sticks swapped. A file always takes the
 // lowest revision that holds it, so older versions read what they can. Revision 6 adds walking on without
-// holding: its key, its button and the switch. Revision 7 adds the butterfly book.
+// holding: its key, its button and the switch. Revision 7 adds the butterfly book, revision 8 the talents and
+// the dogs left behind.
 function body8(marks,bonus,animal){
  if(!Number.isInteger(marks)||marks<0||marks>6||!Number.isInteger(bonus)||bonus<0||bonus>7||!['fox','cat'].includes(animal))throw Error('Unbekannter Spielstand.');
  return {type:'NIGIN-Aareplay',revision:2,marks,bonus,animal}
@@ -12153,8 +12502,8 @@ function station15(n){
 }
 function stable15(){return !hero.perch&&!climb&&!hero.trunk&&!hero.air&&!logAt(hero.x,hero.z)&&!!free23(hero.x,hero.z)}
 function save13(){
- const place=spot20(),map=mapping20(),book=book23.some(Boolean);
- return map||book?{...place,revision:book?7:level22(map),...map&&{map},...book&&{falter:[...book23]}}:place
+ const place=spot20(),map=mapping20(),book=book23.some(Boolean),grown=flights25>0||add25.some(l=>l.some(Boolean));
+ return map||book||grown?{...place,revision:grown?8:book?7:level22(map),...map&&{map},...book&&{falter:[...book23]},...grown&&{talente:add25.map(l=>[...l]),flucht:flights25}}:place
 }
 function spot20(){
  const b=body8(stage,[...logsCleared].reduce((m,i)=>m|(1<<i),0),isCat?'cat':'fox');
@@ -12170,13 +12519,19 @@ async function decode13(file){
  if(!file||file.size<1||file.size>2048)throw Error('Unbekannte Dateigrösse.');
  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
  let n;try{n=JSON.parse(raw)}catch{}
- if(![3,4,5,6,7].includes(n?.revision))return decode8(file);
+ if(![3,4,5,6,7,8].includes(n?.revision))return decode8(file);
  const {x,z,yaw,quest}=n;
  if(!open23(x,z)||logAt(x,z)||!free23(x,z)||!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI||typeof quest!=='boolean')throw Error('Ungültiger Ort oder Blickwinkel.');
  const b={...body8(n.marks,n.bonus,n.animal),revision:n.revision,x,z,yaw,quest};if(n.revision>3&&(n.revision<7||'map' in n))b.map=checkMapping20(n.map,n.revision);
- if(n.revision===7){
+ if(n.revision===7||n.revision===8&&'falter' in n){
   if(!Array.isArray(n.falter)||n.falter.length!==6||!n.falter.every(v=>Number.isInteger(v)&&v>=0&&v<=9999)||!n.falter.some(Boolean))throw Error('Ungültiges Falterbuch.');
   b.falter=[...n.falter]
+ }
+ if(n.revision===8){
+  // Never more points than this very game has earned, and no talent beyond its top.
+  const bonus=[0,1,2].filter(i=>n.bonus&(1<<i)).length,most=Number.isInteger(n.flucht)&&n.flucht>=0&&n.flucht<=9999?points25(n.marks,bonus,b.falter||[],n.flucht):-1;
+  if(!Array.isArray(n.talente)||n.talente.length!==2||!n.talente.every((l,i)=>Array.isArray(l)&&l.length===10&&l.every((v,k)=>Number.isInteger(v)&&v>=0&&base25[i][k]+v<=TOP25)&&l.reduce((a,b)=>a+b,0)<=most)||!n.flucht&&!n.talente.flat().some(Boolean))throw Error('Ungültige Talente.');
+  b.talente=n.talente.map(l=>[...l]);b.flucht=n.flucht
  }
  if(raw!==await encode8(b))throw Error('Spielstand verändert oder beschädigt.');
  return b
@@ -12190,13 +12545,13 @@ $('apSave').onclick=()=>{
 function forget(){revision++;pending=null;$('apLoad').textContent='Stand laden';$('apStatus').textContent='';$('apFile').value=''}
 $('apLoad').onclick=()=>{
  if(pending===null){$('apFile').click();return}
- logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.map)useMapping20(r.map);if(r.revision>=3){const f=free23(r.x,r.z);hero=fresh(f.x,f.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];refresh()}else quest13=r.marks<6;for(let i=0;i<6;i++)book23[i]=r.falter?.[i]||0;bag23=[];refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
+ logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.map)useMapping20(r.map);if(r.revision>=3){const f=free23(r.x,r.z);hero=fresh(f.x,f.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];refresh()}else quest13=r.marks<6;for(let i=0;i<6;i++)book23[i]=r.falter?.[i]||0;bag23=[];set25(r.talente,r.flucht);refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
 };
 $('apFile').onchange=async e=>{
  let ticket=++revision;pending=null;$('apLoad').textContent='Stand laden';
  try{
   let n=await decode13(e.target.files[0]);if(ticket!==revision||!dlg.open)return;
-  pending=n;$('apLoad').textContent='Übernehmen';$('apStatus').textContent=n.marks+' von 6 Zeichen · '+(n.revision===1?'Uferbuch ohne Bonus.':(n.animal==='fox'?'Nigin':'Digi Cat')+' · '+[1,2,4].filter(i=>i&n.bonus).length+' Sprünge'+(n.map?' · eigene Belegung':'')+(n.falter?' · '+n.falter.reduce((a,b)=>a+b,0)+' Falter':'')+' · Prüfsumme stimmt.')+' Übernehmen ersetzt deinen aktuellen Stand ('+stage+' von 6). Schliessen bricht ab.'
+  pending=n;$('apLoad').textContent='Übernehmen';$('apStatus').textContent=n.marks+' von 6 Zeichen · '+(n.revision===1?'Uferbuch ohne Bonus.':(n.animal==='fox'?'Nigin':'Digi Cat')+' · '+[1,2,4].filter(i=>i&n.bonus).length+' Sprünge'+(n.map?' · eigene Belegung':'')+(n.falter?' · '+n.falter.reduce((a,b)=>a+b,0)+' Falter':'')+(n.talente?' · '+n.talente.flat().reduce((a,b)=>a+b,0)+' Talentpunkte verteilt':'')+' · Prüfsumme stimmt.')+' Übernehmen ersetzt deinen aktuellen Stand ('+stage+' von 6). Schliessen bricht ab.'
  }catch(err){if(ticket===revision&&dlg.open)$('apStatus').textContent=err.message}
  e.target.value=''
 };
@@ -12236,13 +12591,13 @@ function menu(win=false){
  $('apHeading').textContent=win?'Sechs Uferzeichen!':'Uferpause';
  $('apStory').textContent=win?'Vom Kies bis zum Wehr. Nigin hat drei Fährten gelesen, Digi Cat alle drei Hochsitze erklommen. Erkunde weiter oder beginne von vorn.':'Nigin nimmt an der goldenen Fährte mit '+press24('e','Spur')+' die Spur auf. Wechsle mit '+press24('x','⇄')+' zu Digi Cat und klettere mit '+press24('e','Klettern')+' am Baum hoch. '+press24('e','Abstieg')+' bringt dich wieder hinunter. Drei Stationen warten am Fluss.';
  rasterInfo();
- journey();showBook23();selectTab(0);showTimes();dlg.showModal();dlg.scrollTop=0
+ journey();showBook23();showTalents25();selectTab(0);showTimes();dlg.showModal();dlg.scrollTop=0
 }
 function close(){hideMap13();stopListen18();if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();dlg.classList.remove('pad21');zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
 function back(){
  pin13=null;quest13=false;
  clearDetour();
- flight=null;
+ flight=null;hook25=null;boost25=quick25=0;for(const d of dogs23)d.hot=false;
  const z=station15(stage).z;
  hero=fresh(apRoad(z),z);trail=[];nextCheck=0;sense=clock+6;msg=0;climb=null;yaw=.09;pitch=.215;zero();refresh()
 }
@@ -12280,7 +12635,7 @@ $('apFull').onclick=$('apFS').onclick=full;
 $('apFull').hidden=$('apFS').hidden=!document.fullscreenEnabled;
 $('apWho').onclick=()=>act('x');$('apMenu').onclick=()=>menu();$('apClose').onclick=$('apGo').onclick=close;
 dlg.oncancel=e=>{e.preventDefault();if(!stopListen18())close()};
-$('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;book23.fill(0);bag23=[];back();close()};
+$('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;book23.fill(0);bag23=[];set25();back();close()};
 $('apBack').onclick=()=>{back();close()};
 $('apRes').onchange=e=>{automatic=e.target.value==="auto";S.quality=automatic?top22():Number(e.target.value);pace22=pacer22();resize();resetTimes();rasterInfo()};
 $('apSun').onchange=e=>S.day=e.target.selectedIndex;
@@ -12440,7 +12795,7 @@ function toggleWalk22(){
 // was chosen has to be let go once before the next one counts as taking over.
 // `stick` is the deflection of the touch field: its pace grows steadily, keys and gamepad know jog and sprint.
 function drive22of(x,z,run,stick,dt){
- const len=Math.hypot(x,z),own=len>.05,pace=run?SPRINT23*Math.min(1,len):stick>.05?pace23(Math.min(1,stick)):JOG23*Math.min(1,len);
+ const len=Math.hypot(x,z),own=len>.05,pace=run?top25()*Math.min(1,len):stick>.05?pace23(Math.min(1,stick)):JOG23*Math.min(1,len);
  drive22={x,z,run:pace>JOG23+1,pace};
  if(walk22&&(climb||hero.perch||hero.trunk||following))stopWalk22();
  if(!walk22)return drive22;
@@ -12449,7 +12804,7 @@ function drive22of(x,z,run,stick,dt){
  // Creeping along a wall at a crawl counts as standing still.
  stuck22=hero.speed<.15*walk22.pace&&!hero.air?stuck22+dt:Math.max(0,stuck22-2*dt);
  if(stuck22>.6){stopWalk22('Hier geht es nicht weiter.');return drive22}
- return {x:walk22.x,z:walk22.z,run:run||walk22.run,pace:run?SPRINT23:walk22.pace}
+ return {x:walk22.x,z:walk22.z,run:run||walk22.run,pace:run?top25():walk22.pace}
 }
 function setLatch22(on){
  latch22=on;if(!on){sprint22=false;stopWalk22()}
@@ -12477,7 +12832,7 @@ function menuPad21(pad){
  if(press.includes(9)){close();return}
  if(press.includes(1)){if(!stopListen18())close();return}
  const side=press.includes(5)-press.includes(4);
- if(side){if(map)magnify14(side>0);else selectTab((activeTab+side+tabs.length)%tabs.length,true)}
+ if(side){if(map)magnify14(side>0);else selectTab(besides25($('tab'+activeTab),side),true)}
  if(press.includes(0)){choose21(map);return}
  if(roll)scroller21()?.scrollBy(0,roll*dt*1100);
  if(map&&(x||y)){
@@ -12513,7 +12868,7 @@ function next21(from,way,list,place=e=>e.getBoundingClientRect()){
 function move21(way){
  if(waiting18)listen18(waiting18);
  const all=controls21(),from=document.activeElement,i=tabs.indexOf(from),down=way==='down'?1:way==='up'?-1:0;
- if(i>=0&&!down){selectTab((i+(way==='right'?1:-1)+tabs.length)%tabs.length,true);return}
+ if(i>=0&&!down){selectTab(besides25(from,way==='right'?1:-1),true);return}
  if(!dlg.contains(from)||from===dlg||!from.getClientRects().length){focus21(all[0]);return}
  const box=scrolls21(from),own=box?all.filter(e=>e!==box&&box.contains(e)):[];
  let to=box&&next21(from,way,own);
@@ -12998,10 +13353,10 @@ function applyType(){
 $('apType').onclick=()=>{root8.classList.toggle('doubleType');applyType();$('apType').scrollIntoView({block:'nearest'})};
 if(window.ResizeObserver)new ResizeObserver(applyType).observe($('apTypeProbe'));
 applyType();
-$('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;window.apReady=true;
+$('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;badge25();window.apReady=true;
 if(window.__AP_TEST__===true){
  window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
- window.qa={tail23,dust:()=>dust24.length,dogs:dogs23,flies:flies23,bag:()=>bag23,book:book23,dogMode:m=>{$('hunde23').value=m;$('hunde23').onchange({target:{value:m}})},hero:()=>hero,cover:()=>cover23,alarm:alarm23,floor:floorAt,sole:(x,z,y)=>{level23=y;return sole23(x,z)},climbs:climbs23,hides:hides23,tops:tops23,spots:spots23,world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
+ window.qa={talente:{level:level25,set:set25,free:free25,earned:earned25,me:()=>me25(),hearts:hearts25,has:has25,rest:rest25,ready:()=>ready25(),base:base25,perks:perks25,plus:plus25,count:()=>flights25,wind:()=>wind25.length,noise:()=>noise23,held:()=>held23s,mercy:()=>mercy25},tail23,dust:()=>dust24.length,dogs:dogs23,flies:flies23,bag:()=>bag23,book:book23,dogMode:m=>{$('hunde23').value=m;$('hunde23').onchange({target:{value:m}})},hero:()=>hero,cover:()=>cover23,alarm:alarm23,floor:floorAt,sole:(x,z,y)=>{level23=y;return sole23(x,z)},climbs:climbs23,hides:hides23,tops:tops23,spots:spots23,world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
   classic17=classic;
   reference10=ref;bypassCache=true;S.motionPaused=false;S.wind=w;S.time=t;
   return softDraw(camera(0))
@@ -13026,7 +13381,7 @@ function timeSample(ms){
 }
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
- return {cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R23',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
+ return {cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R25',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
 }
 function showTimes(){
  const d=reportTimes();$('apPurge').disabled=!!trial10||!(record10||d.frames);
@@ -13039,7 +13394,7 @@ $('apClearTime').onclick=resetTimes;
 $('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
 function downloadTimes(r,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,r.fullIntervalsMs?0:2)],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download='Aareplay_R24_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ a.href=url;a.download='Aareplay_R25_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
 // A timed run has its own snapshot. It survives reconfiguration and continued play.
 // Keep the ordered samples only for a manual run. The regular JSON stays bounded.
@@ -13188,7 +13543,7 @@ function begin20(){
 }
 function place20(){
  const t=check20,q=t.list[t.at],[,x,z,a,b,far]=q.spot;
- hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;
+ hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;lift25=0;rise25=0;
  S.p=[hero.x,hero.y,hero.z];Object.assign(t,{phase:'rest',since:0,seen:0,tick:0,turn:a});
  label('step20','Gerät wird geprüft · '+(t.at+1)+' von '+t.list.length)
 }
@@ -13238,7 +13593,7 @@ function end20(broken){
 function report20(t,broken){
  const rows=t.list.filter(q=>q.work.length>=3).map(q=>{const a=q.work.slice().sort((x,y)=>x-y);return {...q,n:a.length,mid:percentile(a,.5),slow:percentile(a,.95)}});
  const gaps=t.gaps.sort((a,b)=>a-b),beat=gaps.length>8?percentile(gaps,.5):0;
- const lines=['Aareplay R24 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
+ const lines=['Aareplay R25 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
  lines.push(beat?'Bildschirm rund '+Math.round(1000/beat)+' Bilder pro Sekunde':'Bildschirmtakt nicht gemessen','Zeit bis zum fertigen Bild in ms, Median / 95 % der Bilder (Anzahl)');
  for(const [mode,name] of modes20){
   const own=t.list.filter(q=>q.mode===mode);if(!own.length)continue;

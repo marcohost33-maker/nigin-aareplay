@@ -22,24 +22,24 @@ function scoreLeap(){
  }else flight.previous={x:hero.x,z:hero.z,y:hero.y}
 }
 const tabs=[...dlg.querySelectorAll('[role=tab]')];
+// The number of a page is part of its name, the order of the tabs is another matter.
+const page25=tab=>Number(tab.id.slice(3)),besides25=(tab,d)=>page25(tabs[(tabs.indexOf(tab)+d+tabs.length)%tabs.length]);
 function selectTab(n,focus=false){
  if(n!==1){stopTest17();stopListen18()}
- activeTab=n;tabs.forEach((tab,i)=>{
-  tab.tabIndex=n===i?0:-1;tab.setAttribute('aria-selected',n===i);$('sheet'+i).hidden=n!==i
+ activeTab=n;tabs.forEach(tab=>{
+  const i=page25(tab);tab.tabIndex=n===i?0:-1;tab.setAttribute('aria-selected',n===i);$('sheet'+i).hidden=n!==i;if(focus&&n===i)tab.focus({preventScroll:true})
  });
  const box=$('sheet'+n);box.scrollTop=0;
  if(n===2){showTimes();rasterInfo()}
  if(n!==3)forget();
  if(n!==3&&resetPending){resetPending=false;label('apRestart','Neu beginnen')}
- if(focus)tabs[n].focus({preventScroll:true})
 }
-tabs.forEach((el,i)=>{
- el.onclick=()=>selectTab(i);
+tabs.forEach(el=>{
+ el.onclick=()=>selectTab(page25(el));
 });
 function menuKeys(e){
-  const i=tabs.indexOf(e.target);
-  if(i<0||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
-  const n={Home:0,End:3,ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4}[e.key];
+  if(!tabs.includes(e.target)||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  const n={Home:page25(tabs[0]),End:page25(tabs.at(-1)),ArrowRight:besides25(e.target,1),ArrowLeft:besides25(e.target,-1)}[e.key];
   if(Number.isInteger(n)){e.preventDefault();selectTab(n,true)}
 }
 function journey(){

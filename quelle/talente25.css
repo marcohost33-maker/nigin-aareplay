@@ -1,0 +1,42 @@
+/* R25: talents. */
+#apMenu{position:relative}
+#punkte25{position:absolute;top:-5px;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ffc861;color:#142c2a;font-size:.75rem;line-height:20px;text-align:center;box-shadow:0 1px 4px #0007}
+#punkte25[hidden]{display:none}
+#herz25{display:flex;align-items:center;gap:4px;min-height:28px;padding:3px 10px;border-radius:15px;background:var(--glass);border:1px solid #f0ffea45;box-shadow:var(--shadow)}
+#herz25[hidden]{display:none}
+#herz25 i{width:15px;height:14px;background:#0004;clip-path:path('M7.5 14C3 10.5 0 8 0 4.4 0 0 5.4-1.4 7.5 2.4 9.6-1.4 15 0 15 4.4 15 8 12 10.5 7.5 14Z');opacity:.9}
+#herz25 i:not(.voll){background:#8fa8a2;opacity:.55}
+#herz25 i.voll{background:#ff7f6e}
+#ability.schnell25{border-color:#fff3cf;box-shadow:0 0 0 2px #ffd77a88}
+#ability.wartet25{opacity:.62}
+nav button{min-width:0}
+.tiere25{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.tiere25 button{min-height:44px;font-weight:700}
+#apDialog .tiere25 button[aria-pressed=true]{border-color:var(--gold);background:#4d4323;color:#ffe9b4}
+.zeichen25{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125rem;margin:6px 0 10px}
+.zeichen25 span{display:inline-flex;align-items:center;gap:6px}
+.zeichen25 i,.balken25 i{display:block;height:9px;border-radius:3px;background:#0d2b29;border:1px solid #47706a;position:relative;box-sizing:border-box}
+.zeichen25 i{width:16px;flex:none}
+i.eigen{background:#7fc7b4!important;border-color:#7fc7b4!important}
+i.dazu{background:#ffc861!important;border-color:#ffc861!important}
+i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;height:15px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #0d2b29}
+.zeichen25 i.anderes{background:none;border-color:transparent}.zeichen25 i.anderes::after{right:6px}
+#werte25,#gaben25,#quellen25{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}
+#werte25{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#werte25 li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:5px 7px;padding:8px 10px;border-radius:12px;background:#143b39}
+#werte25 b{overflow-wrap:anywhere}
+#werte25 .stufe25{display:block;font-weight:400;font-variant-numeric:tabular-nums;color:#c7dcd5;font-size:.875rem;white-space:nowrap}
+#werte25 button{width:44px;height:44px;padding:0;margin:0;font-size:1.25rem;line-height:1}
+#apDialog #werte25 button[aria-disabled=true]{opacity:.42}
+.balken25{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#werte25 p{grid-column:1/-1;margin:0;font-size:.8125rem;line-height:1.35}
+#werte25 .plus25{display:block;color:#ffdc93}
+#gaben25{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px}
+#gaben25 li.offen{border-left-color:#ffc861}
+#gaben25 em{font-style:normal;font-size:.8125rem;color:#c7dcd5}#gaben25 .offen em{color:#ffdc93}
+#gaben25 p{flex:1 0 100%;margin:0;font-size:.8125rem;line-height:1.4}
+#quellen25 li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff1c;padding:5px 2px;font-size:.875rem}
+#quellen25 b{text-align:right}
+.readable .tiere25,.readable #quellen25 li{display:block}.readable .tiere25 button{width:100%;margin:0 0 6px}
+@media(max-width:530px){nav button{flex:1 1 auto}}
