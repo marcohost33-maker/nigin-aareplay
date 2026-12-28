@@ -14,6 +14,8 @@ const FEHLER = [
   ['Pfote wird beim Aufkommen mitgenommen', 'Pfoten am Boden \\(katze\\)', 'pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn)),cs,sn);pawPlant(p,foot)\n }\n const heading', 'pawPlace(p,foot,foot.x,foot.z,cs,sn);pawPlant(p,foot)\n }\n const heading'],
   ['Pfote bremst vor der Landung nicht ab', 'Pfoten am Boden \\(fuchs\\)', 'if(left<=4){', 'if(left<=0){'],
   ['Rumpf bleibt quer am Hang gerade', 'Quer am Hang', 'p.roll=ease(over*c-up*n/1.5,bank)', 'p.roll=0'],
+  ['Fuchsbein rechnet ohne die Neigung', 'Am steilen Wegrand', 'const up=p.air?0:hipRise19(p,i);', 'const up=0;'],
+  ['Katzenbein reicht zu wenig nach unten', 'Am steilen Wegrand', 'crouch:.075,tilt:.095,', 'crouch:.075,tilt:.055,'],
   ['Rumpf kippt zur Bergseite', 'Quer am Hang', 'p.roll=ease(over*c-up*n/1.5,bank)', 'p.roll=ease(over*c-up*n/1.5,-bank)'],
   ['Garten faellt aus dem Sichtkorridor', 'Garten am Atelierhaus', 'r:15,y:XA31.home.Y}', 'r:0,y:1e3}'],
   ['Stamm am Hochsitz bleibt dicht', 'Hochsitz', 'v.bark=go(v.bark,high?1:0)', 'v.bark=0'],

@@ -54,7 +54,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 - Die Landschaft ist an die Aare angelehnt, aber frei modelliert. Es sind keine Geodaten, Fotos oder fremden Bilder eingebaut.
 - **Keine Gerätetests:** R20 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
 - **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. In 2 bis 7 % der Bilder berührt keine den Boden.
-- **Hang:** Der Rumpf neigt sich in Laufrichtung zu drei Vierteln und quer dazu zur Hälfte mit, den Rest gleichen die Beine aus. An der Kante des Uferwegs kann eine Katzenpfote für einzelne Bilder bis 4 cm über dem Boden stehen.
+- **Hang:** Der Rumpf neigt sich in Laufrichtung zu drei Vierteln und quer dazu zur Hälfte mit, den Rest gleichen die Beine aus. Steht Digi Cat ganz quer am steilsten Hang (25 bis 45°), bleiben ihre talseitigen Pfoten bis 4 cm über dem Boden. An einer senkrechten Stufe kann eine Sohle seitlich hineinragen.
 - **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Das gilt auch für Hecken und Blumen am Atelierhaus. Über Gelände steigt die Kamera hinweg. Dicht an Häusern verdecken Hausteile das Tier noch selten: in 2 von 12 000 zufälligen Lagen zu mehr als der Hälfte.
 - Das Spiel erzeugt auf Wunsch eine kleine Datei mit deinen Uferzeichen für das *Uferbuch*. Dieses Begleitheft gehört nicht zu diesem Repository.
 
@@ -70,7 +70,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-1b292b5b08189635f1fe1532b27c8c419c677a24f103e4a4df0f01485928cef5  NIGIN_Aareplay_R20.html
+a2c576fd9b7982969eb0b661d75167d0bd478b57770c7c62ab18a3f4ff03efd4  NIGIN_Aareplay_R20.html
 ```
 
 ## Bauen und prüfen
@@ -87,7 +87,7 @@ node tests/gegenprobe.mjs                 # baut Fehler ein und prüft, ob die B
 
 - Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme.
 - `tests/module/test_schritt.mjs` lädt Schrittplaner und Sichtkorridor direkt aus `quelle/`. Die übrigen Dateien in `tests/module/` sind herausgelöste Rechenmodule (Steuerfelder, Projektion, Wegsuche, Spielmodus). `kontakt.mjs` und `plant16.mjs` beschreiben zum Teil den älteren Schrittplaner bis R17. Sie prüfen Rechenregeln, nicht die Spieldatei.
-- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten, Springen und quer am Hang, die Schrittfolge beim Schleichen, die Kamera im Gelände, am Hochsitz und am Atelierhaus, Gamepad und Belegung im Spielstand, *Gerät prüfen*, Barrieren nach WCAG A und AA mit axe-core, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
+- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten, Springen, quer am Hang und am steilen Wegrand, die Schrittfolge beim Schleichen, die Kamera im Gelände, am Hochsitz und am Atelierhaus, Gamepad und Belegung im Spielstand, *Gerät prüfen*, Barrieren nach WCAG A und AA mit axe-core, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
 - `tests/gegenprobe.mjs` prüft die Prüfungen. Jeder der eingebauten Fehler muss genau den Test rot machen, der ihn finden soll; Abstürze und Zeitüberschreitungen zählen nicht.
 - `node tests/messen.mjs gang wenden 420 444 fuchs`, `node tests/messen.mjs hang`, `node tests/messen.mjs garten 600 1`, `node tests/messen.mjs gelaende 25` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabellen aus. Mit `AARE_FILE=<pfad>` messen sie auch eine ältere Fassung.
 
@@ -100,17 +100,17 @@ Je Zeile 24 zufällige Steuerfolgen mit zusammen 3600 Takten auf sechs Feldern v
 | Nigin, Wenden | 0 → 0 | 0 → 0 | 4,6 → 4,4 % | −7 bis 0 → −7 bis 0 mm |
 | Nigin, Anhalten | 1 → 1 | 0 → 0 | 3,0 → 2,9 % | −7 bis 0 → −7 bis 0 mm |
 | Nigin, Springen | 0 → 0 | 4 → 0 | 5,1 → 5,7 % | −7 bis 0 → −7 bis 0 mm |
-| Digi Cat, Wenden | 1 → 1 | 0 → 0 | 4,7 → 4,8 % | +1 bis +15 → +1 bis +7 mm |
+| Digi Cat, Wenden | 1 → 2 | 0 → 0 | 4,7 → 4,8 % | +1 bis +15 → +1 bis +7 mm |
 | Digi Cat, Anhalten | 8 → 1 | 0 → 0 | 3,1 → 3,1 % | +1 bis +7 → +1 bis +7 mm |
 | Digi Cat, Springen | 0 → 0 | 11 → 0 | 4,9 → 4,6 % | +1 bis +7 → +1 bis +7 mm |
 
-Eine zweite Reihe (Folgen 700 bis 723) bestätigt das: Landung 7 → 0 und 15 → 0. Dort steht eine Katzenpfote an der Kante des Uferwegs einmal 43 mm über dem Boden (R19: 68 mm).
+Drei weitere Reihen (Folgen 700 bis 723, 900 bis 923 und 1000 bis 1023) bestätigen das. Über alle vier Reihen zusammen sinken die Wege über 100 mm bei der Landung von 24 auf 0 (Nigin) und von 53 auf 0 (Digi Cat). Keine tragende Katzenpfote steht dort höher als 7 mm (R19: 68 mm). Nigins Pfoten reichen am steilen Wegrand noch 19 statt 81 mm in den Boden, an einer 8 cm hohen Stufe unverändert 70 mm.
 
 | Quer am Hang, je 8 Stellen | R19 | R20 |
 |---|---|---|
 | Neigung des Rumpfs bei 15 bis 20° Steigung, Nigin und Digi Cat | 0° und 0° | 8° und 8° |
 | Neigung des Rumpfs bei 25 bis 45° Steigung | 0° und 0° | 18° und 17° |
-| grösste Höhe tragender Katzenpfoten auf der Talseite, 25 bis 45° | 113 mm | 44 mm |
+| grösste Höhe tragender Katzenpfoten auf der Talseite, 25 bis 45° | 113 mm | 38 mm |
 
 | Garten am Atelierhaus (1200 zufällige Lagen) | R19 | R20 |
 |---|---|---|
@@ -125,7 +125,7 @@ Eine zweite Reihe (Folgen 700 bis 723) bestätigt das: Landung 7 → 0 und 15 �
 
 Am Hochsitz ist Digi Cat in allen 1152 geprüften Einstellungen zu sehen, im Mittel zu 88, 88 und 91 % (R17: in 880 ganz oder fast ganz verdeckt).
 
-R20 zeichnet mit Software-Rendering so schnell wie R19 (Median am Atelierhaus und auf dem Kiesweg: Leicht 179 → 177 ms, Detail 228 → 231 ms, CPU 25 → 26 ms). Am Boden lag R19 bei R17 (höchstens 5 % Unterschied). Am Hochsitz rechnen die leichte Ansicht rund ein Viertel und die CPU-Ansicht rund ein Drittel länger als R17. Ein Versuch ohne Sichtkorridor zeigt, dass dieser davon nur 1 ms von 7 ms in der CPU-Ansicht ausmacht. Der Rest entsteht, weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
+R20 zeichnet mit Software-Rendering so schnell wie R19 (Median am Atelierhaus und auf dem Kiesweg: Leicht 168 → 171 ms, Detail 231 → 232 ms, CPU 29 → 28 ms). Am Boden lag R19 bei R17 (höchstens 5 % Unterschied). Am Hochsitz rechnen die leichte Ansicht rund ein Viertel und die CPU-Ansicht rund ein Drittel länger als R17. Ein Versuch ohne Sichtkorridor zeigt, dass dieser davon nur 1 ms von 7 ms in der CPU-Ansicht ausmacht. Der Rest entsteht, weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 

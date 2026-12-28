@@ -101,6 +101,16 @@ test('Quer am Hang neigt sich der Rumpf mit, die talseitigen Pfoten bleiben am B
   assert.deepEqual(problems, []); await close();
 });
 
+// Folge 911 laeuft ueber eine Boeschung am Wegrand, an der sich der Rumpf stark neigt und die Huefte weit vom Boden wegfuehrt.
+test('Am steilen Wegrand reichen die Beine beider Tiere bis zum Boden', opt, async () => {
+  const {page, problems, close} = await open();
+  for (const tier of ['katze', 'fuchs']) {
+    const m = await page.evaluate(gang, {art: 'wenden', von: 911, bis: 912, tier}), text = tier + ' ' + JSON.stringify(m);
+    assert.ok(m.kontakt.paare > 150, text); assert.ok(m.spaltMm[0] > -25 && m.spaltMm[4] < 15, text);
+  }
+  assert.deepEqual(problems, []); await close();
+});
+
 test('Schleichen ist ein Schritt in Lateralsequenz mit zwei bis drei tragenden Pfoten', opt, async () => {
   const {page, problems, close} = await open();
   for (const cat of [false, true]) {

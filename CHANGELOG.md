@@ -28,6 +28,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - Im Garten am Atelierhaus füllte oft ein Busch das ganze Bild.
 - Beim Landen glitten die Pfoten beider Tiere in einem Takt 7 bis 13 cm über den Boden, weil sie noch einen Takt mit dem Körper wanderten.
+- Am steilen Wegrand steckten Nigins Pfoten für einige Bilder bis 8 cm im Boden, Digi Cats schwebten bis 7 cm darüber.
 - Blieb Digi Cat mitten im Schritt stehen, fiel die freie Pfote auf den Boden und rutschte zum Platz.
 - Die Zeichen auf der Reiseseite trugen ihre Beschriftung ohne Rolle, Vorleseprogramme durften sie übergehen.
 - Zwei Prüfungen waren blind: Der Schleichtest hätte auch einen Trab durchgelassen, und das Warten auf das Spiel hing vom Zufall ab.
@@ -35,6 +36,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 **Bekannte Grenzen**
 
 - Auf echten Geräten ist weiterhin nichts gemessen.
+- An senkrechten Stufen kann eine Sohle bis 7 cm seitlich hineinragen.
 
 ### R19 · gegenüber R18
 

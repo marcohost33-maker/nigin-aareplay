@@ -39,7 +39,7 @@ function pawStands(p,i){
 // tilt, climb: how far a paw follows ground below and above the body's own level.
 // inner, outer, along: comfort zone of a planted paw around its rest place. A paw that would leave
 // the zone is lifted instead of being dragged along. rise: how high a free paw is carried.
-const GAIT18={sc:1.63,half:.16,front:-.3,hind:.3,hip:.145,height:.35,crouch:.075,tilt:.055,climb:.11,leg:.452,near:.03,
+const GAIT18={sc:1.63,half:.16,front:-.3,hind:.3,hip:.145,height:.35,crouch:.075,tilt:.095,climb:.11,leg:.452,near:.03,
  inner:.158,outer:.235,along:.28,quick:.5,step:.346,touch:.05,hurry:.1,look:6,slack:.03,settle:8,rise:.04,
  duty:.56,runCut:.19,run:[0,.405,.49,-.085],air:[-.387,.387],rate:catRate14,walkDuty:.12,lift:.095};
 const FOX19={sc:1,half:.22,front:-.39,hind:.53,hip:.22,height:.735,crouch:.09,tilt:.3,climb:.3,leg:.925,near:.05,
@@ -230,9 +230,11 @@ function settlePaws(p,feet,cs,sn){
 // The fox takes the planned paws as inverse-kinematics targets, body units are metres here.
 function foxPaws19(p){
  const base=p.perch||logAt(p.x,p.z);
- return p.paws&&p.paws.map(foot=>{
+ return p.paws&&p.paws.map((foot,i)=>{
   const stance=foot.stance&&!p.air,level=base?p.y:p.air?Math.max(p.y,floorAt(foot.wx,foot.wz)):stance&&Number.isFinite(foot.wy)?foot.wy:floorAt(foot.wx,foot.wz);
   const lift=p.air?Math.max(0,.19*(foot.air??1)-level+p.y):stance?0:(FOX19.lift-.06*(p.walkMix||0))*foot.lift*Math.sin(PI*foot.u);
-  return {stance,target:[foot.x,.075+clamp(level-p.y,-.3,.3)+lift,foot.z]}
+  // The reach counts from the hip, as in pawRise: on a slope the hip has risen or sunk with the body.
+  const up=p.air?0:hipRise19(p,i);
+  return {stance,target:[foot.x,.075+up+clamp(level-p.y-up,-FOX19.tilt,FOX19.climb)+lift,foot.z]}
  })
 }
