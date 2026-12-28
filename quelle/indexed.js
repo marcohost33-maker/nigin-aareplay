@@ -48,8 +48,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
  const values=contactReport.raw,stance=contactReport.stance;
  let min=Infinity,high=-Infinity;
  for(let i=0;i<4;i++){
-  let t=pawPhase(p,i);
-  stance[i]=!p.air&&(p.speed<.05||t<(p.duty??.56));
+  stance[i]=pawStands(p,i);
   let v=Infinity;
   for(let o of soleLists[i]){
    const i=o/3,j=o/9*4,x=vtx[i],y=vtx[i+1],z=vtx[i+2];

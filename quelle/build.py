@@ -1,4 +1,4 @@
-# Baut NIGIN_Aareplay_R17.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
+# Baut NIGIN_Aareplay_R18.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
 #   python quelle/build.py             schreibt die Spieldatei neu
 #   python quelle/build.py --pruefen   vergleicht den Neubau Byte fuer Byte, schreibt nichts (Exit 1 bei Abweichung)
 # Danach: node tools/pruefen.mjs schreiben   erneuert SHA256SUMS.txt
@@ -14,7 +14,7 @@ def edit(s,x,y):
  if s.count(x)!=1:raise ValueError((s.count(x),x[:90]))
  return s.replace(x,y)
 head,a=a.split('<body>',1)
-head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R17 · Freies Aaretal</title>',head)
+head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R18 · Freies Aaretal</title>',head)
 head=head[:head.index('<style')] 
 a,js=a.split("<script>'use strict';",1)
 js="'use strict';"+js.split('\n})();\n\n(function(){\n \'use strict\';\n const photo=')[0]
@@ -58,7 +58,8 @@ js=edit(js,'(u,v)=>blend(blend(red,gold,.30+.12*Math.sin(2*Math.PI*v)),dark,clam
 js=edit(js,'(u,v)=>blend(blend(red,gold,.36+.18*Math.cos(2*Math.PI*v)),cream,clamp((u-.72)*6,0,1)),tailBuffer','tailColour,tailBuffer')
 js=edit(js,'float lint=.83+.21*strands+.10*noise','float lint=.91+.12*strands+.054*noise')
 js=edit(js,'const r94bTreeStart=vertices.length/9;',read('bank.js')+'\nconst r94bTreeStart=vertices.length/9;')
-js=edit(js,'uniform sampler2D uLight1bDepth;', 'uniform vec4 uApOne;uniform sampler2D uLight1bDepth;')
+js=edit(js,'uniform sampler2D uLight1bDepth;', 'uniform vec4 uApOne;uniform sampler2D uLight1bDepth;'+read('sicht18.glsl').replace('//','\n//',1))
+js=edit(js,' // R68 stable screen-space stipple',' if((bark>.5||material>1.5&&material<2.5)&&veil18(vWorld,bark))discard;\n // R68 stable screen-space stipple')
 js=edit(js,'// R61 local display-referred',read('grade')+'// R61 local display-referred')
 js=edit(js,'gl.useProgram(next.program);','gl.useProgram(next.program);AP.light(next);')
 js=edit(js,'accumulator+=Math.min(elapsed,.12);','accumulator+=AP.cap(elapsed);')
@@ -87,19 +88,21 @@ exec(read('fast17.py'))
 ap=read('ap.js').replace('/*SKIN9*/',skin9).replace('/*SAVE8*/',read('save8.js')).replace('/*TWIN*/',read('twin.js')+'\n'+read('practice17.js')).replace('/*JOURNEY*/',read('journey.js')+'\n'+read('detour.js')).replace('/*STRIDE*/',read('stride.js')).replace('/*DISPLAY*/',read('display.js').replace('/*MINUTE10*/',read('trial12.js'))+'\n'+raster17(raster10(read('soft11.js')))).replace('/*NAVIGATION*/',read('navigation.js')).replace('/*INDEXED*/',read('indexed.js')).replace('/*RECORD*/',read('record.js')).replace('/*RIG*/','const skinAsset='+json.dumps(s,separators=(',',':'))+';\n'+rig)
 for tag,module in [('MAP13','atlas13.js'),('WORLD13','world13.js'),('ROUTE13','route13.js')]:ap=edit(ap,'/*'+tag+'*/',read(module))
 ap=edit(ap,'/*LENS14*/',read('lens14.js'))
+ap=edit(ap,'/*SICHT18*/',read('sicht18.js'))
+ap=edit(ap,'/*TASTEN18*/',read('tasten18.js'))
 ap=edit(ap,'/*LINK15*/',read('connection15.js'))
 ap=edit(ap,'/*BRIEF15*/',read('brief15.js'))
 net=json.loads(read('edges14.json'))
 if len(net['sizes'])!=1 or sum(net['runs'][::2])!=397*377:raise ValueError('invalid topology')
 ap=edit(ap,'/*EDGE14*/',json.dumps(net['runs'],separators=(',',':')))
 js+='\nconst AP=(()=>{\n'+ap+'\n})();\n})();'
-css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')
-intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',window.apFail);for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);"""
+css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')
+intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);"""
 js=intro+'\n'+js
 head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
 head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
-html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript>Bitte lokal im Browser mit JavaScript öffnen.</noscript><script>'+js+'</script></body></html>'
-ziel=D.parent/'NIGIN_Aareplay_R17.html'
+html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript>Bitte lokal im Browser mit JavaScript öffnen.</noscript><script>'+js+'</script></body></html>'
+ziel=D.parent/'NIGIN_Aareplay_R18.html'
 neu=html.encode('utf-8')
 if sys.argv[1:]:
  if not ziel.is_file() or ziel.read_bytes()!=neu:sys.exit('FEHLER   Neubau weicht von '+ziel.name+' ab')

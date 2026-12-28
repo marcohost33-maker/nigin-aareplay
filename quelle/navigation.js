@@ -78,12 +78,22 @@ function toggleGuide(){
  guide();if(!trail.length){tip('Kein freier Weg. Einen Schritt zurückgehen.');return}
  following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
+let reach18=1,settle18=0;
 function camera(dt){
  let f=zoom*(innerWidth/innerHeight<.8?1.33:1),co=Math.cos(pitch),tgt=[hero.x,hero.y+1.05,hero.z];
  let dx=-Math.sin(yaw),dz=Math.cos(yaw),span=f*co,hit=span;
- hit=camHit13(hero.x,hero.z,dx,dz,span);
- let high=Math.sin(pitch)*f;
- if(hit<span)high=Math.max(high*hit/span,1.15+.5*(1-hit/span));
+ const deck=lookout18(hero);
+ hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(pitch));
+ // Obstacles pull the camera in at once. It moves out again smoothly, and around a lookout in both directions.
+ if(dt>0){
+  settle18=deck?.7:Math.max(0,settle18-dt);
+  const now=hit/span,k=now<reach18&&!settle18?1:1-Math.exp(-dt*(settle18?6:9));
+  reach18+=(now-reach18)*k;if(Math.abs(now-reach18)<.004)reach18=now;
+  hit=reach18*span
+ }
+ let high=Math.sin(pitch)*f;const part=hit/span;
+ high=Math.max(high*part,clamp((1-part)/.12,0,1)*(1.15+.5*(1-part)));
  let ey=[hero.x+hit*dx,tgt[1]+high,hero.z+hit*dz];
+ updateVeil18(ey,tgt,dt);
  return {ey,tgt,mat:mul(persp(58*PI/180,vqAspect(),.09,1100),lookAt(ey,tgt))}
 }

@@ -6,18 +6,21 @@ function add13(x,z,w,h,circle=false){
  for(let j=Math.floor((z-h-2)/12);j<=Math.floor((z+h+2)/12);j++)for(let i=Math.floor((x-w-2)/12);i<=Math.floor((x+w+2)/12);i++){
   const k=i+j*100;if(!grid13.has(k))grid13.set(k,[]);grid13.get(k).push(o)
  }
+ return o
 }
 for(const b of solids)add13(b.x,b.z,b.w*.5+.7,b.d*.5+.7);
 for(const b of XA31.obstacles)add13(b.x,b.z,b.w*.5+.49,b.d*.5+.49);
 for(const t of r94bTrees)add13(t.x,t.z,.78,.78,true);
 for(const t of apWood)add13(t.x,t.z,.83,.83,true);
-for(const t of apTrees){add13(t.x,t.z,1.03,1.03,true);add13(t.x,t.z+.825,1.6,1.305)}
+for(const t of apTrees){add13(t.x,t.z,1.03,1.03,true).lookout=t;add13(t.x,t.z+.825,1.6,1.305).lookout=t}
 add13(-50,32,60.1,11.1);
 for(let i=0;i<5;i++)for(let k of [-1,1])add13(-102+25*i,32+k*15,2.6,4);
 for(const [x,z,w,h] of [[178,-257,16.1,9.6],[178,-225,14.1,8.1]])add13(x,z,w,h);
-function blocked13(x,z,pad=0){
+// `over` names a lookout whose trunk and deck lie below the tested point.
+function blocked13(x,z,pad=0,over=null){
  const list=grid13.get(bucket13(x,z));if(!list)return false;
  for(const b of list){
+  if(over&&b.lookout===over)continue;
   let u=Math.abs(x-b.x),v=Math.abs(z-b.z);
   if(u<b.w+pad&&v<b.h+pad&&(!b.circle||u*u+v*v<(b.w+pad)**2))return true
  }

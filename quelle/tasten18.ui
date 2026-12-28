@@ -1,0 +1,6 @@
+<details id="mapping18"><summary>Tasten umbelegen</summary>
+<p>Aktion wählen, dann die neue Taste drücken. Ist sie schon vergeben, tauschen beide Aktionen ihre Taste. P, Esc und 1 bis 4 bleiben fest. Das Spiel speichert diese Wahl nicht.</p>
+<div class="apSettings"><button id="keysArrows18">Mit Pfeiltasten laufen</button><button id="keysReset18">Standard</button></div>
+<p role="status" id="keyNote18"></p>
+<div id="keys18"></div>
+</details>

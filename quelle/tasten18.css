@@ -1,0 +1,7 @@
+
+#mapping18{margin:12px 0}
+#keys18{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13.5em),1fr));gap:8px}
+#keys18 button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:7px 10px;overflow-wrap:anywhere}
+#keys18 kbd{min-width:26px;text-align:center;white-space:nowrap}
+#keys18 button.waits{border-color:var(--gold);background:#5a4517}
+#keyNote18{min-height:1.4em;color:#ffdc9c;font-weight:650}

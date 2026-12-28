@@ -1,4 +1,4 @@
-// Aareplay R17. Catlands R23.2u mesh, bind frames and linear skinning.
+// Aareplay R18. Catlands R23.2u mesh, bind frames and linear skinning.
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),norm=a=>{let d=Math.hypot(...a)||1;return a.map(v=>v/d)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],boneBind=i=>skinBind[i],digitWeights=m=>m;
 /*RIG*/
 /*RECORD*/
@@ -11,10 +11,10 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  tilt=p.climbing?-.33:p.air?-.14:.06*Math.sin(p.time*1.7);
  let fr=[skinFrame([0,.43+bias,-.22]),skinFrame([0,.46+bias+.004*Math.sin(p.time*4),0]),skinFrame([0,.43+bias,.24]),skinFrame([0,.62+bias,-.53],[0,1.62+bias,-.53+tilt])];
  for(let i=0;i<4;i++){
-  let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,stance=t<duty,r=stance?t/duty:(t-duty)/(1-duty);
+  let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,paw=p.paws?.[i],stance=paw?paw.stance:t<duty,r=paw?paw.u:stance?t/duty:(t-duty)/(1-duty);
   let hip=[side*.145,.4+bias,.30*f],stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);
-  let paw=p.paws?.[i],px=paw?.x??side*.16;if(paw)z=paw.z;
-  let lift=p.air&&!p.climbing?.092:stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*m*Math.sin(PI*r);
+  let px=paw?.x??side*.16;if(paw)z=paw.z;
+  let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*Math.max(m,paw?.lift===.55?.55:0)*Math.sin(PI*r);
   let y=.05+lift+(raise?raise[i]/sc:0)+(p.air?0:clamp(p.groundOffset(px*sc,z*sc)/sc,-.055,.055));
   let foot=[px,y,z],dx=px-hip[0],dy=y-hip[1],dz=z-hip[2],len=Math.hypot(dy,dz)||1;
   let bow=Math.sqrt(Math.max(0,.23**2-(len/2)**2-dx*dx*.25)),knee=[(hip[0]+px)*.5,(y+hip[1])/2-f*dz*bow/len,(z+hip[2])/2+f*dy*bow/len];
@@ -96,14 +96,14 @@ function refresh(){
  if(!j){area=region13(hero).toUpperCase();goal='Flusskarte'}
  if(j){
   let delta=wrap(Math.atan2(j.x-hero.x,hero.z-j.z)-yaw),arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(delta*4/pi)+8)%8];
-  goal=climb?(climb.down?'Abstieg …':'Auf den Hochsitz …'):hero.perch?'E · Absteigen':d>2.25?(innerHeight<=490&&innerWidth<=740?arrow+' ':'')+(j.cat?'Hochsitz':'Fährte')+' · '+Math.ceil(d)+' m':j.cat!==isCat?'⇄  Zu '+(j.cat?'Digi Cat':'Nigin'):isCat?'E · Hochklettern':'E · Spur aufnehmen';
+  goal=climb?(climb.down?'Abstieg …':'Auf den Hochsitz …'):hero.perch?hint18('e')+' · Absteigen':d>2.25?(innerHeight<=490&&innerWidth<=740?arrow+' ':'')+(j.cat?'Hochsitz':'Fährte')+' · '+Math.ceil(d)+' m':j.cat!==isCat?'⇄  Zu '+(j.cat?'Digi Cat':'Nigin'):isCat?hint18('e')+' · Hochklettern':hint18('e')+' · Spur aufnehmen';
  }
  if(pin13&&!waypoint&&!climb&&!hero.perch){area=region13(hero).toUpperCase();const remaining=following&&trail.length?trail.reduce((sum,v,i)=>sum+dist(v,i?trail[i-1]:hero),0):d;goal=pin13.area+' · '+Math.ceil(remaining)+' m'}
  if(waypoint&&!climb&&!hero.perch)goal=hero.air?'Im Sprung':ready()?'Jetzt springen':'Absprung · '+Math.ceil(d)+' m';
  if($('apArea').textContent!==area||!!$('apDots').children.length!==!!(quest13&&!waypoint)){$('apArea').textContent=area;$('apDots').replaceChildren(...(quest13&&!waypoint?jobs:[]).map((_,i)=>{let el=document.createElement('i');el.className=i<stage?'yes':i===stage?'now':'';return el}))}
 
- if(!j&&(climb||hero.perch))goal=climb?(climb.down?'Abstieg …':'Aufstieg …'):'E · Absteigen';
- if(hud.classList.contains('touch')&&goal.startsWith('E · '))goal=hero.perch?'Absteigen':isCat?'Hochklettern':'Spur aufnehmen';
+ if(!j&&(climb||hero.perch))goal=climb?(climb.down?'Abstieg …':'Aufstieg …'):hint18('e')+' · Absteigen';
+ if(hud.classList.contains('touch')&&goal.startsWith(hint18('e')+' · '))goal=hero.perch?'Absteigen':isCat?'Hochklettern':'Spur aufnehmen';
  label('apGoal',goal);
  let hidden=clock>msg||!msg;if($('apNote').hidden!==hidden)$('apNote').hidden=hidden;
 }
@@ -128,12 +128,12 @@ function voice(){
 function award(){
  clearDetour();pin13=null;quest13=true;stage++;stopGuide();sense=clock+9;guide();refresh();
  if(stage===6){menu(true);return}
- tip(stage%2?'Fährte entdeckt! Folge den Pfoten zum Baum.':'Zeichen gefunden! E zum Absteigen.',3)
+ tip(stage%2?'Fährte entdeckt! Folge den Pfoten zum Baum.':'Zeichen gefunden! '+hint18('e')+' zum Absteigen.',3)
 }
 function special(){
  if(hero.air||climb)return;
  if(hero.perch){let j=hero.perch;hero.perch=null;climb={t:j,start:clock,x:j.x,y:floorAt(j.x,j.z+2.68),z:j.z+2.68,down:true};hero.air=hero.climbing=true;return}
- if(waypoint){tip(ready()?'Jetzt springen.':'Mit G oder «Folgen» zum Absprung.');return}
+ if(waypoint){tip(ready()?'Jetzt springen.':'Mit '+hint18('g')+' oder «Folgen» zum Absprung.');return}
  const j=jobs[stage];
  if(!isCat&&!quest13){sense=clock+8;guide();tip(pin13?'Nigin folgt deiner Markierung.':'Spürsinn · Die Uferzeichen findest du auf der Karte.');return}
  if(!isCat){
@@ -214,7 +214,7 @@ function step(dt){
   hero.x=lerp(X,t.x,u);hero.z=lerp(Z,t.z+2.68,u)-1.54*end;hero.h=0;
   hero.y=lerp(Y,t.y,w)+.19*Math.sin(pi*end);hero.speed=2.1;hero.phase=(hero.phase+dt*12)%TAU;
   if(progress>=1&&climb.down){climb=null;hero.air=hero.climbing=false;hero.speed=hero.vx=hero.vz=0}
-  else if(progress>=1){climb=null;hero.air=hero.climbing=false;hero.perch=t;hero.speed=hero.vx=hero.vz=0;if(quest13&&jobs[stage]?.t===t)award();else tip('Aussichtspunkt · E zum Absteigen')}
+  else if(progress>=1){climb=null;hero.air=hero.climbing=false;hero.perch=t;hero.speed=hero.vx=hero.vz=0;if(quest13&&jobs[stage]?.t===t)award();else tip('Aussichtspunkt · '+hint18('e')+' zum Absteigen')}
  }else{
   if(jump>0&&!hero.air){
    assisted=!!ready()&&len<=.05;
@@ -231,6 +231,7 @@ function step(dt){
  S.p=[hero.x,hero.y,hero.z];S.velocity=[hero.vx,hero.vz];S.heading=yaw;
  if(!isCat)r99Planner.step(pose(hero),dt);r100LifeTick(dt);refresh()
 }
+/*SICHT18*/
 /*NAVIGATION*/
 const ringX=Array.from({length:13},(_,i)=>Math.cos(i*TAU/12)),ringZ=Array.from({length:13},(_,i)=>Math.sin(i*TAU/12));
 const scratch=new Float32Array(384000);
@@ -333,11 +334,11 @@ function zero(){
 function menu(win=false){
  if(dlg.open)return;finish10(false);returnFocus=document.activeElement;zero();resetPending=false;menuReleased=false;$('apRestart').textContent='Neu beginnen';
  $('apHeading').textContent=win?'Sechs Uferzeichen!':'Uferpause';
- $('apStory').textContent=win?'Vom Kies bis zum Wehr. Nigin hat drei Fährten gelesen, Digi Cat alle drei Hochsitze erklommen. Erkunde weiter oder beginne von vorn.':'Nigin nimmt an der goldenen Fährte mit E die Spur auf. Wechsle mit X zu Digi Cat und klettere mit E am Baum hoch. E bringt dich wieder hinunter. Drei Stationen warten am Fluss.';
+ $('apStory').textContent=win?'Vom Kies bis zum Wehr. Nigin hat drei Fährten gelesen, Digi Cat alle drei Hochsitze erklommen. Erkunde weiter oder beginne von vorn.':'Nigin nimmt an der goldenen Fährte mit '+hint18('e')+' die Spur auf. Wechsle mit '+hint18('x')+' zu Digi Cat und klettere mit '+hint18('e')+' am Baum hoch. '+hint18('e')+' bringt dich wieder hinunter. Drei Stationen warten am Fluss.';
  rasterInfo();
  journey();selectTab(0);showTimes();dlg.showModal();dlg.scrollTop=0
 }
-function close(){hideMap13();if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
+function close(){hideMap13();if(waiting18)listen18(waiting18);if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
 function back(){
  pin13=null;quest13=false;
  clearDetour();
@@ -376,7 +377,7 @@ async function full(){
 document.addEventListener('fullscreenchange',fsUI);
 $('apFull').onclick=$('apFS').onclick=full;
 $('apWho').onclick=()=>act('x');$('apMenu').onclick=()=>menu();$('apClose').onclick=$('apGo').onclick=close;
-dlg.oncancel=e=>{e.preventDefault();close()};
+dlg.oncancel=e=>{e.preventDefault();if(waiting18){listen18(waiting18);return}close()};
 $('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;back();close()};
 $('apBack').onclick=()=>{back();close()};
 $('apRes').onchange=e=>{automatic=e.target.value==="auto";S.quality=automatic?1:Number(e.target.value);resize();resetTimes();rasterInfo()};
@@ -385,15 +386,19 @@ $('apAudio').onclick=e=>{enabled=!enabled;e.currentTarget.setAttribute('aria-pre
 const windLabel=()=>{const b=$('apMotion');b.textContent=S.motionPaused?'Wind aus':'Wind an';b.setAttribute('aria-pressed',!S.motionPaused)};windLabel();
 $('apMotion').onclick=()=>{S.motionPaused=!S.motionPaused;windLabel()};
 $('apTouch').onclick=()=>{releaseSticks();forcedTouch=true;touch(!hud.classList.contains('touch'))};
+/*TASTEN18*/
 for(let [k,label] of [['x','Wechsel'],['c','Schleichen'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['q','Spüren'],['1','Nah'],['2','Normal'],['3','Weit'],['4','Panorama']]){
- let b=document.createElement('button'),key=document.createElement('kbd');key.textContent=k.toUpperCase();b.append(key,label);b.onclick=()=>{close();act(k)};$('apGrid').append(b)
+ let b=document.createElement('button'),key=document.createElement('kbd');key.textContent=k.toUpperCase();b.append(key,label);if(keyOf18.has(k))b.dataset.action=k;b.onclick=()=>{close();act(k)};$('apGrid').append(b)
 }
 window.apKey=e=>{
- let k=e.key.toLowerCase();
- if(e.type==='keyup'){keys.delete(k);return}
+ const raw=raw18(e);let k=action18(raw);
+ // macOS swallows the keyup of letters while Cmd is held: release everything with it.
+ if(e.type==='keyup'){keys.delete(k);if(raw==='meta')keys.clear();return}
+ if(captureKey18(e))return;
+ if(dlg.open&&/^(arrow|enter$|tab$|home$|end$| $)/.test(raw))k=raw;
  if(dlg.open){if(mapKey14(e))return;if(k==='m'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(dlg.classList.contains('mapOpen'))close();else if(!photo)openMap13();return}if(k==='v'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.target.closest?.('select,input')){e.preventDefault();full()}else menuKeys(e);return}
  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
- if(k===' '&&e.target.matches?.('button:focus-visible')&&e.target===document.activeElement)return;
+ if(raw===' '&&e.target.matches?.('button:focus-visible')&&e.target===document.activeElement)return;
  if(!['m','g','w','a','s','d','shift','arrowleft','arrowright','arrowup','arrowdown',' ','e','x','q','r','f','c','t','h','1','2','3','4','v','p','escape'].includes(k))return;
  e.preventDefault();if(e.repeat)return;keys.add(k);act(k)
 };
@@ -417,10 +422,10 @@ function applyType(){
 $('apType').onclick=()=>{root8.classList.toggle('doubleType');applyType();$('apType').scrollIntoView({block:'nearest'})};
 if(window.ResizeObserver)new ResizeObserver(applyType).observe($('apTypeProbe'));
 applyType();
-$('start').click();S.mode='follow';S.autoQuality=false;automatic=innerWidth<=932&&matchMedia('(pointer:coarse)').matches;S.quality=automatic?1:1.25;$('apRes').value=automatic?'auto':'1.25';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;
+$('start').click();S.mode='follow';S.autoQuality=false;automatic=innerWidth<=932&&matchMedia('(pointer:coarse)').matches;S.quality=automatic?1:1.25;$('apRes').value=automatic?'auto':'1.25';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;window.apReady=true;
 if(window.__AP_TEST__===true){
  window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
- window.qa={snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
+ window.qa={world18:()=>master,veil18:()=>veil18,faded18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
   classic17=classic;
   reference10=ref;bypassCache=true;S.motionPaused=false;S.wind=w;S.time=t;
   return softDraw(camera(0))
@@ -432,6 +437,8 @@ function cap(dt){if(photo)return 0;let t=Math.min(dt,7*FIXED);dropped+=dt-t;retu
 function light(next){
  active9=next.program;
  if(!('apLight' in next))next.apLight=gl.getUniformLocation(next.program,'uApOne');
+ if(!('sight18' in next)){next.sight18=gl.getUniformLocation(next.program,'uSight');next.veil18=gl.getUniformLocation(next.program,'uVeil')}
+ if(next.sight18){gl.uniform3f(next.sight18,veil18.x,veil18.y,veil18.z);gl.uniform2f(next.veil18,veil18.leaves,veil18.bark)}
  gl.uniform4f(next.apLight,hero.x,hero.z,hero.h,1-.8*clamp((hero.y-floorAt(hero.x,hero.z))/1.6,0,1))
 }
-return {prepare9,software,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera,mesh,paused,draw,present}
+return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera,mesh,paused,draw,present}

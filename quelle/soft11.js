@@ -22,7 +22,7 @@ const softDraw=(()=>{
  }
  let ctx=null,pixels,depth,frame,W=0,H=0,HW,HH,vp,eye,day,weather,tintR,tintG,tintB;
  const near=.09,cutA=new Float64Array(12),cutB=new Float64Array(12);
- let cells=null,links,tones,kind,rendered=0;
+ let cells=null,links,tones,kind,rendered=0,veiled18=false;
  const gust=new Float32Array(1024);
  const pack=(r,g,b)=>0xff000000|(Math.min(255,Math.max(0,b))<<16)|(Math.min(255,Math.max(0,g))<<8)|Math.min(255,Math.max(0,r));
  function shade(a,i,m){
@@ -130,6 +130,7 @@ const softDraw=(()=>{
  function face(a,i,j,k,rgb,m){
   const f=vp;
   let X=a[i],Y=a[i+1],Z=a[i+2],U=a[j],V=a[j+1],T=a[j+2],L=a[k],H=a[k+1],Q=a[k+2];
+  if(veiled18&&(m===2||m===10)&&a===master&&hidden18(X,Y,Z,U,V,T,L,H,Q,m===10))return;
   if(m===2&&a===master){
    // Closed crown meshes have outward winding. Reject back faces of
    // those local canopies only. Double-sided blades and bark are retained.
@@ -233,7 +234,8 @@ const softDraw=(()=>{
   if(weather)for(let i=0;i<1024;i++)gust[i]=Math.sin(i*.006135923+S.time);
   // Only reuse static colour/depth/material before water, contact shadows and life.
   // Two equal views first, so walking does not allocate a new bitmap every frame.
-  const key=weather||bypassCache?null:[W,H,day,...eye,...cam.tgt,...vp];
+  veiled18=veil18.leaves>0||veil18.bark>0;
+  const key=weather||bypassCache?null:[W,H,day,veil18.leaves,veil18.bark,...eye,...cam.tgt,...vp];
   const same=key&&matches(key);prev=key;
   if(!same){base=null;cpuStats.bytes=0}
   if(base){
