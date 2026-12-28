@@ -68,7 +68,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-5895b585b82e853db69ecb3dc5946a67394369781a68834eb10843b0a8609b5c  NIGIN_Aareplay_R19.html
+9ecf6bdcf393a14f63b9f1426a587800df5f72efb0fbabbe3f3c55845cdb8328  NIGIN_Aareplay_R19.html
 ```
 
 ## Bauen und prüfen
@@ -84,7 +84,7 @@ node --test tests/browser.test.mjs        # Spieldatei im Browser (braucht das P
 
 - Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme.
 - `tests/module/test_schritt.mjs` lädt Schrittplaner und Sichtkorridor direkt aus `quelle/`. Die übrigen Dateien in `tests/module/` sind herausgelöste Rechenmodule (Steuerfelder, Projektion, Wegsuche, Spielmodus). `kontakt.mjs` und `plant16.mjs` beschreiben zum Teil den älteren Schrittplaner bis R17. Sie prüfen Rechenregeln, nicht die Spieldatei.
-- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten und Springen, die Schrittfolge beim Schleichen, die Kamera im Gelände und am Hochsitz, die Bedienung auf vier Bildschirmgrössen mit normaler und 30 % grösserer Schrift, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
+- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten und Springen, die Schrittfolge beim Schleichen, die Kamera im Gelände und am Hochsitz, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
 - `node tests/messen.mjs gang wenden 420 444 fuchs`, `node tests/messen.mjs gelaende 25` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabellen aus. Mit `AARE_FILE=<pfad>` messen sie auch eine ältere Fassung.
 
 ### Messwerte R18 und R19

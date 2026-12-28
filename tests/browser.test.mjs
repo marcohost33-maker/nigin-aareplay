@@ -110,16 +110,21 @@ test('Hochsitz: Katze aus jeder Richtung sichtbar, Kamera ohne Sprung, alle Graf
   const orte = await page.evaluate(sicht, {blicke: 12, neigungen: [.06, .215, .9], stufen: '14'});
   assert.equal(orte.length, 3);
   for (const o of orte) { assert.ok(o.oben, JSON.stringify(o)); assert.equal(o.unterHalb, 0, JSON.stringify(o)); assert.ok(o.sichtbar > .8 && o.kleinsterAbstand > 2.5, JSON.stringify(o)); }
-  const sprung = await page.evaluate(() => {
-    let max = 0;
-    for (const j of qa.jobs.filter(q => q.cat)) for (const yaw of [0, 1.57, 3.14, -1.57]) for (const weg of ['e', ' ']) {
-      qa.here(j.x, j.z); qa.aim(yaw); let alt = null;
-      const lauf = n => { for (let i = 0; i < n; i++) { qa.run(1); const c = qa.camera(1 / 60), e = c.ey.map((v, k) => v - c.tgt[k]); if (alt) max = Math.max(max, Math.hypot(...e.map((v, k) => v - alt[k]))); alt = e; } };
-      lauf(1); alt = null; lauf(60); qa.act('e'); lauf(180); qa.act(weg); lauf(180);
+  // Weg des Auges gegen das Tier und Drehung der Blickachse je Takt, dazu wie abrupt die Drehung einsetzt.
+  const fahrt = await page.evaluate(() => {
+    const max = {weg: 0, drehung: 0, ruck: 0};
+    for (const j of qa.jobs.filter(q => q.cat)) for (const yaw of [0, 1.57, 2.4, 3.14, -1.57]) for (const weg of ['e', ' ']) {
+      qa.here(j.x, j.z); qa.aim(yaw); let alt = null, war = 0;
+      const lauf = n => { for (let i = 0; i < n; i++) {
+        qa.run(1); const c = qa.camera(1 / 60), e = c.ey.map((v, k) => v - c.tgt[k]), l = Math.hypot(...e), u = e.map(v => v / l);
+        if (alt) { const w = 2 * Math.asin(Math.min(1, Math.hypot(...u.map((v, k) => v - alt.u[k])) / 2)); max.weg = Math.max(max.weg, Math.hypot(...e.map((v, k) => v - alt.e[k]))); max.drehung = Math.max(max.drehung, w); max.ruck = Math.max(max.ruck, Math.abs(w - war)); war = w; }
+        alt = {e, u};
+      } };
+      lauf(90); alt = null; war = 0; lauf(10); qa.act('e'); lauf(180); qa.act(weg); lauf(180);
     }
     return max;
   });
-  assert.ok(sprung < 1, 'groesster Kamerasprung je Takt ' + sprung + ' m');
+  assert.ok(fahrt.weg < 1 && fahrt.drehung < .2 && fahrt.ruck < .15, 'Kamerafahrt je Takt (m, rad, rad) ' + JSON.stringify(fahrt));
   for (const mode of modi()) assert.equal(await page.evaluate(m => {
     const el = document.querySelector('#apRenderer'); el.value = m; el.dispatchEvent(new Event('change'));
     const j = qa.jobs.find(q => q.cat); qa.here(j.x, j.z); qa.aim(2); qa.act('e'); qa.run(130); for (let i = 0; i < 8; i++) frame(); return probe().renderer;
@@ -174,17 +179,22 @@ function bedienbar() {
   }
   return {zahl: alle.length, aus};
 }
-test('Bedienung passt auf kleine und grosse Bildschirme, auch mit 30 % groesserer Schrift', opt, async () => {
-  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 720]]) for (const gross of [1, 1.3]) {
-    const {page, problems, close} = await open({viewport: {width, height}}), ort = `${width}x${height} x${gross} `;
-    await page.evaluate(gross => {
-      frame(); const alle = [...document.querySelectorAll('#apHud *, #apDialog *')], mass = alle.map(e => parseFloat(getComputedStyle(e).fontSize)); if (gross > 1) alle.forEach((e, i) => { e.style.fontSize = mass[i] * gross + 'px'; });
-    }, gross);
+// Jede Groesse in Maus- und Touch-Ansicht, je einmal normal und einmal mit 30 % groesserer Schrift samt den Textabstaenden
+// aus WCAG 2.2, 1.4.12 (Zeile 1,5, Zeichen 0,12 em, Wort 0,16 em). Das deckt auch breite Ersatzschriften ab.
+test('Bedienung passt auf kleine und grosse Bildschirme, auch mit grosser und weit gesetzter Schrift', opt, async () => {
+  await Promise.all([[320, 568], [390, 844], [844, 390], [1280, 720]].map(async ([width, height]) => { for (const touch of [false, true]) for (const weit of [false, true]) {
+    const {page, problems, close} = await open({viewport: {width, height}}), ort = `${width}x${height} ${touch ? 'Touch' : 'Maus'}${weit ? ' weit' : ''} `;
+    await page.evaluate(([touch, weit]) => {
+      const hud = document.querySelector('#apHud'); frame(); if (hud.classList.contains('touch') !== touch) document.querySelector('#apTouch').click(); frame();
+      if (hud.classList.contains('touch') !== touch) throw Error('Ansicht nicht umgestellt');
+      const alle = [...document.querySelectorAll('#apHud *, #apDialog *')], mass = alle.map(e => parseFloat(getComputedStyle(e).fontSize));
+      if (weit) alle.forEach((e, i) => { e.style.fontSize = mass[i] * 1.3 + 'px'; e.style.lineHeight = 1.5; e.style.letterSpacing = '.12em'; e.style.wordSpacing = '.16em'; });
+    }, [touch, weit]);
     const pruefe = async wo => { const r = await page.evaluate(bedienbar); assert.ok(r.zahl > 3, ort + wo); assert.deepEqual(r.aus, [], ort + wo); };
     await pruefe('Spiel'); await page.evaluate(() => qa.act('p'));
     for (const i of [0, 1, 2]) { await page.evaluate(i => { document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); }, i); await pruefe('Reiter ' + i); }
     await page.evaluate(() => { document.querySelector('#apGo').click(); qa.act('m'); }); await pruefe('Karte');
-    if (width === 390 && gross === 1) {
+    if (width === 390 && touch && !weit) {
       // Gegenprobe: die Pruefung muss eingebaute Fehler auch melden.
       const r = await page.evaluate(() => { document.querySelector('dialog[open]').close(); }).then(() => page.evaluate(() => {
         const k = document.querySelectorAll('#apHud [data-ap]'); for (const e of k) e.style.transition = 'none';
@@ -194,7 +204,7 @@ test('Bedienung passt auf kleine und grosse Bildschirme, auch mit 30 % groessere
       for (const wort of ['klein', 'ausserhalb', 'verdeckt']) assert.ok(r.aus.some(a => a.endsWith(wort)), 'Gegenprobe ' + wort + ': ' + r.aus);
     }
     assert.deepEqual(problems, []); await close();
-  }
+  } }));
 });
 
 test('Grafik weg und wieder da: das Spiel haelt an, erholt sich und zeichnet weiter', opt, async t => {
@@ -218,9 +228,12 @@ test('Grafik weg und wieder da: das Spiel haelt an, erholt sich und zeichnet wei
 });
 
 test('Ohne JavaScript erklaert die Datei, was fehlt; ohne Vollbild-Funktion fehlt der Knopf', opt, async () => {
-  const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 664}}), page = await context.newPage();
-  await page.goto(FILE); const box = await page.locator('.noScript').last().boundingBox();
-  assert.ok(box && box.width > 200 && box.height > 40, 'Hinweis sichtbar'); await context.close();
+  // Mehrmals, weil WebKit 26.6 beim Laden frueherer Fassungen ohne Skripte in den meisten, aber nicht in allen Laeufen abstuerzte.
+  for (let n = 0; n < 6; n++) {
+    const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 664}}), page = await context.newPage();
+    await page.goto(FILE); const box = await page.locator('.noScript').last().boundingBox();
+    assert.ok(box && box.width > 200 && box.height > 40, 'Hinweis sichtbar'); await context.close();
+  }
   const spiel = await open();
   const lage = await spiel.page.evaluate(() => { frame(); return [document.fullscreenEnabled === true, document.querySelector('#apFull').getClientRects().length > 0]; });
   assert.equal(lage[0], lage[1]); await spiel.close();

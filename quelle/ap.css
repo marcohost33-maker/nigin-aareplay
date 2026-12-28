@@ -7,7 +7,8 @@ body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375r
 /* Without scripts the loading screen would promise a game that never comes. */
 .noScript{display:none;max-width:22em;margin:18px 0 0}
 noscript .noScript{display:grid;place-content:center;position:fixed;inset:0;z-index:10;max-width:none;margin:0;padding:max(24px,18vw);text-align:center;background:#103936}
-@media (scripting:none){#apLoading .noScript{display:block}#apLoading small{display:none}}
+/* WebKit 26.6 aborts while loading this page without scripts as long as anything on it is position:fixed. The page does not scroll, so absolute looks the same. */
+@media (scripting:none){#apLoading .noScript{display:block}#apLoading small{display:none}#view,#apHud,#apLoading,#apProblem,#apLook,#softView,#apTypeProbe,noscript .noScript{position:absolute!important}}
 #apLoading h1{font-size:2.375rem;margin:6px 0 14px}
 #apLoading .ico{color:var(--gold);width:44px;height:44px}
 #apLook{touch-action:none;cursor:grab;background:linear-gradient(#00252d22,transparent 19%,transparent 72%,#001c264d)}
@@ -124,7 +125,9 @@ footer{flex:none;padding:12px var(--edge) 16px;border-top:1px solid var(--line)}
 /* Two independent thumb areas. On short screens each right-hand row holds two actions. */
 .hand,.actions{display:contents}
 .pad{display:none}
-#apMoves button{white-space:nowrap}
+/* A wide font or wide text spacing moves the label below its icon and then breaks it, instead of cutting it off. */
+#apMoves button{flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+#apMoves button span{min-width:0}
 #apMoves #sneakKey[aria-pressed=true],#inverted[aria-pressed=true]{color:#103632;background:#acf0ce;border-color:#ebfff6}
 #apMoves #sneakKey[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
 #apMoves #sneakKey[aria-pressed=true] kbd{background:#163e3626}

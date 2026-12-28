@@ -78,7 +78,7 @@ function toggleGuide(){
  guide();if(!trail.length){tip('Kein freier Weg. Einen Schritt zurückgehen.');return}
  following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
-let reach18=1,settle18=0;
+let reach18=1,pace19=0,settle18=0;
 // Terrain between eye and animal lifts the eye until the line of sight to the middle of the
 // body, .45 m below the point it looks at, runs above the meadow. The ground is continuous, so the result needs no smoothing over time.
 function overHill19(tgt,dx,dz,high){
@@ -92,11 +92,14 @@ function camera(dt){
  let dx=-Math.sin(yaw),dz=Math.cos(yaw),span=f*co,hit=span;
  const deck=lookout18(hero);
  hit=camHit13(hero.x,hero.z,dx,dz,span,deck,tgt[1],Math.tan(pitch));
- // Obstacles pull the camera in at once. It moves out again smoothly, and around a lookout in both directions.
+ // Obstacles pull the camera in at once. Everything else, around a lookout also the way in, runs on a critically damped
+ // spring (closed form, so any frame time is stable). It sets off gently: close to the animal a small step turns the view a lot.
  if(dt>0){
   settle18=deck?.7:Math.max(0,settle18-dt);
-  const now=hit/span,k=now<reach18&&!settle18?1:1-Math.exp(-dt*(settle18?6:9));
-  reach18+=(now-reach18)*k;if(Math.abs(now-reach18)<.004)reach18=now;
+  const now=hit/span,off=reach18-now,w=settle18?8:12,push=(pace19+w*off)*dt,fade=Math.exp(-w*dt);
+  const next=off>0&&!settle18?now:now+(off+push)*fade;
+  if(next===now||off*(next-now)<0||Math.abs(next-now)<.002){reach18=now;pace19=0}
+  else{reach18=next;pace19=(pace19-w*push)*fade}
   hit=reach18*span
  }
  let high=Math.sin(pitch)*f;const part=hit/span;

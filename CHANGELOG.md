@@ -14,11 +14,12 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 - Beide Tiere neigen den Rumpf mit dem Hang.
 - Beim Schleichen gehen beide Tiere im Schritt: zwei bis drei Pfoten am Boden, auf jede Hinterpfote folgt die Vorderpfote derselben Seite.
-- Browsertests für Nigins Pfoten, Kamera im Gelände, Schrittfolge, Bedienung auf vier Bildschirmgrössen, Grafikverlust und Ansicht ohne JavaScript. Der Prüflauf testet zusätzlich in Firefox und WebKit.
+- Browsertests für Nigins Pfoten, Kamera im Gelände, Schrittfolge, Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, Grafikverlust und Ansicht ohne JavaScript. Der Prüflauf testet zusätzlich in Firefox und WebKit.
 
 **Geändert**
 
 - Nigin benutzt jetzt den Schrittplaner von Digi Cat mit eigenen Massen, auch im Sprung und bei der Landung. Bisher verlor der Fuchs bei jedem Sprung alle Fusspunkte.
+- Nach einem Hindernis fährt die Kamera weich an statt mit voller Geschwindigkeit. In einer Stichprobe von 18 000 Takten dreht sich der Blick dabei je Takt höchstens um 11° statt 25°.
 - In der CPU-Ansicht ist die Prüfung des Sichtkorridors doppelt so schnell, mit gleichem Ergebnis.
 
 **Behoben**
@@ -29,6 +30,8 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 - Beim Anhalten rückte eine fast gelandete Pfote in einem Takt bis 35 cm an ihren Platz. Vor der Landung am Hang tauchten Pfoten in den Boden.
 - Digi Cats Rumpf sackte in jeder kurzen Flugphase beim Rennen um 2 cm ab.
 - Ohne JavaScript, zum Beispiel in einer Dateivorschau, stand für immer *Das Ufer entsteht …*. Jetzt erklärt die Datei, was fehlt.
+- WebKit 26.6 unter Linux stürzte beim Laden der Datei ohne JavaScript meistens ab.
+- In der Touch-Ansicht schnitt der Knopf *Schleichen* seine Beschriftung ab, wenn die Schrift des Geräts gross und breit ist.
 - Der Vollbildknopf fehlt jetzt auf Geräten, die kein Vollbild anbieten. Vollbild, Touch und Folgen melden Vorleseprogrammen ihren Zustand nicht mehr doppelt.
 
 **Bekannte Grenzen**
