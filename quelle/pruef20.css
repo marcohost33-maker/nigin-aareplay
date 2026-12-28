@@ -1,0 +1,10 @@
+#check20{position:fixed;left:50%;top:max(var(--space),env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:min(94%,540px);background:#102f2e;border:1px solid #f0ffea45;border-radius:18px;padding:9px 9px 9px 18px}
+#step20{font-variant-numeric:tabular-nums}
+#stop20{flex:none;max-width:60%}
+#result20{margin-top:12px}
+#result20:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
+#verdict20{color:var(--paper);font-weight:650}
+#text20{width:100%;margin-bottom:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#092625;color:var(--paper);font:0.8125rem/1.5 ui-monospace,Consolas,monospace;resize:vertical;user-select:text;-webkit-user-select:text}
+#text20:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* High contrast mode drops backgrounds, and with them every sign of what is chosen. */
+@media(forced-colors:active){button[aria-selected=true],button[aria-pressed=true],button.on,button.waits{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;transition:none}}

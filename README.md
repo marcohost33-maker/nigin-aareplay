@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R19.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R19 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R20.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R20 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
@@ -35,32 +35,34 @@ Sei **Nigin**, der Fuchs, oder **Digi Cat**, die Katze, und streife frei durch e
 
 Auf der Flusskarte wählst du einen Ort oder einen eigenen Punkt und bestätigst mit *Ziel markieren*. Sie lässt sich mit **+**, **−** oder zwei Fingern vergrössern und mit den Pfeiltasten verschieben.
 
-Alle Tasten in dieser Tabelle ausser **P** und **Esc** kannst du unter *Uferpause → Steuerung → Tasten umbelegen* ändern. Ein Knopf stellt um auf Laufen mit den Pfeiltasten, einer stellt den Standard wieder her. Die Wahl gilt bis zum Neuladen, weil das Spiel nichts im Browser speichert.
+Alle Tasten in dieser Tabelle ausser **P** und **Esc** kannst du unter *Uferpause → Steuerung → Tasten umbelegen* ändern. Ein Knopf stellt um auf Laufen mit den Pfeiltasten, einer stellt den Standard wieder her. Direkt darunter liegt *Gamepad umbelegen* für alle Knöpfe ausser Start. Das Spiel speichert nichts im Browser: Die Belegung gilt bis zum Neuladen und steht im Spielstand, wenn du ihn unter *Uferpause → Spielstand* sicherst.
 
-Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone der beiden Steuerfelder ist, und probierst sie bei *Beide Daumen testen* aus. Ruckelt das Bild, hilft unter *Bild & Ton* ein leichterer Grafikmodus oder eine kleinere Auflösung. Ohne WebGL zeichnet das Spiel auf dem Prozessor; auf langsamen Geräten kann das stark ruckeln.
+Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone der beiden Steuerfelder ist, und probierst sie bei *Beide Daumen testen* aus. Ruckelt das Bild, hilft unter *Bild & Ton* ein leichterer Grafikmodus oder eine kleinere Auflösung. Welcher Modus auf deinem Gerät am schnellsten ist, misst dort *Gerät prüfen* in rund 25 Sekunden. Ohne WebGL zeichnet das Spiel auf dem Prozessor; auf langsamen Geräten kann das stark ruckeln.
 
 ## Barrierefreiheit
 
 - **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, startet das Spiel mit ausgeschaltetem Wind. Er lässt sich unter *Bild & Ton* auch jederzeit umschalten.
 - **Grosse Schrift:** *Uferpause → Bild & Ton → Grosse Schrift* verdoppelt die Schrift im Menü.
 - **Tastatur:** Laufen, Karte und Menü gehen ohne Maus; angewählte Knöpfe zeigen einen deutlichen Rahmen. Die Spieltasten sind frei belegbar.
+- **Gamepad:** Alle Knöpfe ausser Start sind frei belegbar.
+- **Hoher Kontrast:** Gewählte Reiter und eingeschaltete Knöpfe bleiben im Kontrastmodus des Systems erkennbar.
 - **Kamera:** drei Geschwindigkeiten, senkrechte Achse umkehrbar.
-- **Noch nicht:** Gamepad-Knöpfe umbelegen und eine Belegung über das Neuladen hinaus behalten.
+- **Noch nicht:** Das Menü mit dem Gamepad bedienen und die Sticks tauschen.
 
 ## Was es ist und was (noch) nicht
 
 - Die Landschaft ist an die Aare angelehnt, aber frei modelliert. Es sind keine Geodaten, Fotos oder fremden Bilder eingebaut.
-- **Keine Gerätetests:** R19 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt.
-- **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. In 3 bis 5 % der Bilder berührt keine den Boden.
-- **Hang:** Der Rumpf neigt sich in Laufrichtung mit, aber nicht seitlich. Quer zum steilen Hang gleichen allein die Beine aus.
-- **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Über Gelände steigt sie hinweg. Häuser und Zäune können das Tier weiterhin kurz verdecken.
+- **Keine Gerätetests:** R20 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
+- **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. In 2 bis 7 % der Bilder berührt keine den Boden.
+- **Hang:** Der Rumpf neigt sich in Laufrichtung zu drei Vierteln und quer dazu zur Hälfte mit, den Rest gleichen die Beine aus. An der Kante des Uferwegs kann eine Katzenpfote für einzelne Bilder bis 4 cm über dem Boden stehen.
+- **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Das gilt auch für Hecken und Blumen am Atelierhaus. Über Gelände steigt die Kamera hinweg. Dicht an Häusern verdecken Hausteile das Tier noch selten: in 2 von 12 000 zufälligen Lagen zu mehr als der Hälfte.
 - Das Spiel erzeugt auf Wunsch eine kleine Datei mit deinen Uferzeichen für das *Uferbuch*. Dieses Begleitheft gehört nicht zu diesem Repository.
 
 ## Datenschutz
 
 - Die Welt läuft vollständig lokal; die Datei lädt nichts nach und baut von sich aus keine Netzwerkverbindungen auf. Eine Content-Security-Policy sperrt sie zusätzlich.
 - Im Browser wird nichts gespeichert. Den Spielstand sicherst und lädst du selbst als Datei.
-- Die Bildzeitmessung im Menü bleibt auf deinem Gerät. Ihre Dateien verlassen es nur, wenn du sie weitergibst.
+- *Gerät prüfen* und die Bildzeitmessung im Menü bleiben auf deinem Gerät. Texte und Dateien daraus verlassen es nur, wenn du sie weitergibst. Der Text enthält Bildgrösse und Zeiten, aber keine Angaben zu Gerät oder Browser.
 - Keine Konten, keine Cookies, keine Analyse oder Werbung.
 
 ## Prüfsumme
@@ -68,7 +70,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-a6e5842ed789df602daa37678a2d878d43cfca059bc239ee0541f2187dd48d08  NIGIN_Aareplay_R19.html
+1b292b5b08189635f1fe1532b27c8c419c677a24f103e4a4df0f01485928cef5  NIGIN_Aareplay_R20.html
 ```
 
 ## Bauen und prüfen
@@ -79,30 +81,43 @@ Die Spieldatei entsteht aus den Quellen in `quelle/`. Der Bau braucht nur Python
 python quelle/build.py --pruefen          # Neubau ist Byte für Byte gleich, schreibt nichts
 node tools/pruefen.mjs                    # Content-Security-Policy und Prüfsumme
 node --test "tests/module/test_*.mjs"     # Rechenmodule, ohne Browser
-node --test tests/browser.test.mjs        # Spieldatei im Browser (braucht das Paket playwright)
+node --test tests/browser.test.mjs        # Spieldatei im Browser (braucht die Pakete playwright und axe-core)
+node tests/gegenprobe.mjs                 # baut Fehler ein und prüft, ob die Browsertests sie finden
 ```
 
 - Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme.
 - `tests/module/test_schritt.mjs` lädt Schrittplaner und Sichtkorridor direkt aus `quelle/`. Die übrigen Dateien in `tests/module/` sind herausgelöste Rechenmodule (Steuerfelder, Projektion, Wegsuche, Spielmodus). `kontakt.mjs` und `plant16.mjs` beschreiben zum Teil den älteren Schrittplaner bis R17. Sie prüfen Rechenregeln, nicht die Spieldatei.
-- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten und Springen, die Schrittfolge beim Schleichen, die Kamera im Gelände und am Hochsitz, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
-- `node tests/messen.mjs gang wenden 420 444 fuchs`, `node tests/messen.mjs gelaende 25` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabellen aus. Mit `AARE_FILE=<pfad>` messen sie auch eine ältere Fassung.
+- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten, Springen und quer am Hang, die Schrittfolge beim Schleichen, die Kamera im Gelände, am Hochsitz und am Atelierhaus, Gamepad und Belegung im Spielstand, *Gerät prüfen*, Barrieren nach WCAG A und AA mit axe-core, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
+- `tests/gegenprobe.mjs` prüft die Prüfungen. Jeder der eingebauten Fehler muss genau den Test rot machen, der ihn finden soll; Abstürze und Zeitüberschreitungen zählen nicht.
+- `node tests/messen.mjs gang wenden 420 444 fuchs`, `node tests/messen.mjs hang`, `node tests/messen.mjs garten 600 1`, `node tests/messen.mjs gelaende 25` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabellen aus. Mit `AARE_FILE=<pfad>` messen sie auch eine ältere Fassung.
 
-### Messwerte R18 und R19
+### Messwerte R19 und R20
 
-Je Zeile 24 zufällige Steuerfolgen mit zusammen 3600 Takten auf sechs Feldern von eben bis steil, Folgen 420 bis 443. Diese Folgen wurden beim Entwickeln nicht benutzt. Alle Lagen stammen aus dem gezeichneten Netz, nicht aus den Angaben des Schrittplaners. Chromium, Firefox und WebKit liefern in einer Stichprobe dieselben Werte.
+Je Zeile 24 zufällige Steuerfolgen mit zusammen 3600 Takten auf sechs Feldern von eben bis steil, Folgen 420 bis 443. Alle Lagen stammen aus dem gezeichneten Netz, nicht aus den Angaben des Schrittplaners. Eine tragende Pfote rutscht in keiner der beiden Fassungen über 10 mm.
 
-| R18 → R19 | tragende Pfote rutscht über 10 mm | Sohle unter 1 cm Höhe wandert über 100 mm je Takt | Takte ohne tragende Pfote | tragende Sohle über (+) oder im (−) Boden, Extremwerte |
+| R19 → R20 | Sohle unter 1 cm Höhe wandert über 100 mm je Takt | dasselbe im Takt der Landung | Takte ohne tragende Pfote | tragende Sohle über (+) oder im (−) Boden, Extremwerte |
 |---|---|---|---|---|
-| Nigin, Wenden | 86 → 0 | 89 → 0 | 10,4 → 4,6 % | −7 bis +4 → −7 bis 0 mm |
-| Nigin, Anhalten | 55 → 0 | 59 → 1 | 9,9 → 3,0 % | −7 bis +4 → −7 bis 0 mm |
-| Nigin, Springen | 33 → 0 | 28 → 0 | 18,1 → 5,1 % | −7 bis +3 → −7 bis 0 mm |
-| Digi Cat, Wenden | 0 → 0 | 15 → 1 | 5,0 → 4,7 % | −51 bis +42 → +1 bis +15 mm |
-| Digi Cat, Anhalten | 0 → 0 | 23 → 8 | 3,3 → 3,1 % | −49 bis +57 → +1 bis +7 mm |
-| Digi Cat, Springen | 0 → 0 | 6 → 0 | 5,1 → 4,9 % | −42 bis +42 → +1 bis +7 mm |
+| Nigin, Wenden | 0 → 0 | 0 → 0 | 4,6 → 4,4 % | −7 bis 0 → −7 bis 0 mm |
+| Nigin, Anhalten | 1 → 1 | 0 → 0 | 3,0 → 2,9 % | −7 bis 0 → −7 bis 0 mm |
+| Nigin, Springen | 0 → 0 | 4 → 0 | 5,1 → 5,7 % | −7 bis 0 → −7 bis 0 mm |
+| Digi Cat, Wenden | 1 → 1 | 0 → 0 | 4,7 → 4,8 % | +1 bis +15 → +1 bis +7 mm |
+| Digi Cat, Anhalten | 8 → 1 | 0 → 0 | 3,1 → 3,1 % | +1 bis +7 → +1 bis +7 mm |
+| Digi Cat, Springen | 0 → 0 | 11 → 0 | 4,9 → 4,6 % | +1 bis +7 → +1 bis +7 mm |
 
-Nicht in der dritten Spalte steht der Takt der Landung, weil dort der ganze Körper noch fliegt (Digi Cat 10 → 11 Wege über 100 mm, Nigin 0 → 4).
+Eine zweite Reihe (Folgen 700 bis 723) bestätigt das: Landung 7 → 0 und 15 → 0. Dort steht eine Katzenpfote an der Kante des Uferwegs einmal 43 mm über dem Boden (R19: 68 mm).
 
-| Kamera im Gelände (24 528 Einstellungen) | R18 | R19 |
+| Quer am Hang, je 8 Stellen | R19 | R20 |
+|---|---|---|
+| Neigung des Rumpfs bei 15 bis 20° Steigung, Nigin und Digi Cat | 0° und 0° | 8° und 8° |
+| Neigung des Rumpfs bei 25 bis 45° Steigung | 0° und 0° | 18° und 17° |
+| grösste Höhe tragender Katzenpfoten auf der Talseite, 25 bis 45° | 113 mm | 44 mm |
+
+| Garten am Atelierhaus (1200 zufällige Lagen) | R19 | R20 |
+|---|---|---|
+| Fuchs zu mehr als der Hälfte verdeckt | 58 | 0 |
+| davon ganz oder fast ganz | 36 | 0 |
+
+| Kamera im Gelände (24 528 Einstellungen) | R18 | R19 und R20 |
 |---|---|---|
 | Auge im Boden oder weniger als 12 cm darüber | 242 | 0 |
 | Gelände verdeckt die Rumpfmitte | 230 | 3 |
@@ -110,7 +125,7 @@ Nicht in der dritten Spalte steht der Takt der Landung, weil dort der ganze Kör
 
 Am Hochsitz ist Digi Cat in allen 1152 geprüften Einstellungen zu sehen, im Mittel zu 88, 88 und 91 % (R17: in 880 ganz oder fast ganz verdeckt).
 
-Die Bildzeit am Boden liegt im Vergleich mit Software-Rendering bei R17 (höchstens 5 % Unterschied). Am Hochsitz rechnen die leichte Ansicht rund ein Viertel und die CPU-Ansicht rund ein Drittel länger als R17. Ein Versuch ohne Sichtkorridor zeigt, dass dieser davon nur 1 ms von 7 ms in der CPU-Ansicht ausmacht. Der Rest entsteht, weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
+R20 zeichnet mit Software-Rendering so schnell wie R19 (Median am Atelierhaus und auf dem Kiesweg: Leicht 179 → 177 ms, Detail 228 → 231 ms, CPU 25 → 26 ms). Am Boden lag R19 bei R17 (höchstens 5 % Unterschied). Am Hochsitz rechnen die leichte Ansicht rund ein Viertel und die CPU-Ansicht rund ein Drittel länger als R17. Ein Versuch ohne Sichtkorridor zeigt, dass dieser davon nur 1 ms von 7 ms in der CPU-Ansicht ausmacht. Der Rest entsteht, weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 

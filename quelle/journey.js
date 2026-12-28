@@ -23,7 +23,7 @@ function scoreLeap(){
 }
 const tabs=[...dlg.querySelectorAll('[role=tab]')];
 function selectTab(n,focus=false){
- if(n!==1){stopTest17();if(waiting18)listen18(waiting18)}
+ if(n!==1){stopTest17();stopListen18()}
  activeTab=n;tabs.forEach((tab,i)=>{
   tab.tabIndex=n===i?0:-1;tab.setAttribute('aria-selected',n===i);$('sheet'+i).hidden=n!==i
  });
@@ -52,7 +52,7 @@ function journey(){
   name.textContent=['Kieselbank','Schilfsaum','Wehr'][i];
   status.textContent=count===2?'Geschafft':current?'Aktuell':count?'Pausiert':'Offen';
   for(let j=0;j<2;j++){let d=document.createElement('i');d.className=j<count?'done':'';dots.append(d)}
-  dots.setAttribute('aria-label',count+' von 2 Zeichen');
+  dots.setAttribute('role','img');dots.setAttribute('aria-label',count+' von 2 Zeichen');
   item.append(status,name,dots);box.append(item)
  }
  label('progress',stage+' / 6 Zeichen');label('bonus',logsCleared.size+' / 3');

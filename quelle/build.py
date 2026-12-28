@@ -1,4 +1,4 @@
-# Baut NIGIN_Aareplay_R19.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
+# Baut NIGIN_Aareplay_R20.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
 #   python quelle/build.py             schreibt die Spieldatei neu
 #   python quelle/build.py --pruefen   vergleicht den Neubau Byte fuer Byte, schreibt nichts (Exit 1 bei Abweichung)
 # Danach: node tools/pruefen.mjs schreiben   erneuert SHA256SUMS.txt
@@ -14,7 +14,7 @@ def edit(s,x,y):
  if s.count(x)!=1:raise ValueError((s.count(x),x[:90]))
  return s.replace(x,y)
 head,a=a.split('<body>',1)
-head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R19 · Freies Aaretal</title>',head)
+head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R20 · Freies Aaretal</title>',head)
 head=head[:head.index('<style')] 
 a,js=a.split("<script>'use strict';",1)
 js="'use strict';"+js.split('\n})();\n\n(function(){\n \'use strict\';\n const photo=')[0]
@@ -60,6 +60,9 @@ js=edit(js,'float lint=.83+.21*strands+.10*noise','float lint=.91+.12*strands+.0
 js=edit(js,'const r94bTreeStart=vertices.length/9;',read('bank.js')+'\nconst r94bTreeStart=vertices.length/9;')
 js=edit(js,'uniform sampler2D uLight1bDepth;', 'uniform vec4 uApOne;uniform sampler2D uLight1bDepth;'+read('sicht18.glsl').replace('//','\n//',1))
 js=edit(js,' // R68 stable screen-space stipple',' if((bark>.5||material>1.5&&material<2.5)&&veil18(vWorld,bark))discard;\n // R68 stable screen-space stipple')
+# Garden shrubs and blossoms are shaded in two early branches of their own.
+js=edit(js,'if(leaf.a<.39)discard;','if(leaf.a<.39||veil18(vWorld,0.))discard;')
+js=edit(js,'  vec3 houseColor=x31Shade();','  if((abs(vMaterial-17.)<.5||abs(vMaterial-19.)<.5)&&veil18(vWorld,0.))discard;\n  vec3 houseColor=x31Shade();')
 js=edit(js,'// R61 local display-referred',read('grade')+'// R61 local display-referred')
 js=edit(js,'gl.useProgram(next.program);','gl.useProgram(next.program);AP.light(next);')
 js=edit(js,'accumulator+=Math.min(elapsed,.12);','accumulator+=AP.cap(elapsed);')
@@ -83,6 +86,15 @@ js=edit(js,'function append(data){for(let i=0;i<data.length;i+=9){const x=data[i
 # Planned paws also lead the fox through a jump: they tuck, reach and land without a cut.
 js=edit(js,'const rawPlan=motion&&!air&&contacts?.[i]','const rawPlan=motion&&contacts?.[i]')
 js=edit(js,'clamp(input.pitch,-.22,.22)','clamp(input.pitch,-.45,.45)')
+# The trunk also rolls across the slope: one rotation about its long axis after the pitch, paws stay planted.
+js=edit(js,'const tilt=([x,y,z])=>[x,pivot+(y-pivot)*pc-z*ps,(y-pivot)*ps+z*pc];',
+ 'const roll=Number.isFinite(input.roll)&&!air?clamp(input.roll,-.35,.35):0,rc=Math.cos(roll),rs=Math.sin(roll);const tilt=([x,y,z])=>{const h=(y-pivot)*pc-z*ps;return [x*rc-h*rs,pivot+x*rs+h*rc,(y-pivot)*ps+z*pc]};')
+js=edit(js,'return {legs,map,tail,bob,drop,pitch,pivot};','return {legs,map,tail,bob,drop,pitch,pivot,roll,tilt};')
+js=edit(js,'pc=Math.cos(p.pitch),ps=Math.sin(p.pitch);let o=0;','pc=Math.cos(p.pitch),ps=Math.sin(p.pitch),rc=Math.cos(p.roll),rs=Math.sin(p.roll);let o=0;')
+js=edit(js,'const lx=v[i]+anchor[0];let ly=','let lx=v[i]+anchor[0],ly=')
+js=edit(js,'nz=v[i+5];const nx=v[i+3];','nz=v[i+5],nx=v[i+3];')
+js=edit(js,'ny=oldny*pc-nz*ps;nz=oldny*ps+nz*pc;}','ny=oldny*pc-nz*ps;nz=oldny*ps+nz*pc;}\n    if(!paw&&p.roll!==0){const dy=ly-p.pivot,oldx=lx,oldnx=nx;lx=oldx*rc-dy*rs;ly=p.pivot+oldx*rs+dy*rc;nx=oldnx*rc-ny*rs;ny=oldnx*rs+ny*rc;}')
+js=edit(js,'if(p.pitch!==0)for(let i=0;i<tailPts.length;i++){const q=tailPts[i],dy=q[1]-p.pivot,z=q[2];q[1]=p.pivot+dy*pc-z*ps;q[2]=dy*ps+z*pc;}','if(p.pitch!==0||p.roll!==0)for(let i=0;i<tailPts.length;i++)tailPts[i]=p.tilt(tailPts[i]);')
 js=edit(js,'{mesh,pose,solve,vertexCount:count','{mesh,pose,solve,indices,slots,pawSlots,vertexCount:count')
 js=edit(js,'indices,slots,pawSlots,vertexCount:count,byteLength:out.byteLength','indices,slots,pawSlots,vertexCount:count,byteLength:expanded.byteLength')
 exec(read('backend9.py'))
@@ -95,17 +107,18 @@ ap=edit(ap,'/*SICHT18*/',read('sicht18.js'))
 ap=edit(ap,'/*TASTEN18*/',read('tasten18.js'))
 ap=edit(ap,'/*LINK15*/',read('connection15.js'))
 ap=edit(ap,'/*BRIEF15*/',read('brief15.js'))
+ap=edit(ap,'/*PRUEF20*/',read('pruef20.js'))
 net=json.loads(read('edges14.json'))
 if len(net['sizes'])!=1 or sum(net['runs'][::2])!=397*377:raise ValueError('invalid topology')
 ap=edit(ap,'/*EDGE14*/',json.dumps(net['runs'],separators=(',',':')))
 js+='\nconst AP=(()=>{\n'+ap+'\n})();\n})();'
-css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')
+css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')+read('pruef20.css')
 intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);"""
 js=intro+'\n'+js
 head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
 head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
 html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>'+js+'</script></body></html>'
-ziel=D.parent/'NIGIN_Aareplay_R19.html'
+ziel=D.parent/'NIGIN_Aareplay_R20.html'
 neu=html.encode('utf-8')
 if sys.argv[1:]:
  if not ziel.is_file() or ziel.read_bytes()!=neu:sys.exit('FEHLER   Neubau weicht von '+ziel.name+' ab')

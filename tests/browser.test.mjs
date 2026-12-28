@@ -4,10 +4,13 @@
 import test, {after, before} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {BROWSER, FILE, gang, gelaende, sicht, starten, vorbereiten} from './messen.mjs';
+import {readFileSync} from 'node:fs';
+import {BROWSER, FILE, gang, gelaende, hang, sicht, starten, vorbereiten} from './messen.mjs';
 
 let playwright; try { playwright = createRequire(import.meta.url)('playwright'); } catch { /* unten gemeldet */ }
 if (!playwright && process.env.CI) throw Error('playwright fehlt');
+let axe; try { axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'); } catch { /* unten gemeldet */ }
+if (!axe && process.env.CI) throw Error('axe-core fehlt');
 const opt = {skip: playwright ? false : 'playwright nicht installiert', timeout: 240_000};
 let browser, webgl = true;
 before(async () => {
@@ -20,6 +23,10 @@ before(async () => {
 });
 after(() => browser?.close());
 
+// Playwright schaut sonst je Animationsbild nach. Die haelt der Test an, dann bliebe es beim ersten Blick.
+const warte = (page, f) => page.waitForFunction(f, null, {polling: 40});
+// Mit eigener Grenze, damit ein Ausbleiben als Befund erscheint und nicht als Zeitueberschreitung.
+const erholt = page => page.evaluate(async () => { for (let k = 0; k < 500; k++) { frame(); if (!probe().glLost) return true; await new Promise(r => setTimeout(r, 40)); } return false; });
 const modi = () => webgl ? ['light', 'full', 'cpu'] : ['cpu'];
 async function open(opts = {}) {
   const context = await browser.newContext({viewport: {width: 640, height: 400}, hasTouch: true, ...opts}), page = await context.newPage(), problems = [];
@@ -77,7 +84,19 @@ for (const tier of ['katze', 'fuchs']) test(`Pfoten am Boden (${tier}): tragende
     // Ohne diese Schranken liesse sich die Messung durch dauerndes Anheben bestehen.
     assert.ok(m.kontakt.paare > m.takte * mindestens, text); assert.ok(m.tragendePfoten[0] < amBoden * .09 && m.laengsteLuftphase <= 7, text);
     assert.ok(m.nah.ueber100mm < m.nah.paare * .005, text); assert.ok(m.ruckMm[2] < 25, text);
+    // Landen: im ersten Takt am Boden bleibt die Pfote, wo sie aufkam. Schon davor bremst sie gegen den Boden ab.
+    if (art === 'springen') { assert.ok(m.landung.paare > 3, text); assert.equal(m.landung.ueber10mm, 0, text); assert.ok(m.anflugMm[0] < 55, text); }
     if (tier === 'katze') assert.ok(m.ueberstreckt < m.standbeine * .005 && m.laengstesBein < .5, text);
+  }
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Quer am Hang neigt sich der Rumpf mit, die talseitigen Pfoten bleiben am Boden', opt, async () => {
+  const {page, problems, close} = await open();
+  for (const m of await page.evaluate(hang, {})) {
+    const text = JSON.stringify(m); assert.ok(m.stellen >= 4 && m.paare > 100, text);
+    if (m.bis <= 5) assert.ok(Math.abs(m.neigung) < 3, text); else assert.ok(m.neigung > (m.von >= 25 ? 12 : 5) && m.neigung < 25, text);
+    if (m.tier === 'katze') assert.ok(m.talMm < (m.von >= 25 ? 60 : 12), text);
   }
   assert.deepEqual(problems, []); await close();
 });
@@ -87,12 +106,13 @@ test('Schleichen ist ein Schritt in Lateralsequenz mit zwei bis drei tragenden P
   for (const cat of [false, true]) {
     const r = await page.evaluate(cat => {
       if (probe().isCat !== cat) qa.act('x'); const h = probe().hero, p = qa.world13().places[0]; qa.here(p.x, p.z);
-      qa.aim(0); probe().hero.sneak = true; qa.keys.add('w'); qa.run(90); const folge = [], stand = []; let alt = null;
-      for (let n = 0; n < 100; n++) { qa.run(1); const s = probe().hero.paws.map(q => q.stance); if (alt) s.forEach((v, i) => { if (v && !alt[i]) folge.push(i); }); stand.push(s.filter(Boolean).length); alt = s; }
-      qa.keys.clear(); return {folge, wenig: Math.min(...stand), schnitt: stand.reduce((a, b) => a + b) / stand.length, v: probe().hero.speed};
+      qa.aim(0); probe().hero.sneak = true; qa.keys.add('w'); qa.run(90); const folge = [], stand = []; let alt = null, zugleich = 0;
+      for (let n = 0; n < 100; n++) { qa.run(1); const s = probe().hero.paws.map(q => q.stance); if (alt) { const neu = s.flatMap((v, i) => v && !alt[i] ? [i] : []); folge.push(...neu); if (neu.length > 1) zugleich++; } stand.push(s.filter(Boolean).length); alt = s; }
+      qa.keys.clear(); return {folge, zugleich, wenig: Math.min(...stand), schnitt: stand.reduce((a, b) => a + b) / stand.length, v: probe().hero.speed};
     }, cat), text = JSON.stringify(r);
     // Pfoten: 0 vorne links, 1 vorne rechts, 2 hinten links, 3 hinten rechts. Auf jede hintere folgt die vordere derselben Seite.
-    assert.ok(r.folge.length >= 6, text); r.folge.slice(1).forEach((q, k) => assert.equal(q, {2: 0, 0: 3, 3: 1, 1: 2}[r.folge[k]], text));
+    // Im Trab landen zwei zugleich; in der Reihe 0, 3, 1, 2 gezaehlt saehe das sonst gleich aus.
+    assert.ok(r.folge.length >= 6 && r.zugleich === 0, text); r.folge.slice(1).forEach((q, k) => assert.equal(q, {2: 0, 0: 3, 3: 1, 1: 2}[r.folge[k]], text));
     assert.ok(r.wenig >= 2 && r.schnitt > 2.4, text);
   }
   assert.deepEqual(problems, []); await close();
@@ -102,6 +122,13 @@ test('Kamera: Auge nie unter der Wiese, Gelaende verdeckt das Tier nicht', opt, 
   const {page, problems, close} = await open();
   const m = await page.evaluate(gelaende, {raster: 60}), text = JSON.stringify(m);
   assert.ok(m.lagen > 3000, text); assert.equal(m.augeUnten, 0, text); assert.ok(m.verdeckt <= m.lagen * .001, text);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Garten am Atelierhaus: Hecken und Blumen verdecken den Fuchs nicht', opt, async () => {
+  const {page, problems, close} = await open();
+  const m = await page.evaluate(sicht, {garten: 300, folge: 1}), text = JSON.stringify(m);
+  assert.equal(m.einstellungen, 300, text); assert.ok(m.unterHalb <= 1 && m.blind === 0 && m.sichtbar > .97, text);
   assert.deepEqual(problems, []); await close();
 });
 
@@ -161,6 +188,117 @@ test('Tasten umbelegen, tauschen und zuruecksetzen', opt, async () => {
   assert.deepEqual(problems, []); await close();
 });
 
+// Ein Gamepad gibt es im Testbrowser nicht, darum ein nachgestelltes nach der Gamepad-API.
+const mitPad = page => page.evaluate(() => {
+  window.pad = {mapping: 'standard', index: 0, id: 'Test', axes: [0, 0, 0, 0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0}))};
+  navigator.getGamepads = () => [window.pad];
+  window.druck = (i, n = 3) => { if (probe().dlg) frame(); pad.buttons[i].pressed = true; if (probe().dlg) frame(); else qa.run(n); pad.buttons[i].pressed = false; if (probe().dlg) frame(); else qa.run(1); };
+});
+test('Gamepad umbelegen; Tasten und Knoepfe reisen im Spielstand mit, alte Staende laden weiter', opt, async () => {
+  const {page, problems, close} = await open(); await mitPad(page);
+  const klick = s => page.evaluate(s => document.querySelector(s).click(), s), druck = i => page.evaluate(i => druck(i), i), run = n => page.evaluate(n => qa.run(n), n);
+  const lage = () => page.evaluate(() => { const p = probe(); return {x: p.hero.x, z: p.hero.z, air: p.air, cat: p.isCat, dlg: p.dlg, stage: p.stage}; }), hinweis = () => page.textContent('#padNote20');
+  const auf = async () => { await page.evaluate(() => { if (!probe().dlg) qa.act('p'); document.querySelector('#tab1').click(); frame(); }); };
+  await run(3); await druck(0); assert.equal((await lage()).air, true, 'A springt'); await run(90);
+  await druck(8); assert.equal((await lage()).cat, true, 'Select wechselt'); await druck(8);
+  await auf(); await klick('[data-pad="e"]'); await druck(9); assert.match(await hinweis(), /fest vergeben/); assert.equal((await lage()).dlg, true, 'Start schliesst waehrend der Wahl nicht');
+  await druck(7); assert.match(await hinweis(), /Spur · Klettern: RT/);
+  await klick('[data-pad=" "]'); await druck(8); assert.match(await hinweis(), /Springen: Select · Tier wechseln liegt jetzt auf A/);
+  await klick('[data-pad="m"]'); await druck(4); assert.match(await hinweis(), /Karte: LB · Schleichen hat jetzt keinen Knopf/);
+  await klick('[data-pad="shift"]'); await page.keyboard.press('Escape'); assert.equal((await lage()).dlg, true, 'Esc bricht nur die Wahl ab');
+  await klick('[data-key="f"]'); await page.keyboard.press('Comma');
+  await druck(9); assert.equal((await lage()).dlg, false, 'Start schliesst'); await run(3);
+  const pruefe = async () => {
+    await run(3); await druck(0); assert.equal((await lage()).cat, true, 'A wechselt jetzt'); await druck(0); assert.equal((await lage()).cat, false);
+    await druck(8); assert.equal((await lage()).air, true, 'Select springt'); await run(90);
+    await druck(4); assert.equal(await page.evaluate(() => document.querySelector('#apDialog').classList.contains('mapOpen')), true, 'LB oeffnet die Karte'); await page.evaluate(() => { document.querySelector('#apGo').click(); });
+  };
+  await pruefe();
+  // Datei wie beim Sichern, danach alles zuruecksetzen und ueber die Oberflaeche wieder laden.
+  const stand = await page.evaluate(async () => { const b = qa.save13(); return {rev: b.revision, text: await qa.encode8(b)}; }); assert.equal(stand.rev, 4); assert.ok(stand.text.length < 2048);
+  const lade = async text => {
+    await page.evaluate(() => { if (!probe().dlg) qa.act('p'); document.querySelector('#tab3').click(); });
+    await page.setInputFiles('#apFile', {name: 'stand.json', mimeType: 'application/json', buffer: Buffer.from(text)});
+    await warte(page, () => document.querySelector('#apStatus').textContent); return page.textContent('#apStatus');
+  };
+  await auf(); await klick('#padsReset20'); await klick('#keysReset18'); assert.equal(await page.evaluate(() => qa.mapping20()), null, 'Standard');
+  const einfach = await page.evaluate(async () => { const b = qa.save13(); return {rev: b.revision, text: await qa.encode8(b)}; }); assert.equal(einfach.rev, 3, 'ohne eigene Belegung bleibt das Format von R19');
+  assert.match(await lade(stand.text), /eigene Belegung/); await klick('#apLoad'); await pruefe();
+  assert.equal(await page.evaluate(() => document.querySelector('[data-key="f"] kbd').textContent), ',');
+  // Ein Stand ohne Belegung laesst die eigene stehen; der aelteste Typ (Revision 1 und 2) laedt weiter.
+  assert.doesNotMatch(await lade(einfach.text), /eigene Belegung/); await klick('#apLoad'); assert.notEqual(await page.evaluate(() => qa.mapping20()), null);
+  assert.match(await lade(await page.evaluate(() => qa.encode8(qa.body8(3, 5, 'cat')))), /3 von 6 Zeichen/);
+  // Fremde Belegungen: richtige Pruefsumme, aber doppelte, feste oder unbekannte Eintraege.
+  for (const map of [{keys: [['w', 'q']], codes: [], pads: []}, {keys: [['w', 'p']], codes: [], pads: []}, {keys: [['zz', 'l']], codes: [], pads: []}, {keys: [], codes: [], pads: [['e', 0]]}, {keys: [], codes: [], pads: [['e', 9]]}, {keys: [], codes: [['<b>', 'w']], pads: []}, {keys: [['w', 'l'], ['w', 'k']], codes: [], pads: []}, null, 5]) {
+    const text = await page.evaluate(map => qa.encode8({...qa.save13(), revision: 4, map}), map);
+    assert.match(await lade(text), /Ungültige Tastenbelegung/, JSON.stringify(map)); assert.equal(await page.textContent('#apLoad'), 'Stand laden');
+  }
+  assert.match(await lade(stand.text.replace('"marks":0', '"marks":1')), /verändert oder beschädigt/);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Geraet pruefen: misst fertige Bilder, stellt das Spiel wieder her, bricht sauber ab', opt, async () => {
+  const {page, problems, close} = await open({viewport: {width: 320, height: 240}});
+  const zustand = () => page.evaluate(() => { const p = probe(); return JSON.stringify([p.hero.x, p.hero.y, p.hero.z, p.hero.h, p.yaw, p.pitch, p.zoom, p.stage, p.isCat, p.cleared, document.querySelector('#apRenderer').value]); });
+  const los = () => page.evaluate(() => { frame(); if (!probe().dlg) qa.act('p'); document.querySelector('#tab2').click(); document.querySelector('#start20').click(); });
+  const laeuft = () => page.evaluate(() => !document.querySelector('#check20').hidden);
+  await page.evaluate(() => { qa.act('x'); qa.keys.add('w'); qa.run(40); qa.keys.clear(); qa.run(40); qa.act('3'); qa.span20(.12); });
+  const vorher = await zustand(), modus = await page.evaluate(() => { frame(); return probe().renderer; }); await los(); assert.equal(await laeuft(), true);
+  // Nach jedem gemessenen Bild darf fuer die Grafik keine Arbeit mehr anstehen: ein eigenes Zuruecklesen kommt sofort zurueck.
+  const messung = await page.evaluate(async () => {
+    const gl = document.querySelector('#view').getContext('webgl'), px = new Uint8Array(4), alle = {bild: 0, rest: 0, n: 0, stille: 0};
+    for (let k = 0; k < 3000 && !document.querySelector('#check20').hidden; k++) {
+      const f = probe().frame, a = performance.now(); frame(); const b = performance.now();
+      if (probe().frame === f) alle.stille++; else if (gl && probe().renderer !== 'cpu') { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); alle.bild += b - a; alle.rest += performance.now() - b; alle.n++; }
+      await new Promise(r => setTimeout(r, 4));
+    }
+    return alle;
+  });
+  assert.equal(await laeuft(), false, 'fertig'); assert.ok(messung.stille > modi().length * 3, 'vor jeder Reihe ruht das Zeichnen ' + JSON.stringify(messung));
+  if (webgl) assert.ok(messung.n > 30 && messung.rest < messung.bild * .3, 'fertige Bilder ' + JSON.stringify(messung));
+  const text = await page.inputValue('#text20'), namen = {light: 'Leicht', full: 'Detail', cpu: 'CPU'};
+  for (const m of modi()) assert.match(text, new RegExp(namen[m] + ' · \\d+ × \\d+\\n  Kiesweg  [\\d,]+ / [\\d,]+ \\(\\d+\\)\\n  Atelierhaus  [\\d,]+ / .*\\n  Weitblick  [\\d,]+ / '), text);
+  assert.doesNotMatch(text, /nicht gemessen \(|unvollständig|NaN|undefined|Infinity/); assert.match(text, /Ergebnis: .+\nGerät und Browser: $/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'result20'); assert.equal(await zustand(), vorher, 'Spielstand unveraendert');
+  await page.evaluate(() => { document.querySelector('#apGo').click(); frame(); frame(); }); assert.equal(await page.evaluate(() => probe().renderer), modus);
+  const mitte = () => page.evaluate(async () => { for (let k = 0; k < 40; k++) { frame(); await new Promise(r => setTimeout(r, 4)); } });
+  await los(); await mitte(); await page.keyboard.press('Escape'); assert.equal(await laeuft(), false, 'Esc'); assert.match(await page.inputValue('#text20'), /unvollständig: Abgebrochen/); assert.equal(await zustand(), vorher);
+  await los(); await mitte(); await page.evaluate(() => dispatchEvent(new Event('blur'))); assert.equal(await laeuft(), false, 'Fensterwechsel'); assert.match(await page.textContent('#verdict20'), /gewechselt/); assert.equal(await zustand(), vorher);
+  if (webgl) {
+    await los(); await mitte(); await page.evaluate(() => { const c = document.querySelector('#view'); window.verlust = c.getContext('webgl').getExtension('WEBGL_lose_context'); verlust.loseContext(); });
+    await warte(page, () => probe().glLost); assert.equal(await laeuft(), false, 'Grafikverlust'); assert.match(await page.textContent('#verdict20'), /Grafik wurde unterbrochen/);
+    await page.evaluate(() => verlust.restoreContext()); assert.ok(await erholt(page), 'Grafik kommt zurueck'); assert.equal(await zustand(), vorher);
+  }
+  assert.deepEqual(problems, []); await close();
+});
+
+// axe-core findet nur einen Teil moeglicher Huerden (Namen, Rollen, Kontraste), das aber zuverlaessig bei jeder Aenderung.
+test('axe-core findet keine Verstoesse gegen WCAG A und AA', {...opt, skip: opt.skip || (axe ? false : 'axe-core nicht installiert')}, async () => {
+  const {page, problems, close} = await open({viewport: {width: 900, height: 700}}); await page.evaluate(() => frame()); await page.evaluate(axe);
+  const pruefe = async (wo, ziel) => {
+    const r = await page.evaluate(z => axe.run(z, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}).then(r => ({gut: r.passes.length, schlecht: r.violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(', '))})), ziel);
+    assert.ok(r.gut > 5, wo); assert.deepEqual(r.schlecht, [], wo);
+  };
+  await pruefe('Spiel', '#apHud');
+  for (const i of [0, 1, 2, 3]) {
+    await page.evaluate(i => { if (!probe().dlg) qa.act('p'); document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); if (i === 2) document.querySelector('#result20').hidden = false; }, i);
+    await pruefe('Reiter ' + i, 'dialog[open]');
+  }
+  await page.evaluate(() => { document.querySelector('#apGo').click(); qa.act('m'); }); await pruefe('Karte', 'dialog[open]');
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Hoher Kontrast: gewaehlter Reiter und eingeschaltete Knoepfe bleiben erkennbar', opt, async t => {
+  const {page, problems, close} = await open({forcedColors: 'active'});
+  if (!await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) { await close(); return t.skip('Browser stellt hohen Kontrast nicht nach'); }
+  const farben = await page.evaluate(() => {
+    frame(); qa.act('p'); document.querySelector('#tab2').click(); const f = s => { const e = document.querySelector(s), c = getComputedStyle(e); return c.backgroundColor + ' ' + c.color; };
+    return {an: f('#tab2'), aus: f('#tab1'), ton: f('#apAudio'), schrift: f('#apType')};
+  });
+  assert.notEqual(farben.an, farben.aus); assert.notEqual(farben.ton, farben.schrift, 'Ton an gegen Schrift aus'); assert.equal(farben.an, farben.ton);
+  assert.deepEqual(problems, []); await close();
+});
+
 test('Ein fremder Skriptfehler nach dem Start meldet keinen Startfehler', opt, async () => {
   const {page, close} = await open();
   assert.equal(await page.evaluate(() => { frame(); dispatchEvent(new ErrorEvent('error', {message: 'Script error.'})); return document.querySelector('#apProblem').hidden; }), true);
@@ -170,7 +308,7 @@ test('Ein fremder Skriptfehler nach dem Start meldet keinen Startfehler', opt, a
 // Laeuft im Browser: jedes sichtbare Bedienelement ist gross genug, im Bild, nicht verdeckt und nicht ueberlappt.
 function bedienbar() {
   const aus = [], dlg = document.querySelector('dialog[open]'), min = dlg ? 24 : 44, lagen = [];
-  const alle = [...(dlg || document.querySelector('#apHud')).querySelectorAll('button,select,input,summary')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+  const alle = [...(dlg || document.querySelector('#apHud')).querySelectorAll('button,select,input,summary,textarea')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
   for (const e of alle) {
     if (dlg) e.scrollIntoView({block: 'center'});
     const r = e.getBoundingClientRect(), name = e.id || e.dataset.ap || e.dataset.key || e.textContent.trim(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -199,7 +337,7 @@ test('Bedienung passt auf kleine und grosse Bildschirme, auch mit grosser und we
     }, [touch, schrift]);
     const pruefe = async wo => { const r = await page.evaluate(bedienbar); assert.ok(r.zahl > 3, ort + wo); assert.deepEqual(r.aus, [], ort + wo); };
     await pruefe('Spiel'); await page.evaluate(() => qa.act('p'));
-    for (const i of [0, 1, 2]) { await page.evaluate(i => { document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); }, i); await pruefe('Reiter ' + i); }
+    for (const i of [0, 1, 2]) { await page.evaluate(i => { document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); document.querySelector('#result20').hidden = false; }, i); await pruefe('Reiter ' + i); }
     await page.evaluate(() => { document.querySelector('#apGo').click(); qa.act('m'); }); await pruefe('Karte');
     if (width === 390 && touch && !schrift) {
       // Gegenprobe: die Pruefung muss eingebaute Fehler auch melden.
@@ -225,9 +363,9 @@ test('Grafik weg und wieder da: das Spiel haelt an, erholt sich und zeichnet wei
     await page.evaluate(m => { const e = document.querySelector('#apRenderer'); e.value = m; e.dispatchEvent(new Event('change')); }, mode);
     assert.ok(await bild() > 100, mode + ' vorher');
     await page.evaluate(() => { const c = document.querySelector('#view'), gl = c.getContext('webgl2') || c.getContext('webgl'); window.verlust ??= gl.getExtension('WEBGL_lose_context'); verlust.loseContext(); });
-    await page.waitForFunction(() => probe().glLost && probe().dlg);
+    await warte(page, () => probe().glLost && probe().dlg);
     await page.evaluate(() => { frame(); verlust.restoreContext(); });
-    await page.waitForFunction(() => { frame(); return !probe().glLost; });
+    assert.ok(await erholt(page), 'Grafik kommt zurueck');
     await page.evaluate(() => { document.querySelector('#apGo').click(); qa.run(3); });
     assert.ok(await bild() > 100, mode + ' nachher'); assert.equal(await page.evaluate(() => probe().dlg), false);
   }

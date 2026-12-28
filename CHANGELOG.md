@@ -6,7 +6,35 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R19.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R20.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R20 · gegenüber R19
+
+**Hinzugefügt**
+
+- *Gerät prüfen* unter *Bild & Ton*: Ein Knopf zeigt drei feste Ansichten in jedem Grafikmodus, misst die Zeit bis zum fertigen Bild und gibt einen Text zum Kopieren aus. Das Spiel steht solange still und geht danach unverändert weiter.
+- Gamepad-Knöpfe umbelegen. Eine geänderte Tasten- oder Gamepadbelegung steht im Spielstand und kommt beim Laden zurück. Ohne eigene Belegung bleibt das Dateiformat gleich, alte Stände laden weiter.
+- Der Rumpf beider Tiere neigt sich auch quer zum Hang.
+- Kontrastmodus des Systems: Gewählte Reiter und eingeschaltete Knöpfe bleiben erkennbar.
+- Browsertests für Querhang, Garten, Gamepad, Spielstand, *Gerät prüfen* und Barrieren (axe-core). `tests/gegenprobe.mjs` baut Fehler ein und prüft, ob die Tests sie finden. Ein Sammellauf *Alles geprüft* fasst alle Läufe zusammen.
+
+**Geändert**
+
+- Hecken, Blumen und schlanke Bäume am Atelierhaus werden zwischen Kamera und Tier durchscheinend.
+- Vor der Landung schwingen die Pfoten gegen die Laufrichtung zurück. Im letzten Takt in der Luft bewegen sie sich noch 3 bis 4 cm über dem Boden weiter statt 7 bis 13 cm.
+- Hinweise bleiben so lange stehen, wie ihre Länge zum Lesen braucht. Bisher verschwand *Spring über den Stamm oder lauf aussen vorbei.* nach 1,3 Sekunden.
+
+**Behoben**
+
+- Im Garten am Atelierhaus füllte oft ein Busch das ganze Bild.
+- Beim Landen glitten die Pfoten beider Tiere in einem Takt 7 bis 13 cm über den Boden, weil sie noch einen Takt mit dem Körper wanderten.
+- Blieb Digi Cat mitten im Schritt stehen, fiel die freie Pfote auf den Boden und rutschte zum Platz.
+- Die Zeichen auf der Reiseseite trugen ihre Beschriftung ohne Rolle, Vorleseprogramme durften sie übergehen.
+- Zwei Prüfungen waren blind: Der Schleichtest hätte auch einen Trab durchgelassen, und das Warten auf das Spiel hing vom Zufall ab.
+
+**Bekannte Grenzen**
+
+- Auf echten Geräten ist weiterhin nichts gemessen.
 
 ### R19 · gegenüber R18
 

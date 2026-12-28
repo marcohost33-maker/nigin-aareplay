@@ -1,4 +1,4 @@
-// Aareplay R19. Catlands R23.2u mesh, bind frames and linear skinning.
+// Aareplay R20. Catlands R23.2u mesh, bind frames and linear skinning.
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),norm=a=>{let d=Math.hypot(...a)||1;return a.map(v=>v/d)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],boneBind=i=>skinBind[i],digitWeights=m=>m;
 /*RIG*/
 /*RECORD*/
@@ -10,15 +10,19 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=(p.sneak?.075:0)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
  tilt=p.climbing?-.33:p.air?-.14:.06*Math.sin(p.time*1.7);
  // Lean the whole trunk about its middle. The legs below keep their planted paws.
- const lean=p.climbing?0:p.pitch||0,ls=Math.sin(lean),lc=Math.cos(lean),mid=.43+bias,bent=(y,z)=>[0,mid+(y-mid)*lc-z*ls,(y-mid)*ls+z*lc];
- const trunk=(y,z)=>{const o=bent(y,z);return lean?skinFrame(o,[0,o[1]+lc,o[2]+ls]):skinFrame(o)},skull=bent(.62+bias,-.53);
- let fr=[trunk(.43+bias,-.22),trunk(.46+bias+.004*Math.sin(p.time*4),0),trunk(.43+bias,.24),skinFrame(skull,[0,skull[1]+1,skull[2]+tilt+.5*ls])];
+ const lean=p.climbing?0:p.pitch||0,ls=Math.sin(lean),lc=Math.cos(lean),mid=.43+bias;
+ // Across the slope the same trunk rolls about its long axis, positive = right side up.
+ const roll=p.climbing?0:p.roll||0,rs=Math.sin(roll),rc=Math.cos(roll),bent=(y,z,x=0)=>{const h=(y-mid)*lc-z*ls;return [x*rc-h*rs,mid+x*rs+h*rc,(y-mid)*ls+z*lc]};
+ const trunk=(y,z)=>{const o=bent(y,z);return lean||roll?skinFrame(o,[o[0]-lc*rs,o[1]+lc*rc,o[2]+ls]):skinFrame(o)},skull=bent(.62+bias,-.53);
+ let fr=[trunk(.43+bias,-.22),trunk(.46+bias+.004*Math.sin(p.time*4),0),trunk(.43+bias,.24),skinFrame(skull,[skull[0]-.5*rs,skull[1]+1,skull[2]+tilt+.5*ls])];
  for(let i=0;i<4;i++){
   let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,paw=p.paws?.[i],stance=paw?paw.stance:t<duty,r=paw?paw.u:stance?t/duty:(t-duty)/(1-duty);
-  let hip=bent(.4+bias,.30*f),stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);hip[0]=side*.145;
+  let hip=bent(.4+bias,.30*f,side*.145),stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);
   let px=paw?.x??side*.16;if(paw)z=paw.z;
-  let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*Math.max(m,paw?.lift===.55?.55:0)*Math.sin(PI*r);
-  const up=.3*f*-ls,ground=clamp(p.groundOffset(px*sc,z*sc)/sc-up,-GAIT18.tilt,GAIT18.climb)+up;
+  // A step begun at speed keeps its arc when the animal stops, otherwise the paw drops and slides home.
+  const swing=Math.max(p.speed<.05&&paw?.lift===1?paw.pace||0:m,paw?.lift===.55?.55:0);
+  let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*swing*Math.sin(PI*r);
+  const up=.3*f*-ls+side*.145*rs,ground=clamp(p.groundOffset(px*sc,z*sc)/sc-up,-GAIT18.tilt,GAIT18.climb)+up;
   let y=.05+lift+(raise?raise[i]/sc:0)+(p.air?0:ground);
   // Landing on a slope: the uphill paws meet the ground before the body does.
   if(p.air&&!p.climbing)y=Math.max(y,.05+clamp(p.groundOffset(px*sc,z*sc)/sc,0,GAIT18.climb));
@@ -73,7 +77,7 @@ const hud=$('apHud'),dlg=$('apDialog'),keys=new Set(),pi=Math.PI,wrap=a=>Math.at
 const jobs=apTrees.flatMap((t,i)=>[{x:apRoad(t.z+9),z:t.z+9,cat:false,area:xaStops[i].name},{x:t.x,z:t.z+2.61,cat:true,area:xaStops[i].name,t}]);
 const fresh=(x,z)=>({x,z,y:floorAt(x,z),h:.11,vy:0,speed:0,phase:0,vx:0,vz:0,air:false,rest:false,sneak:false,climbing:false,perch:null});
 let automatic=false,hero=fresh(apRoad(144),144),isCat=false,stage=0,clock=0,yaw=.48,pitch=.215,zoom=6.15,sense=0,msg=0,jump=0,climb=null,look=null,sx=0,sy=0,cx=0,cy=0,cameraSpeed=1,invertY=false,forcedTouch=false,enabled=true,sound=null,quiet=0,photo=false,resetPending=false;
-const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),tip=(s,t=2.4)=>{$('apNote').textContent=s;$('apNote').hidden=false;msg=clock+t};
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),tip=(s,t=2.4)=>{$('apNote').textContent=s;$('apNote').hidden=false;msg=clock+Math.max(t,.8+s.length/15)};
 const touch=on=>{hud.classList.toggle('touch',on);$('apTouch').textContent=on?'Touch an':'Touch aus';$('apTouch').setAttribute('aria-pressed',on)}; // names stay fixed, aria-pressed carries the state
 function pose(p){
  let cs=Math.cos(p.h),sn=Math.sin(p.h);
@@ -196,6 +200,7 @@ function move(p,dx,dz,dt){
 }
 function step(dt){
  if(dlg.open||lost)return;
+ if(check20){walk20(dt);return}
  clock+=dt;
  let pad=gamepad();if(dlg.open)return;
  if(pin13&&!waypoint&&dist(hero,pin13)<.86&&!hero.air&&!hero.perch){stopGuide();tip(pin13.area+' erreicht.');pin13=null;trail=[];sense=0}
@@ -299,13 +304,13 @@ $('apSave').onclick=()=>{
 function forget(){revision++;pending=null;$('apLoad').textContent='Stand laden';$('apStatus').textContent='';$('apFile').value=''}
 $('apLoad').onclick=()=>{
  if(pending===null){$('apFile').click();return}
- logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.revision===3){hero=fresh(r.x,r.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];refresh()}else quest13=r.marks<6;refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
+ logsCleared.clear();for(let i=0;i<3;i++)if(pending.bonus&(1<<i))logsCleared.add(i);stage=pending.marks;isCat=pending.animal==='cat';const r=pending;forget();back();if(r.map)useMapping20(r.map);if(r.revision>=3){hero=fresh(r.x,r.z);hero.h=yaw=r.yaw;quest13=r.quest;S.p=[hero.x,hero.y,hero.z];refresh()}else quest13=r.marks<6;refresh();close();tip('Weiter bei '+stage+' von 6 Zeichen.')
 };
 $('apFile').onchange=async e=>{
  let ticket=++revision;pending=null;$('apLoad').textContent='Stand laden';
  try{
   let n=await decode13(e.target.files[0]);if(ticket!==revision||!dlg.open)return;
-  pending=n;$('apLoad').textContent='Übernehmen';$('apStatus').textContent=n.marks+' von 6 Zeichen · '+(n.revision===1?'Uferbuch ohne Bonus.':(n.animal==='fox'?'Nigin':'Digi Cat')+' · '+[1,2,4].filter(i=>i&n.bonus).length+' Sprünge · Prüfsumme stimmt.')+' Übernehmen ersetzt deinen aktuellen Stand ('+stage+' von 6). Schliessen bricht ab.'
+  pending=n;$('apLoad').textContent='Übernehmen';$('apStatus').textContent=n.marks+' von 6 Zeichen · '+(n.revision===1?'Uferbuch ohne Bonus.':(n.animal==='fox'?'Nigin':'Digi Cat')+' · '+[1,2,4].filter(i=>i&n.bonus).length+' Sprünge'+(n.map?' · eigene Belegung':'')+' · Prüfsumme stimmt.')+' Übernehmen ersetzt deinen aktuellen Stand ('+stage+' von 6). Schliessen bricht ab.'
  }catch(err){if(ticket===revision&&dlg.open)$('apStatus').textContent=err.message}
  e.target.value=''
 };
@@ -315,9 +320,10 @@ function paused(){
  if(photo&&dlg.open&&!lost)return false;
  if(dlg.open){
   let pad;try{pad=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')}catch{}
-  if(pad){if(!pad.buttons[9]?.pressed)menuReleased=true;else if(menuReleased&&document.hasFocus()&&!lost)close()}
+  if(pad&&!capturePad20(pad)){if(!pad.buttons[9]?.pressed)menuReleased=true;else if(menuReleased&&document.hasFocus()&&!lost)close()}
   return true
  }
+ if(check20)return hold20();
  return window.__AP_FREEZE__===true&&S.frame>=1
 }
 function gamepad(){
@@ -327,8 +333,8 @@ function gamepad(){
  if(activePad!==p.index+'|'+p.id){activePad=p.index+'|'+p.id;oldButtons=[];padReady=false}
  let buttons=p.buttons.map(b=>b.pressed),axis=i=>{let a=p.axes[i]||0;return Math.sign(a)*Math.max(0,Math.abs(a)-.17)/.83};
  if(!padReady){padReady=!buttons.some(Boolean)&&p.axes.every(a=>Math.abs(a)<=.17);return idle}
- for(let [i,k] of [[0,' '],[1,'e'],[12,'g'],[2,'q'],[3,'r'],[4,'c'],[8,'x'],[9,'p'],[10,'f'],[11,'t']])if(buttons[i]&&!oldButtons[i])act(k);
- oldButtons=buttons;return {x:axis(0),y:axis(1),rx:axis(2),ry:axis(3),run:buttons[5]}
+ for(const [k,i] of [...padOf20,['p',9]])if(k!=='shift'&&buttons[i]&&!oldButtons[i])act(k);
+ oldButtons=buttons;return {x:axis(0),y:axis(1),rx:axis(2),ry:axis(3),run:!!buttons[padOf20.get('shift')]}
 }
 hud.addEventListener('click',e=>{if(e.target.closest('button')&&!dlg.open)c.focus({preventScroll:true})});
 let lookEl=$('apLook');
@@ -338,13 +344,13 @@ function zero(){
  releaseSticks();keys.clear();jump=0;padReady=false;last=accumulator=0
 }
 function menu(win=false){
- if(dlg.open)return;finish10(false);returnFocus=document.activeElement;zero();resetPending=false;menuReleased=false;$('apRestart').textContent='Neu beginnen';
+ if(dlg.open)return;if(check20){end20(lost?'Die Grafik wurde unterbrochen.':'Fenster oder App gewechselt.');return}finish10(false);returnFocus=document.activeElement;zero();resetPending=false;menuReleased=false;$('apRestart').textContent='Neu beginnen';
  $('apHeading').textContent=win?'Sechs Uferzeichen!':'Uferpause';
  $('apStory').textContent=win?'Vom Kies bis zum Wehr. Nigin hat drei Fährten gelesen, Digi Cat alle drei Hochsitze erklommen. Erkunde weiter oder beginne von vorn.':'Nigin nimmt an der goldenen Fährte mit '+hint18('e')+' die Spur auf. Wechsle mit '+hint18('x')+' zu Digi Cat und klettere mit '+hint18('e')+' am Baum hoch. '+hint18('e')+' bringt dich wieder hinunter. Drei Stationen warten am Fluss.';
  rasterInfo();
  journey();selectTab(0);showTimes();dlg.showModal();dlg.scrollTop=0
 }
-function close(){hideMap13();if(waiting18)listen18(waiting18);if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
+function close(){hideMap13();stopListen18();if(sound&&enabled)audioStart();forgetPhoto();forget();dlg.close();zero();(returnFocus?.matches('button')&&returnFocus.isConnected&&!returnFocus.disabled&&returnFocus.offsetWidth?returnFocus:c).focus({preventScroll:true})}
 function back(){
  pin13=null;quest13=false;
  clearDetour();
@@ -385,7 +391,7 @@ $('apFull').onclick=$('apFS').onclick=full;
 // No dead button where the browser offers no fullscreen, as on many phones.
 $('apFull').hidden=$('apFS').hidden=!document.fullscreenEnabled;
 $('apWho').onclick=()=>act('x');$('apMenu').onclick=()=>menu();$('apClose').onclick=$('apGo').onclick=close;
-dlg.oncancel=e=>{e.preventDefault();if(waiting18){listen18(waiting18);return}close()};
+dlg.oncancel=e=>{e.preventDefault();if(!stopListen18())close()};
 $('apRestart').onclick=()=>{if(!resetPending){resetPending=true;$('apRestart').textContent='Wirklich neu starten?';return}logsCleared.clear();stage=0;isCat=false;back();close()};
 $('apBack').onclick=()=>{back();close()};
 $('apRes').onchange=e=>{automatic=e.target.value==="auto";S.quality=automatic?1:Number(e.target.value);resize();resetTimes();rasterInfo()};
@@ -402,6 +408,7 @@ window.apKey=e=>{
  const raw=raw18(e);let k=action18(raw);
  // macOS swallows the keyup of letters while Cmd is held: release everything with it.
  if(e.type==='keyup'){keys.delete(k);if(raw==='meta')keys.clear();return}
+ if(check20){if(raw==='escape'){e.preventDefault();if(!e.repeat)end20('Abgebrochen.')}return}
  if(captureKey18(e))return;
  if(dlg.open&&/^(arrow|enter$|tab$|home$|end$| $)/.test(raw))k=raw;
  if(dlg.open){if(mapKey14(e))return;if(k==='m'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(dlg.classList.contains('mapOpen'))close();else if(!photo)openMap13();return}if(k==='v'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.target.closest?.('select,input')){e.preventDefault();full()}else menuKeys(e);return}
@@ -433,11 +440,11 @@ applyType();
 $('start').click();S.mode='follow';S.autoQuality=false;automatic=innerWidth<=932&&matchMedia('(pointer:coarse)').matches;S.quality=automatic?1:1.25;$('apRes').value=automatic?'auto':'1.25';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;window.apReady=true;
 if(window.__AP_TEST__===true){
  window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
- window.qa={world18:()=>master,veil18:()=>veil18,faded18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
+ window.qa={world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
   classic17=classic;
   reference10=ref;bypassCache=true;S.motionPaused=false;S.wind=w;S.time=t;
   return softDraw(camera(0))
- },lens14:()=>({...lens14,pointers:fingers14.size,selected:selected13,meters:routePreview13.reduce((sum,p,i)=>sum+dist(p,i?routePreview13[i-1]:hero),0)}),place14:p=>{choose13(p);if(!$('mark13').disabled)$('mark13').click()},world13:()=>({places:places13,pin:pin13,quest:quest13,trail,spans:spans13,walls:walls13,region:region13(hero)}),visible13,decode13,save13,cpuStats:()=>cpuStats,skipCache:v=>bypassCache=v,skinStats,prepare9,skipSkin:v=>skipSkin=v,cpuOnly,stream:streamInfo,pose,encode8,decode8,body8,layout,fox:r95FoxRig,draw,selectTab,reportTimes,timeSample,resetTimes,run:n=>{for(let i=0;i<n;i++)step(1/60)},jobs,act,keys,valid,logs:apLogs,gl,mesh,camera,obstacles,pathTo,catBase,catIndices:cat.f,road:xaRoadMid,soleLists,aim:(a)=>yaw=a,here:(x,z)=>{hero=fresh(x,z);climb=null;stopGuide();refresh()},height:floorAt,referenceHeight:(x,z)=>r94bSurface(x,z)+(Math.abs(x-xaRoadMid(z))<1.4?.04:0)};
+ },lens14:()=>({...lens14,pointers:fingers14.size,selected:selected13,meters:routePreview13.reduce((sum,p,i)=>sum+dist(p,i?routePreview13[i-1]:hero),0)}),place14:p=>{choose13(p);if(!$('mark13').disabled)$('mark13').click()},world13:()=>({places:places13,pin:pin13,quest:quest13,trail,spans:spans13,walls:walls13,region:region13(hero)}),visible13,decode13,save13,padOf20,mapping20,useMapping20,span20:v=>span20=v,cpuStats:()=>cpuStats,skipCache:v=>bypassCache=v,skinStats,prepare9,skipSkin:v=>skipSkin=v,cpuOnly,stream:streamInfo,pose,encode8,decode8,body8,layout,fox:r95FoxRig,draw,selectTab,reportTimes,timeSample,resetTimes,run:n=>{for(let i=0;i<n;i++)step(1/60)},jobs,act,keys,valid,logs:apLogs,gl,mesh,camera,obstacles,pathTo,catBase,catIndices:cat.f,road:xaRoadMid,soleLists,aim:(a)=>yaw=a,here:(x,z)=>{hero=fresh(x,z);climb=null;stopGuide();refresh()},height:floorAt,referenceHeight:(x,z)=>r94bSurface(x,z)+(Math.abs(x-xaRoadMid(z))<1.4?.04:0)};
 }
 let dropped=0;
 /*DISPLAY*/

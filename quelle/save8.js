@@ -1,4 +1,5 @@
-// Standalone save. Preserve the exact revision 1 wire format for R22A.
+// Standalone save. Preserve the exact revision 1 wire format for R22A. Revision 4 is revision 3 plus
+// a changed key or button mapping. Without one the file stays revision 3, so older versions read it.
 function body8(marks,bonus,animal){
  if(!Number.isInteger(marks)||marks<0||marks>6||!Number.isInteger(bonus)||bonus<0||bonus>7||!['fox','cat'].includes(animal))throw Error('Unbekannter Spielstand.');
  return {type:'NIGIN-Aareplay',revision:2,marks,bonus,animal}
@@ -39,6 +40,9 @@ function station15(n){
 }
 function stable15(){return !hero.perch&&!climb&&!hero.air&&!logAt(hero.x,hero.z)&&valid(hero.x,hero.z)}
 function save13(){
+ const place=spot20(),map=mapping20();return map?{...place,revision:4,map}:place
+}
+function spot20(){
  const b=body8(stage,[...logsCleared].reduce((m,i)=>m|(1<<i),0),isCat?'cat':'fox');
  if(!stable15()){
   const p=station15(stage);
@@ -48,13 +52,13 @@ function save13(){
  return {...b,revision:3,x:hero.x,z:hero.z,yaw:wrap(yaw),quest:quest13}
 }
 async function decode13(file){
- if(!file||file.size<1||file.size>512)throw Error('Unbekannte Dateigrösse.');
+ if(!file||file.size<1||file.size>2048)throw Error('Unbekannte Dateigrösse.');
  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
  let n;try{n=JSON.parse(raw)}catch{}
- if(n?.revision!==3)return decode8(file);
+ if(n?.revision!==3&&n?.revision!==4)return decode8(file);
  const {x,z,yaw,quest}=n;
  if(!valid(x,z)||logAt(x,z)||!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI||typeof quest!=='boolean')throw Error('Ungültiger Ort oder Blickwinkel.');
- const b={...body8(n.marks,n.bonus,n.animal),revision:3,x,z,yaw,quest};
+ const b={...body8(n.marks,n.bonus,n.animal),revision:n.revision,x,z,yaw,quest};if(n.revision===4)b.map=checkMapping20(n.map);
  if(raw!==await encode8(b))throw Error('Spielstand verändert oder beschädigt.');
  return b
 }

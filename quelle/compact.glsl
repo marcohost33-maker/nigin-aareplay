@@ -15,7 +15,7 @@ uniform float uDay,uTime,uWind,uLodMix,uLodKind;
 void main(){
  float m=vMaterial;
  #ifdef XA31_MASK
- if((abs(m-2.)<.5||abs(m-10.)<.5)&&veil18(vWorld,step(9.5,m)))discard;
+ if((abs(m-2.)<.5||abs(m-10.)<.5||abs(m-17.)<.5||abs(m-19.)<.5)&&veil18(vWorld,step(abs(m-10.),.5)))discard;
  if(abs(uLodKind)>.5){
    float k=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);
    if((uLodKind>0.&&k<uLodMix)||(uLodKind<0.&&k>=uLodMix))discard;

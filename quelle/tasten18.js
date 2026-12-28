@@ -1,5 +1,5 @@
 // Free key mapping. The game keeps its fixed action names (the default keys); only the
-// step from the pressed key to the action changes. Session only: nothing is stored.
+// step from the pressed key to the action changes. The save file carries the choice along.
 const actions18=[['w','Vorwärts'],['s','Zurück'],['a','Links'],['d','Rechts'],['shift','Sprinten'],[' ','Springen'],['e','Spur · Klettern'],['x','Tier wechseln'],['c','Schleichen'],['q','Spüren'],['g','Folgen'],['m','Karte'],['f','Ruf · Miau'],['arrowleft','Blick links'],['arrowright','Blick rechts'],['arrowup','Blick hoch'],['arrowdown','Blick runter'],['r','Ruhen'],['t','Zentrieren'],['h','Gegenblick'],['v','Vollbild']];
 const reserved18=['p','escape','tab','enter','1','2','3','4','meta','control','alt','altgraph','capslock','dead','process','unidentified','contextmenu'];
 const names18={' ':'Leertaste',shift:'⇧',arrowleft:'←',arrowright:'→',arrowup:'↑',arrowdown:'↓',backspace:'⌫',delete:'Entf',insert:'Einfg',home:'Pos1',end:'Ende',pageup:'Bild ↑',pagedown:'Bild ↓'};
@@ -34,11 +34,11 @@ function showKeys18(note=''){
  $('apWho').title='Figur wechseln · '+hint18('x');$('apMission').title='Flusskarte · '+hint18('m');
  label('mapHint18','Freie Welt · '+hint18('m'));label('keyNote18',note)
 }
-function listen18(action){waiting18=waiting18===action?null:action;showKeys18(waiting18?'Neue Taste drücken. Esc bricht ab.':'')}
+function listen18(action){if(waiting20)listenPad20(waiting20);waiting18=waiting18===action?null:action;showKeys18(waiting18?'Neue Taste drücken. Esc bricht ab.':'')}
 // Returns true while the panel consumes the key press.
 function captureKey18(e){
  if(!waiting18)return false;
- const raw=e.key.toLowerCase(),title=k=>actions18.find(v=>v[0]===k)[1];
+ const raw=e.key.toLowerCase(),title=title18;
  if(raw==='tab'){waiting18=null;showKeys18();return false}
  e.preventDefault();if(e.repeat)return true;
  if(raw==='escape'){waiting18=null;showKeys18('Abgebrochen.');return true}
@@ -54,6 +54,69 @@ for(const [k,name] of actions18){
 }
 $('keysArrows18').onclick=()=>{waiting18=null;resetKeys18(true);showKeys18('Laufen mit den Pfeiltasten, umsehen mit WASD.')};
 $('keysReset18').onclick=()=>{waiting18=null;resetKeys18();showKeys18('Standard wiederhergestellt.')};
-$('mapping18').ontoggle=()=>{if(waiting18){waiting18=null;showKeys18()}};
+$('mapping18').ontoggle=()=>{if(waiting18&&!$('mapping18').open){waiting18=null;showKeys18()}};
 // Fill in the key caps once at start; until then the list showed empty ones.
 showKeys18();
+
+// The same for gamepad buttons, named as on an Xbox pad. Start stays pause, the sticks stay as they are.
+const padNames20=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','↑','↓','←','→'];
+const padBase20=[[' ',0],['e',1],['q',2],['r',3],['c',4],['shift',5],['x',8],['f',10],['t',11],['g',12],['m',-1],['h',-1]];
+const padOf20=new Map(padBase20),title18=k=>actions18.find(v=>v[0]===k)[1];
+let waiting20=null,armed20=false;
+function assignPad20(action,i){
+ const before=padOf20.get(action),other=padBase20.map(v=>v[0]).find(k=>k!==action&&padOf20.get(k)===i);
+ padOf20.set(action,i);if(other)padOf20.set(other,before);return other??''
+}
+function showPads20(note=''){
+ for(const b of $('pads20').children){const k=b.dataset.pad,i=padOf20.get(k),on=waiting20===k;b.querySelector('kbd').textContent=on?'…':padNames20[i]??'–';b.classList.toggle('waits',on)}
+ label('padNote20',note)
+}
+function listenPad20(action){
+ waiting20=waiting20===action?null:action;let pad;try{pad=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')}catch{}
+ // A pad only appears with its first press. That press already counts.
+ armed20=!pad;if(waiting20&&waiting18)listen18(waiting18);
+ showPads20(waiting20?'Knopf am Gamepad drücken. Esc bricht ab.':'')
+}
+// Runs once per animation frame while the menu is open. True while it consumes the buttons.
+function capturePad20(pad){
+ if(waiting20===null)return false;
+ const i=pad.buttons.findIndex(b=>b.pressed);
+ if(i<0){armed20=true;return true}
+ if(!armed20)return true;
+ armed20=false;
+ if(i===9||i>15){label('padNote20','Dieser Knopf ist fest vergeben. Bitte einen anderen drücken.');return true}
+ const action=waiting20,other=assignPad20(action,i),left=other&&padOf20.get(other);waiting20=null;menuReleased=false;
+ showPads20(title18(action)+': '+padNames20[i]+(other?' · '+title18(other)+(left<0?' hat jetzt keinen Knopf':' liegt jetzt auf '+padNames20[left]):'')+'.');
+ return true
+}
+function stopListen18(){const on=waiting18||waiting20;if(waiting18)listen18(waiting18);if(waiting20)listenPad20(waiting20);return !!on}
+for(const [k] of padBase20){
+ const b=document.createElement('button'),key=document.createElement('kbd'),text=document.createElement('span');
+ b.dataset.pad=k;text.textContent=title18(k);b.append(text,key);b.onclick=()=>listenPad20(k);$('pads20').append(b)
+}
+$('padsReset20').onclick=()=>{waiting20=null;for(const [k,i] of padBase20)padOf20.set(k,i);showPads20('Standard wiederhergestellt.')};
+$('padMap20').ontoggle=()=>{if(waiting20&&!$('padMap20').open)listenPad20(waiting20)};
+showPads20();
+// What differs from the standard, for the save file. Null while nothing does.
+function mapping20(){
+ const keys=actions18.map(([k])=>[k,keyOf18.get(k)]).filter(([k,v])=>k!==v),pads=padBase20.map(([k])=>[k,padOf20.get(k)]).filter(([k,v],i)=>v!==padBase20[i][1]);
+ return keys.length||pads.length?{keys,codes:[...codes18].filter(([,raw])=>actionOf18.has(raw)),pads}:null
+}
+// A file is outside input: every action known, every key and button free and used once.
+function checkMapping20(m){
+ const bad=()=>{throw Error('Ungültige Tastenbelegung.')},pairs=v=>Array.isArray(v)&&v.length<=40&&v.every(q=>Array.isArray(q)&&q.length===2);
+ if(!m||!pairs(m.keys)||!pairs(m.codes)||!pairs(m.pads)||new Set(m.keys.map(v=>v[0])).size!==m.keys.length||new Set(m.pads.map(v=>v[0])).size!==m.pads.length)bad();
+ const keys=new Map(actions18.map(([k])=>[k,k])),pads=new Map(padBase20);
+ for(const [k,v] of m.keys){if(!keys.has(k)||typeof v!=='string'||!v||v.length>20||v!==v.toLowerCase()||reserved18.includes(v))bad();keys.set(k,v)}
+ for(const [k,v] of m.pads){if(!pads.has(k)||!Number.isInteger(v)||v<-1||v>15||v===9)bad();pads.set(k,v)}
+ const used=[...pads.values()].filter(v=>v>=0),raws=new Set(keys.values());
+ if(raws.size!==keys.size||new Set(used).size!==used.length)bad();
+ for(const [code,raw] of m.codes)if(typeof code!=='string'||!/^[A-Za-z0-9]{1,24}$/.test(code)||!raws.has(raw))bad();
+ return {keys:m.keys,codes:m.codes,pads:m.pads}
+}
+function useMapping20(m){
+ stopListen18();resetKeys18();actionOf18.clear();
+ for(const [k,v] of m.keys)keyOf18.set(k,v);for(const [k,v] of keyOf18)actionOf18.set(v,k);for(const [c,raw] of m.codes)codes18.set(c,raw);
+ for(const [k,i] of padBase20.concat(m.pads))padOf20.set(k,i);
+ showKeys18();showPads20()
+}

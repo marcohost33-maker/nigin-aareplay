@@ -130,7 +130,7 @@ const softDraw=(()=>{
  function face(a,i,j,k,rgb,m){
   const f=vp;
   let X=a[i],Y=a[i+1],Z=a[i+2],U=a[j],V=a[j+1],T=a[j+2],L=a[k],H=a[k+1],Q=a[k+2];
-  if(veiled18&&(m===2||m===10)&&a===master&&hidden18(X,Y,Z,U,V,T,L,H,Q,m===10))return;
+  if(veiled18&&fades18[m]&&a===master&&hidden18(X,Y,Z,U,V,T,L,H,Q,m===10))return;
   if(m===2&&a===master){
    // Closed crown meshes have outward winding. Reject back faces of
    // those local canopies only. Double-sided blades and bark are retained.

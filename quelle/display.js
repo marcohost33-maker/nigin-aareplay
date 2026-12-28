@@ -18,7 +18,7 @@ function timeSample(ms){
 }
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
- return {cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R19',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
+ return {cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R20',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
 }
 function showTimes(){
  const d=reportTimes();$('apPurge').disabled=!!trial10||!(record10||d.frames);
@@ -31,9 +31,10 @@ $('apClearTime').onclick=resetTimes;
 $('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
 function downloadTimes(r,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,r.fullIntervalsMs?0:2)],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download='Aareplay_R19_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ a.href=url;a.download='Aareplay_R20_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
 /*MINUTE10*/
+/*PRUEF20*/
 function forgetPhoto(){
  photo=false;photoSerial++;
  const link=$('apPicture');link.hidden=true;link.removeAttribute('href');
@@ -46,6 +47,7 @@ $('apTake').onclick=()=>{
  photo=true;$('apTake').disabled=true;$('apCameraInfo').textContent='Foto entsteht …'
 };
 function present(now,hadLast,elapsed){
+ if(check20){shown20();return}
  if(photo){
   photo=false;last=accumulator=0;
   const serial=photoSerial,done=blob=>{

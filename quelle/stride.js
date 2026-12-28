@@ -93,14 +93,20 @@ function pawLocal(p,foot,X,Z,cs,sn){
 // Ground below a planted paw relative to the body, as far as the skin follows it.
 // Measured from the shoulder or hip above the paw, which rises and sinks as the body leans.
 function pawRise(p,i,y){const g=gaitOf(p),up=hipRise19(p,i);return clamp((y-p.y)/g.sc-up,-g.tilt,g.climb)}
-function hipRise19(p,i){return -homeZ(gaitOf(p),i)*Math.sin(p.pitch||0)}
+function hipRise19(p,i){const g=gaitOf(p);return -homeZ(g,i)*Math.sin(p.pitch||0)+(i%2?g.hip:-g.hip)*Math.sin(p.roll||0)}
 function pawGround(p,i,foot){return Number.isFinite(foot.wy)?pawRise(p,i,foot.wy):0}
 // The body follows about three quarters of the slope under its feet, as walking animals do,
-// and comes level again in a jump, on a log and on a lookout.
+// and comes level again in a jump, on a log and on a lookout. Across the slope it gives way by half;
+// the legs do the rest, bent uphill and stretched downhill. Without it they run out of reach at about 25 degrees.
 function leanBody19(p){
  const g=gaitOf(p),flat=p.air||p.perch||p.climbing||logAt(p.x,p.z),at=z=>floorAt(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
  const lean=flat?0:clamp(.75*Math.atan((at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc)),-.45,.45);
- p.pitch=(p.pitch||0)+clamp((lean-(p.pitch||0))*.2,-.05,.05);if(Math.abs(p.pitch)<1e-4)p.pitch=0
+ const side=(s,z)=>floorAt(p.x+(s*Math.cos(p.h)-z*Math.sin(p.h))*g.sc,p.z+(s*Math.sin(p.h)+z*Math.cos(p.h))*g.sc),w=g.half;
+ const bank=flat?0:clamp(.5*Math.atan((side(w,g.front)+side(w,g.hind)-side(-w,g.front)-side(-w,g.hind))/(4*w*g.sc)),-.35,.35);
+ const ease=(now,to)=>{now=(now||0)+clamp((to-(now||0))*.2,-.05,.05);return Math.abs(now)<1e-4?0:now};
+ // Turning on a slope swaps climb and bank at once. Carry the lean along with the heading, so that only real changes ease in.
+ const d=wrap(p.h-(p.leanAt??p.h)),c=Math.cos(d),n=Math.sin(d),up=p.pitch||0,over=p.roll||0;p.leanAt=p.h;
+ p.pitch=ease(up*c+1.5*over*n,lean);p.roll=ease(over*c-up*n/1.5,bank)
 }
 function pawPlant(p,foot){foot.stance=true;foot.u=0;foot.wy=logAt(p.x,p.z)?NaN:floorAt(foot.wx,foot.wz)}
 function planPaws(p){
@@ -127,7 +133,8 @@ function planPaws(p){
  }
  if(p.air){tuckPaws(p,feet,cs,sn);return}
  if(feet[0].air!==undefined)for(let i=0;i<4;i++){
-  const foot=feet[i];foot.air=undefined;foot.t=pawPhase(p,i);pawPlace(p,foot,foot.x,foot.z,cs,sn);pawPlant(p,foot)
+  // Keep the point the paw came down on, the body has moved on by one tick since.
+  const foot=feet[i];foot.air=undefined;foot.t=pawPhase(p,i);pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn)),cs,sn);pawPlant(p,foot)
  }
  const heading=moving?Math.atan2(p.vx,-p.vz):p.way;
  const bent=moving&&p.way!==undefined?wrap(heading-p.way):0;
@@ -162,6 +169,7 @@ function planPaws(p){
    }else{foot.x=ox;foot.z=oz}
   }else if(moving&&t<foot.t-.3)landed=true;
   if(moving&&!foot.stance){
+   foot.pace=clamp(p.speed/2,0,1);
    const wait=landed?0:(1-t)/pace,span=duty/pace;
    let [wx,wz]=pawLanding(p,i,wait,landed?-t/pace:0,landed?span-t/pace:span);
    if(!landed){
@@ -180,14 +188,21 @@ function planPaws(p){
  }
  if(!moving)settlePaws(p,feet,cs,sn)
 }
-// In the air the paws travel to the jump pose and reach for the ground before landing.
+// In the air the paws travel to the jump pose and reach for the ground before landing. In the last
+// ticks they swing back as fast as the body moves on, so that they meet the ground at rest (swing-leg retraction).
 function tuckPaws(p,feet,cs,sn){
  const g=gaitOf(p),h=p.y-(logAt(p.x,p.z)?.y??floorAt(p.x,p.z));
+ const left=p.vy<0?Math.max(1,Math.ceil((p.vy+Math.sqrt(p.vy*p.vy+30*Math.max(0,h)))*4)):99;
  p.bend=p.cut=0;p.steer=0;p.way=undefined;
  for(let i=0;i<4;i++){
   const foot=feet[i],up=Math.min(1,(foot.air??(foot.stance?0:.095*foot.lift*Math.sin(PI*foot.u)/.092))+.2);
   foot.air=p.vy<0?Math.min(up,clamp(h/.45,0,1)):up;foot.stance=false;foot.u=0;
-  pawPlace(p,foot,lerp(foot.x,homeX(g,i),.2),lerp(foot.z,g.air[i<2?0:1],.2),cs,sn)
+  let x=homeX(g,i),z=g.air[i<2?0:1],k=.2;
+  if(left<=4){
+   const t=left/60/g.sc,dx=p.vx*t,dz=p.vz*t;
+   [x,z]=pawBound(p,i,x+dx*cs+dz*sn,homeZ(g,i)-dx*sn+dz*cs);k=1/left
+  }
+  pawPlace(p,foot,lerp(foot.x,x,k),lerp(foot.z,z,k),cs,sn)
  }
 }
 // Standing still: finish the running step, then bring stray paws home, one diagonal at a time.

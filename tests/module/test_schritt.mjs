@@ -70,7 +70,7 @@ for (const g of [GAIT18, FOX19]) {
 }
 
 // 4. Sichtkorridor: Mitte frei, daneben und hinter dem Tier unveraendert, beide Formeln gleich aufgebaut.
-const {veil18, faded18} = new Function('clamp', 'r94bTrees', 'apWood', 'apTrees', 'r94bSurface', quelle('sicht18.js') + '\nreturn {veil18,faded18}')(clamp, [], [], [], () => 0);
+const {veil18, faded18} = new Function('clamp', 'r94bTrees', 'apWood', 'apTrees', 'r94bSurface', 'XA31', quelle('sicht18.js') + '\nreturn {veil18,faded18}')(clamp, [], [], [], () => 0, {home: {x: 0, z: 0, Y: 0}});
 Object.assign(veil18, {leaves: 1, bark: 0, x: 0, y: 1, z: 0, ex: 0, ey: 3, ez: 6});
 assert.equal(faded18(0, 2, 3, false), 1); assert.equal(faded18(3, 2, 3, false), 0); assert.equal(faded18(0, 1, -1, false), 0);
 assert.equal(faded18(0, 2, 3, true), 0, 'Stamm bleibt ausserhalb der Hochsitze'); assert.equal(faded18(0, .4, .4, false), 0, 'niedrige Pflanzen bleiben');

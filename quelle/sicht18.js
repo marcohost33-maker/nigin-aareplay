@@ -3,8 +3,12 @@
 const crowns18=[
  ...r94bTrees.map(t=>({x:t.x,z:t.z,r:.47*t.h+.4,y:r94bSurface(t.x,t.z)+.12*t.h})),
  ...apWood.map(t=>({x:t.x,z:t.z,r:Math.max(3.1,.47*t.tall+.4),y:r94bSurface(t.x,t.z)+Math.min(2.3,.12*t.tall)})),
- ...apTrees.map(t=>({x:t.x,z:t.z,r:4.95,y:t.y-t.h+2.2}))
+ ...apTrees.map(t=>({x:t.x,z:t.z,r:4.95,y:t.y-t.h+2.2})),
+ // Hedges, flower beds and the four slim trees in front of the open house.
+ {x:XA31.home.x,z:XA31.home.z+6,r:15,y:XA31.home.Y}
 ];
+// What may fade, by material: 1 leaves, blossoms and garden shrubs, 2 bark.
+const fades18=new Uint8Array(32);for(const m of [2,17,19,22])fades18[m]=1;fades18[10]=2;
 const veil18={leaves:0,bark:0,x:0,y:0,z:0,ex:0,ey:0,ez:0};
 // The lookout an animal stands on, climbs or has just left. Null on the ground.
 function lookout18(p){

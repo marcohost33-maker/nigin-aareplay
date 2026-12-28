@@ -1,6 +1,12 @@
 <details id="mapping18"><summary>Tasten umbelegen</summary>
-<p>Aktion wählen, dann die neue Taste drücken. Ist sie schon vergeben, tauschen beide Aktionen ihre Taste. P, Esc und 1 bis 4 bleiben fest. Das Spiel speichert diese Wahl nicht.</p>
+<p>Aktion wählen, dann die neue Taste drücken. Ist sie schon vergeben, tauschen beide Aktionen ihre Taste. P, Esc und 1 bis 4 bleiben fest. Sicherst du den Spielstand, steht deine Belegung mit in der Datei.</p>
 <div class="apSettings"><button id="keysArrows18">Mit Pfeiltasten laufen</button><button id="keysReset18">Standard</button></div>
 <p role="status" id="keyNote18"></p>
 <div id="keys18"></div>
+</details>
+<details id="padMap20"><summary>Gamepad umbelegen</summary>
+<p>Aktion wählen, dann den Knopf am Gamepad drücken. Die Namen gelten für einen Xbox-Controller. Links läufst du, rechts schaust du dich um, Start pausiert.</p>
+<button id="padsReset20">Standard</button>
+<p role="status" id="padNote20"></p>
+<div id="pads20"></div>
 </details>
