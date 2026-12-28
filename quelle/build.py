@@ -1,4 +1,4 @@
-# Baut NIGIN_Aareplay_R23.html aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
+# Baut die Spieldatei (Name aus STAND) aus den Quellen in diesem Ordner. Nur Standardbibliothek, kein Netz.
 #   python quelle/build.py             schreibt die Spieldatei neu
 #   python quelle/build.py --pruefen   vergleicht den Neubau Byte fuer Byte, schreibt nichts (Exit 1 bei Abweichung)
 # Danach: node tools/pruefen.mjs schreiben   erneuert SHA256SUMS.txt
@@ -6,6 +6,7 @@ from pathlib import Path
 import re,base64,hashlib,json,sys
 if sys.argv[1:] not in ([],['--pruefen']):sys.exit('Aufruf: build.py [--pruefen]')
 D=Path(__file__).resolve().parent
+STAND='R24' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
 read=lambda f:(D/f).read_text(encoding='utf-8')
 a=read('aarewelt.html')
 cat=read('katze.js')
@@ -14,7 +15,7 @@ def edit(s,x,y):
  if s.count(x)!=1:raise ValueError((s.count(x),x[:90]))
  return s.replace(x,y)
 head,a=a.split('<body>',1)
-head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay R23 · Freies Aaretal</title>',head)
+head=re.sub('<title>.*?</title>','<title>NIGIN Aareplay '+STAND+' · Freies Aaretal</title>',head)
 head=head[:head.index('<style')] 
 a,js=a.split("<script>'use strict';",1)
 js="'use strict';"+js.split('\n})();\n\n(function(){\n \'use strict\';\n const photo=')[0]
@@ -128,6 +129,7 @@ ap=edit(ap,'/*BODEN23*/',read('boden23.js'))
 ap=edit(ap,'/*MOVE23*/',read('lauf23.js'))
 ap=edit(ap,'/*HUNDBILD23*/',read('hundbild23.js'))
 ap=edit(ap,'/*TIERE23*/',read('hunde23.js')+read('falter23.js')+read('tiere23.js'))
+ap=edit(ap,'/*STAUB24*/',read('staub24.js'))
 ap=edit(ap,'/*TASTEN18*/',read('tasten18.js'))
 ap=edit(ap,'/*PAD21*/',read('pad21.js'))
 ap=edit(ap,'/*TEMPO22*/',read('tempo22.js'))
@@ -138,6 +140,8 @@ ap=edit(ap,'/*PRUEF20*/',read('pruef20.js'))
 net=json.loads(read('edges14.json'))
 if len(net['sizes'])!=1 or sum(net['runs'][::2])!=397*377:raise ValueError('invalid topology')
 ap=edit(ap,'/*EDGE14*/',json.dumps(net['runs'],separators=(',',':')))
+if ap.count('@STAND@')<2:raise ValueError('STAND fehlt')
+ap=ap.replace('@STAND@',STAND)
 js+='\nconst AP=(()=>{\n'+ap+'\n})();\n})();'
 css=read('ap.css')+read('small9.css')+read('atlas13.css')+read('practice17.css')+read('tasten18.css')+read('pruef20.css')+read('spiel23.css')
 intro="""window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);"""
@@ -145,7 +149,7 @@ js=intro+'\n'+js
 head=re.sub('script-src [^;]+;', "script-src 'sha256-"+digest(js)+"';",head)
 head=re.sub('style-src [^;]+;', "style-src 'sha256-"+digest(css)+"';",head)
 html=head+'<style>'+css+'</style></head><body><div hidden inert id="legacy">'+a+'<div id="nx-dialog" hidden></div></div><canvas id="view" tabindex="0" aria-label="Aareufer in 3D"></canvas>'+read('ap.ui').replace('<!--TUNE-->',read('practice17.ui')).replace('<!--KEYS18-->',read('tasten18.ui')).replace('<!--MAP13-->',read('atlas13.ui'))+'<div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>'+js+'</script></body></html>'
-ziel=D.parent/'NIGIN_Aareplay_R23.html'
+ziel=D.parent/('NIGIN_Aareplay_'+STAND+'.html')
 neu=html.encode('utf-8')
 if sys.argv[1:]:
  if not ziel.is_file() or ziel.read_bytes()!=neu:sys.exit('FEHLER   Neubau weicht von '+ziel.name+' ab')

@@ -9,6 +9,8 @@ const codes18=new Map();
 let waiting18=null;
 function keyName18(raw){return names18[raw]??raw.toUpperCase()}
 function hint18(action){return keyName18(keyOf18.get(action)??action)}
+// What to press: on a touch screen the name of the button, otherwise the key.
+function press24(action,button){return hud.classList.contains('touch')?'«'+button+'»':hint18(action)}
 function raw18(e){return codes18.get(e.code)??e.key.toLowerCase()}
 // Unassigned default keys do nothing; every other key passes through (P, Esc, 1 to 4).
 function action18(raw){return actionOf18.get(raw)??(keyOf18.has(raw)?'':raw)}

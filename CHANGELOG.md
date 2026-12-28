@@ -6,7 +6,32 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R23.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R24.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R24 · gegenüber R23
+
+**Hinzugefügt**
+
+- Nigin kommt auf Bäume: Mit vollem Anlauf rennt der Fuchs den Stamm hinauf bis auf den Ast, mit zu wenig Schwung stösst er sich wieder ab. Hinunter springt er.
+- 16 Bäume mit tiefem Ast auf den Wiesen, auf denen die Hunde streifen. Vorher standen dort fast keine.
+- Haken schlagen: Hunde rennen im vollen Lauf weite Bögen, schiessen an einer scharfen Wende vorbei und müssen bremsen.
+- Auswahl *Gemütlich* für die Hunde: Sie jagen so langsam wie in R23.
+- Staub beim Sprint, bei scharfen Wenden, harten Landungen und unter bremsenden Hunden; nach einer harten Landung federt das Tier ein. Bei reduzierter Bewegung kein Staub.
+- Hinweis, dass hohes Gras nicht hilft, wenn der Hund schon zusieht.
+- Vier Browsertests, zehn eingebaute Fehler in der Gegenprobe, `messen.mjs flucht` mit Haken, Fuchsbaum und Wahl der Hunde.
+
+**Geändert**
+
+- Verstecken lohnt sich jetzt. In R23 entkam man jedem Hund schon durch Geradeausrennen. Neu warnen die Hunde eine halbe Sekunde, sind dann rund sieben Sekunden schneller als das Tier und folgen bis 108 m weit.
+- Am Telefon nennen die Hinweise den Knopf («Abstieg») statt einer Taste.
+
+**Behoben**
+
+- *Gerät prüfen* gab ab rund sechs Sekunden je Bild «nicht gemessen» aus, weil die Messung nach zwölf Sekunden mit zwei Bildern endete. Der Prüflauf auf GitHub zu R23 war deshalb rot. Der Test dazu hängt nicht mehr davon ab, wie schnell der Rechner ist.
+- Beim Abstieg vom Ast und beim Griff an den Stamm oberhalb des Asts fiel Digi Cat in einem einzigen Bild bis 1,8 m.
+- Auf dem Weg zur Leiter glitt Digi Cat auf den Hinterbeinen über die Wiese.
+- Beim Sprung hangaufwärts sank das Tier bis 24 cm in den Boden.
+- In der README von R23 stand die Prüfsumme von R22 neben der Spieldatei, `SHA256SUMS.txt` war richtig. `tools/pruefen.mjs` vergleicht jetzt auch Stand, Dateiname und Prüfsumme in README und Startseite.
 
 ### R23 · gegenüber R22
 

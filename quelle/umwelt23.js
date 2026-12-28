@@ -7,7 +7,9 @@ const places23={
  holz:[[-84,156],[-5,-79.5],[-190,256],[122,130],[-300,-138]],
  rast:[[-60,160],[40,60],[-206,238],[148.5,79],[240,-222]],
  busch:[[-80,148],[-94,130],[-94,172],[-66,207],[-88,82],[-94,216],[-3,-54],[18,-24],[8,-120],[38,80],[-218,250],[-200,248],[-204,274],[-270,238],[122,92],[138,84],[150,110],[246,-276],[270,-270],[226,-262],[-314,-128],[-292,-126],[-324,-140]],
- gras:[[-58,150],[-73.5,171],[-84,186],[-86,100],[14,-70],[2,-30],[-7,-103.5],[42,110],[-228,264],[-184,242],[-252,272],[118.5,117],[132,120],[118,66],[262,-248],[238,-240],[286,-256],[-304,-128],[-318,-108],[-296,-152]]
+ gras:[[-58,150],[-73.5,171],[-84,186],[-86,100],[14,-70],[2,-30],[-7,-103.5],[42,110],[-228,264],[-184,242],[-252,272],[118.5,117],[132,120],[118,66],[262,-248],[238,-240],[286,-256],[-304,-128],[-318,-108],[-296,-152]],
+ // Every meadow with a dog gets trees to flee to. Their boughs hang lower than in the forest.
+ baum:[[-101.5,191],[-80,235.5],[-82.5,216],[19,-75],[-232.5,283.5],[-255.5,263.5],[-218.5,228.5],[151,116.5],[104.5,75],[143.5,69],[244.5,-226.5],[295,-223],[229,-292.5],[-337.5,-127.5],[-325,-107],[-293.5,-102.5]]
 };
 // The game raises gardens and sports ground a little above the terrain. Nothing stands on a path.
 const soil23=(x,z)=>r94bSurface(x,z)+(Math.abs(x+226)<=71&&Math.abs(z-245)<=49?.12:Math.abs(x-256)<=55&&Math.abs(z+262)<=31?.08:0);
@@ -105,7 +107,7 @@ function grass23(x,z,id){
  let id=0;
  for(const [kind,list] of Object.entries(places23))for(const [x,z] of list){
   id++;const rot=rand(id*91)*TAU,o={x,z,rot,c:Math.cos(rot),s:Math.sin(rot)};meshMaterial=M_LAND;spots23.push({x,z,kind});
-  if(kind==='busch')bush23(x,z,id);else if(kind==='gras')grass23(x,z,id);else build[kind](o,id)
+  if(kind==='busch')bush23(x,z,id);else if(kind==='gras')grass23(x,z,id);else if(kind==='baum'){const tall=7.4+1.6*rand(id*7);r94bTree(x,z,tall,9*id+4);apWood.push({x,z,tall})}else build[kind](o,id)
  }
  meshMaterial=old
 }

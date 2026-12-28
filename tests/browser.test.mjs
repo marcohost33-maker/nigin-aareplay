@@ -5,7 +5,7 @@ import test, {after, before} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
-import {BROWSER, FILE, gang, gelaende, hang, sicht, starten, vorbereiten} from './messen.mjs';
+import {BROWSER, FILE, flucht, gang, gelaende, hang, sicht, starten, vorbereiten} from './messen.mjs';
 
 let playwright; try { playwright = createRequire(import.meta.url)('playwright'); } catch { /* unten gemeldet */ }
 if (!playwright && process.env.CI) throw Error('playwright fehlt');
@@ -382,17 +382,19 @@ test('Geraet pruefen: misst fertige Bilder, stellt das Spiel wieder her, bricht 
 });
 
 // axe-core findet nur einen Teil moeglicher Huerden (Namen, Rollen, Kontraste), das aber zuverlaessig bei jeder Aenderung.
-// Mit vorgestellter Uhr: jedes Bild der Grafikkarte kostet dreieinhalb Sekunden. Die Pruefung darf solche Geraete nicht auslassen.
-test('Geraet pruefen: auch bei dreieinhalb Sekunden je Bild steht hinter jeder Ansicht eine Zeit', opt, async () => {
+// Mit eigener Uhr, die nur mit den Bildern laeuft: so haengt das Ergebnis nicht davon ab, wie schnell der Rechner ist, der prueft.
+// Bis R23 hoerte die Messung nach zwoelf Sekunden auf, ab sechs Sekunden je Bild waren das erst zwei Bilder und damit keine Zeit.
+for (const [je, wie] of [[3500, 'dreieinhalb'], [7000, 'sieben']]) test(`Geraet pruefen: auch bei ${wie} Sekunden je Bild steht hinter jeder Ansicht eine Zeit`, opt, async () => {
   const {page, problems, close} = await open({viewport: {width: 320, height: 240}});
-  const text = await page.evaluate(() => {
-    let vor = 0; const echt = performance.now.bind(performance); performance.now = () => echt() + vor; const lesen = WebGLRenderingContext.prototype.readPixels; WebGLRenderingContext.prototype.readPixels = function (...a) { vor += 3500; return lesen.apply(this, a); };
+  const text = await page.evaluate(je => {
+    let uhr = performance.now(); performance.now = () => uhr; const lesen = WebGLRenderingContext.prototype.readPixels; WebGLRenderingContext.prototype.readPixels = function (...a) { uhr += je; return lesen.apply(this, a); };
     frame(); qa.act('p'); document.querySelector('#tab2').click(); document.querySelector('#start20').click();
-    for (let k = 0; k < 2000 && !document.querySelector('#check20').hidden; k++) { vor += 17; frame(); }
+    for (let k = 0; k < 4000 && !document.querySelector('#check20').hidden; k++) { uhr += 17; frame(); }
     return document.querySelector('#text20').value;
-  });
-  assert.doesNotMatch(text, /nicht gemessen|unvollständig/, text); assert.equal((text.match(/ \(\d+\)$/gm) || []).length, modi().length * 3, text);
-  if (webgl) assert.ok(Number(text.match(/Leicht[^]*?Kiesweg  (\d+)/)[1]) >= 3500, text);
+  }, je);
+  assert.doesNotMatch(text, /nicht gemessen \(|unvollständig/, text); const n = [...text.matchAll(/ \((\d+)\)$/gm)].map(m => Number(m[1])); assert.ok(n.every(v => v >= 3), text);
+  // Die CPU liest nicht aus der Grafikkarte zurueck, ihre Bilder kosten auf dieser Uhr keine Zeit und werden deshalb nicht gewertet.
+  if (webgl) { for (const m of modi().filter(m => m !== 'cpu')) assert.match(text, new RegExp({light: 'Leicht', full: 'Detail'}[m] + ` · \\d+ × \\d+\\n(  \\S+  ${je},0 / ${je},0 \\(\\d+\\)\\n){3}`), text); }
   assert.deepEqual(problems, []); await close();
 });
 test('axe-core findet keine Verstoesse gegen WCAG A und AA', {...opt, skip: opt.skip || (axe ? false : 'axe-core nicht installiert')}, async () => {
@@ -610,7 +612,7 @@ test('Umwelt: beide Tiere springen auf jede Art von Ding, kurz gedrueckt springt
   assert.deepEqual(problems, []); await close();
 });
 
-test('Klettern: die Katze kommt auf den Ast jedes Baums und wieder hinunter, springt vom Stamm ab; der Fuchs klettert nicht', opt, async () => {
+test('Klettern: die Katze kommt auf den Ast jedes Baums und wieder hinunter, springt vom Stamm ab; der Fuchs braucht Anlauf', opt, async () => {
   const {page, problems, close} = await open(); await hundHin(page);
   const r = await page.evaluate(() => {
     qa.dogMode('keine'); const frei = t => { for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6, x = t.x + (t.R + 1.4) * Math.cos(w), z = t.z + (t.R + 1.4) * Math.sin(w); if (qa.valid(x, z, .2) && qa.valid((x + t.x + t.R * Math.cos(w)) / 2, (z + t.z + t.R * Math.sin(w)) / 2, .02) && !qa.climbs.some(o => o !== t && Math.hypot(o.x - x, o.z - z) - o.R < 1.8)) return [x, z]; } };
@@ -634,9 +636,23 @@ test('Klettern: die Katze kommt auf den Ast jedes Baums und wieder hinunter, spr
     out.wahl = []; for (const a of qa.climbs) for (const b of qa.climbs) { const q = Math.hypot(a.x - b.x, a.z - b.z); if (a === b || q > 3.4 || q < 2 || out.wahl.length > 7) continue; const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; if (!qa.valid(x, z, .2)) continue; qa.here(x, z); laufZu(a.x, a.z); qa.hero().h = Math.atan2(a.x - x, z - a.z); qa.act('e'); out.wahl.push(qa.hero().trunk?.t === a); }
     const [t, [x, z]] = baeume[0]; qa.here(x, z); laufZu(t.x, t.z); qa.act('e'); qa.run(50); const am = !!qa.hero().trunk; qa.act(' '); qa.run(3); out.ab = [am, !qa.hero().trunk && qa.hero().air]; qa.run(90);
     qa.act('x'); qa.here(x, z); laufZu(t.x, t.z); qa.act('e'); qa.run(60); out.fuchs = !!qa.hero().trunk || qa.hero().y > qa.floor(qa.hero().x, qa.hero().z) + .05;
+    // Der Fuchs hat keine Krallen zum Festhalten: aus dem Stand und mit zwei Schritten Anlauf kommt er nicht hinauf, mit vollem Anlauf auf jeden Baum.
+    // Hinunter springt er, statt zu klettern. Am Stamm greifen die Vorderpfoten ueber den Hinterpfoten an die Rinde.
+    const ende = qa.fox.vertexCount - 4 * 6 * 12 * 9 - 6 * 16 * 13, fuchspfoten = () => { const n = qa.mesh(); return [0, 1, 2, 3].map(i => { const p = [0, 0, 0]; for (let v = ende - (4 - i) * 270; v < ende - (3 - i) * 270; v++) for (let c = 0; c < 3; c++) p[c] += n[v * 9 + c] / 270; return p; }); };
+    const anlauf = (t, weit, w) => {
+      qa.here(t.x + weit * Math.cos(w), t.z + weit * Math.sin(w)); qa.keys.clear(); qa.keys.add('w'); qa.keys.add('shift'); let am = false, bild = null;
+      for (let i = 0; i < 260; i++) { const q = qa.hero(); if (!am && !q.trunk) laufZu(t.x, t.z); if (q.trunk) { am = true; qa.keys.clear(); if (q.up > .99 && !bild) { const p = fuchspfoten(); bild = [ueber(p), Math.max(...p.map(v => Math.hypot(v[0] - t.x, v[2] - t.z)))]; } } qa.run(1); if (am && !qa.hero().trunk && !qa.hero().air) break; }
+      qa.keys.clear(); return {am, oben: qa.hero().top?.kind === 'ast', bild};
+    }, bahn = (t, weit) => { for (let k = 0; k < 24; k++) { const w = k * Math.PI / 12; let ok = true; for (let q = t.R + .95; q < weit + .5; q += .4) if (!qa.valid(t.x + q * Math.cos(w), t.z + q * Math.sin(w), .2) || qa.climbs.some(o => o !== t && Math.hypot(o.x - t.x - q * Math.cos(w), o.z - t.z - q * Math.sin(w)) < 1.4)) ok = false; if (ok) return w; } };
+    out.anlauf = {zahl: 0, kurz: 0, voll: 0, unten: 0, bild: [9, 0]};
+    qa.climbs.forEach((t, i) => {
+      const w = i % 7 ? undefined : bahn(t, 7); if (w === undefined) return; const a = out.anlauf; a.zahl++; if (anlauf(t, 2, w).oben) a.kurz++; const v = anlauf(t, 7, w); if (v.oben) a.voll++; if (v.bild) a.bild = [Math.min(a.bild[0], v.bild[0]), Math.max(a.bild[1], v.bild[1])];
+      if (v.oben) { qa.act('e'); let n = 0, stamm = false; while (n++ < 300 && (n < 4 || qa.hero().air || qa.hero().trunk)) { qa.run(1); stamm ||= !!qa.hero().trunk; } const q = qa.hero(); if (!stamm && !q.top && qa.valid(q.x, q.z) && q.y < qa.floor(q.x, q.z) + .05) a.unten++; }
+    });
     return {...out, fehler};
   }), text = JSON.stringify(r);
   assert.deepEqual(r.fehler, [], text); assert.ok(r.erreichbar > r.zahl * .9 && r.zahl > 200 && (r.hochsitz || 0) <= 3, text); assert.deepEqual(r.ab, [true, true], text); assert.equal(r.fuchs, false, text);
+  { const a = r.anlauf; assert.ok(a.zahl > 25 && a.kurz <= a.zahl * .1 && a.voll === a.zahl && a.unten === a.zahl && a.bild[0] > .2 && a.bild[1] < 1.05, text); }
   assert.ok(r.stamm[0] > .2 && r.stamm[1] < .75 && r.leiter > .2, text); assert.ok(r.wahl.length >= 2 && r.wahl.every(Boolean), text);
   assert.deepEqual(problems, []); await close();
 });
@@ -666,6 +682,59 @@ test('Hunde: sie jagen, was sie sehen; Busch und hoher Platz schuetzen beide Tie
   for (const tier of ['fuchs', 'katze']) { assert.ok(r[tier + 'Busch'].length >= 4 && r[tier + 'Busch'].every(v => v < 0), text); assert.deepEqual(r[tier + 'Jagd'], [-1, true], text); }
   assert.equal(r.oben, -1, text); assert.equal(r.zahm, 0, text); assert.equal(r.keine, true, text); assert.deepEqual(r.lage, {falsch: 0, fest: 0, sprung: 0}, text);
   assert.deepEqual(problems, []); await close();
+});
+
+// Kein Bild darf das Tier versetzen: in R23 fiel die Katze beim Abstieg vom Ast und beim Griff an den Stamm oberhalb des Asts in einem
+// einzigen Takt bis 1,8 m, glitt auf den Hinterbeinen ueber die Wiese zur Leiter und sank beim Sprung hangaufwaerts in den Boden.
+test('Klettern und springen ohne Ruck: kein Takt versetzt das Tier, am Weg zur Leiter geht es, hangaufwaerts sinkt es nicht ein', opt, async () => {
+  const {page, problems, close} = await open(); await hundHin(page);
+  const r = await page.evaluate(() => {
+    qa.dogMode('keine'); const D = Math.hypot, out = {abstieg: 0, griff: 0, leiter: 0, geht: true, sinkt: 0, zahl: 0}; let alt;
+    const merke = () => { const q = qa.hero(); alt = [q.x, q.y, q.z]; }, weit = () => { const q = qa.hero(), m = D(q.x - alt[0], q.y - alt[1], q.z - alt[2]); alt = [q.x, q.y, q.z]; return m; }, lauf = (n, f) => { let m = 0; for (let i = 0; i < n; i++) { qa.run(1); m = Math.max(m, weit()); f?.(i); } return m; };
+    // Am Telefon nennt der Hinweis den Knopf, sonst die Taste.
+    out.hinweis = [false, true].map(t => { const e = document.querySelector('#apHud'); if (e.classList.contains('touch') !== t) document.querySelector('#apTouch').click(); const b = qa.climbs[0]; qa.here(b.x + 8, b.z); for (let w = 0; w < 6.2; w += .3) if ([1.4, 3, 5, 7].every(q => qa.valid(b.x + q * Math.cos(w), b.z + q * Math.sin(w), .25))) { qa.here(b.x + 7 * Math.cos(w), b.z + 7 * Math.sin(w)); break; } qa.keys.add('w'); qa.keys.add('shift'); for (let i = 0; i < 200 && qa.hero().top?.kind !== 'ast'; i++) { if (!qa.hero().trunk) laufZu(b.x, b.z); qa.run(1); } qa.keys.clear(); frame(); return document.querySelector('#apNote').textContent; });
+    qa.act('x'); if (!probe().isCat) qa.here(-70, 185), qa.act('x'); if (!probe().isCat) throw Error('keine Katze');
+    const auf = t => { qa.here(t.x + 1.45 * Math.cos(t.a), t.z + 1.45 * Math.sin(t.a)); Object.assign(qa.hero(), {y: t.y, top: t.top, h: Math.atan2(Math.cos(t.a), -Math.sin(t.a))}); qa.run(2); return qa.hero().top === t.top; };
+    qa.climbs.forEach((t, i) => {
+      if (i % 9 || !auf(t)) return; out.zahl++; merke(); qa.act('e'); out.abstieg = Math.max(out.abstieg, lauf(6)); qa.keys.add('w'); out.abstieg = Math.max(out.abstieg, lauf(30)); qa.keys.clear();
+      // Aus der Luft an den Stamm, einen Meter ueber dem Ast.
+      if (!auf(t)) return; laufZu(t.x, t.z); Object.assign(qa.hero(), {y: t.y + 1.1, air: true, top: null, vy: 0}); merke(); qa.keys.add('w'); let am = false; const m = lauf(40, () => { am ||= !!qa.hero().trunk; }); qa.keys.clear(); if (am) { out.griffe = (out.griffe || 0) + 1; out.griff = Math.max(out.griff, m); }
+    });
+    { const j = qa.jobs.find(j => j.cat); qa.here(j.x + 1.6, j.z + 1); laufZu(j.x, j.z); merke(); qa.act('e'); const weg = []; out.leiter = lauf(130, i => { if (i < 18) weg.push(qa.hero().up, qa.hero().y - qa.floor(qa.hero().x, qa.hero().z)); }); out.geht = weg.every(v => Math.abs(v) < .02); out.oben = !!qa.hero().perch; if (qa.hero().perch) { qa.act('e'); qa.run(150); } }
+    // Hangaufwaerts springen, an Stellen mit 15 bis 35 Grad.
+    let n = 0; for (let x = -340; x < 340 && n < 24; x += 17) for (let z = -300; z < 300 && n < 24; z += 13) {
+      const a = qa.floor(x, z), gx = (qa.floor(x + 1, z) - a), gz = (qa.floor(x, z + 1) - a), g = D(gx, gz); if (g < .27 || g > .7 || ![0, 1, 2, 3, 4].every(k => qa.valid(x + k * gx / g, z + k * gz / g, .3))) continue;
+      n++; qa.here(x, z); laufZu(x + gx, z + gz); qa.keys.add('w'); qa.keys.add('shift'); qa.run(8); qa.act(' '); for (let i = 0; i < 40; i++) { qa.run(1); const q = qa.hero(); out.sinkt = Math.max(out.sinkt, qa.floor(q.x, q.z) - q.y); } qa.keys.clear();
+    }
+    out.haenge = n; return out;
+  }), text = JSON.stringify(r);
+  assert.ok(r.zahl > 20 && r.griffe > 10 && r.haenge > 10 && r.oben, text); assert.ok(r.abstieg < .3 && r.griff < .3 && r.leiter < .3, text); assert.ok(r.geht && r.sinkt < .02, text); assert.match(r.hinweis[0], /^Oben auf dem Ast · E springt/, text); assert.match(r.hinweis[1], /^Oben auf dem Ast · «Abstieg» springt/, text);
+  assert.deepEqual(problems, []); await close();
+});
+
+// Der Wunsch war: Hunde, vor denen man sich verstecken muss. In R23 hing man sie auch mit blossem Davonrennen immer ab.
+test('Hunde: davonrennen genuegt nicht, eine Zuflucht rettet beide Tiere, ein Haken im letzten Moment hilft; gemuetliche sind langsamer', opt, async () => {
+  const {page, problems, close} = await open(), aus = {};
+  for (const [name, art, hunde] of [['gerade', 'gerade', 'wach'], ['katze', 'zuflucht', 'wach'], ['fuchs', 'busch', 'wach'], ['baum', 'fuchsbaum', 'wach'], ['haken', 'haken', 'wach'], ['sanft', 'gerade', 'sanft']]) aus[name] = await page.evaluate(flucht, {art, hunde, folge: 3, zahl: 24});
+  const text = JSON.stringify(aus), anteil = e => e.sicher / (e.sicher + e.erwischt);
+  for (const e of Object.values(aus)) assert.ok(e.sicher + e.erwischt >= 15, text);
+  assert.ok(anteil(aus.gerade) < .3, text); for (const n of ['katze', 'fuchs', 'baum']) assert.ok(anteil(aus[n]) > .7, text);
+  assert.ok(anteil(aus.haken) > anteil(aus.gerade) + .3, text); assert.ok(anteil(aus.sanft) > .7, text);
+  assert.deepEqual(problems, []); await close();
+});
+
+test('Staub: beim Sprint, bei der harten Landung und unter dem rutschenden Hund; bei reduzierter Bewegung keiner', opt, async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const {page, problems, close} = await open({reducedMotion}); await hundHin(page);
+    const r = await page.evaluate(() => {
+      const meist = n => { let m = 0; for (let i = 0; i < n; i++) { qa.run(1); m = Math.max(m, qa.dust()); } return m; }; qa.dogMode('keine'); qa.here(-70, 185); qa.run(60);
+      const out = {ruhe: qa.dust()}; qa.aim(Math.PI); qa.keys.add('w'); out.gehen = (() => { qa.run(1); const h = qa.hero(); h.sneak = true; return meist(30); })(); qa.keys.add('shift'); out.sprint = meist(60); qa.keys.clear(); qa.run(90); out.weg = qa.dust();
+      qa.here(-70, 185); qa.run(5); Object.assign(qa.hero(), {y: qa.floor(-70, 185) + 3, air: true, vy: 0}); out.landung = meist(90); qa.run(60);
+      qa.dogMode('wach'); const d = qa.dogs[0]; qa.here(-70, 185); hundAuf(d, -70, 178, Math.PI, 'streift'); d.speed = 12; d.skid = true; const vor = qa.dust(); d.state = 'jagt'; d.knows = true; d.doubt = 1; d.t = 0; d.last = {x: -62, z: 178}; out.hund = meist(40); frame(); return out;
+    }), text = JSON.stringify([reducedMotion, r]);
+    assert.equal(r.ruhe, 0, text); assert.equal(r.weg, 0, text); if (reducedMotion === 'reduce') assert.ok(r.sprint + r.landung + r.hund === 0, text); else assert.ok(r.sprint > 2 && r.landung > 3 && r.hund > 0, text);
+    assert.deepEqual(problems, []); await close();
+  }
 });
 
 test('Schmetterlinge: beide Tiere haschen sie, in Sicherheit kommen sie ins Falterbuch, das Buch reist im Spielstand mit', opt, async () => {

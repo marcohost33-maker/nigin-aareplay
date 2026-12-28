@@ -26,8 +26,9 @@ function rustle23(){
 function chime23(n){
  voice23((s,t)=>{for(let i=0;i<3;i++){const o=s.createOscillator(),g=s.createGain(),at=t+i*.075;o.type='sine';o.frequency.value=[660,784,880,988,1175,1319][Math.min(5,n-1)]*[1,1.25,1.5][i];g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.07,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+.5);o.connect(g).connect(s.destination);o.start(at);o.stop(at+.52)}})
 }
+/*STAUB24*/
 function beastTick23(dt){
- held23s=Math.max(0,held23s-dt);chase23(dt);dogs23tick(dt);flies23tick(dt);panel23()
+ held23s=Math.max(0,held23s-dt);chase23(dt);dustTick24(dt);dogs23tick(dt);flies23tick(dt);panel23()
 }
 const beast23near=(x,z,cam,far)=>{
  const dx=x-hero.x,dz=z-hero.z;return dx*dx+dz*dz<far*far&&(dx*Math.sin(yaw)-dz*Math.cos(yaw)>-zoom*1.5-3)
@@ -65,6 +66,7 @@ function beasts23(o){
  for(const d of dogs23)if(!d.far&&beast23near(d.x,d.z,0,95)){dogMesh23(scratch,at23,d);sign23(d)}
  for(const b of flies23)if(!(b.gone>0)&&beast23near(b.x,b.z,0,58))flyMesh23(b);
  for(const b of bag23)flyMesh23(b,.8);for(const b of free23fly)flyMesh23(b,.9);
+ dustMesh24();
  for(const h of hearts23)if(h.t>0){
   const s=.13*Math.min(1,h.t*5)*(h.t>1.2?1-(h.t-1.2)*2:1),x=h.x+.16*Math.sin(h.w+h.t*4),y=h.y+h.t*.85,z=h.z,cs=Math.cos(yaw)*s,sn=Math.sin(yaw)*s,n=[0,1,0],P=(u,v)=>[x+cs*u,y+s*v,z+sn*u],c=rgb23('#f4506c');
   wingTri23(P(0,-1),P(1,.25),P(-1,.25),c,n);wingTri23(P(-1,.25),P(0,.25),P(-.5,.85),c,n);wingTri23(P(0,.25),P(1,.25),P(.5,.85),c,n)

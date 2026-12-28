@@ -57,7 +57,7 @@ function free23(x,z){
 }
 // Take the links of the coarse route net that would now run through a thing. Called once, after the net is unpacked.
 function clearNet23(){
- for(const t of tops23){
+ for(const t of tops23.concat(places23.baum.map(([x,z])=>({x,z,r:.83,lo:-1e9})))){
   if(t.lo>floorAt(t.x,t.z)+1.1)continue;
   const r=Math.ceil(((t.r||Math.hypot(t.a,t.b))+2.6)/2),ci=Math.round((t.x+396)/2),cj=Math.round((t.z+376)/2);
   for(let j=Math.max(0,cj-r);j<=Math.min(GH-1,cj+r);j++)for(let i=Math.max(0,ci-r);i<=Math.min(GW-1,ci+r);i++){
@@ -65,7 +65,7 @@ function clearNet23(){
    const a=cell13(n);
    for(let k=0;k<8;k++)if(edges14[n]&1<<k){
     const m=n+delta14[k],b=cell13(m);let shut=false;
-    for(let u=0;u<=1&&!shut;u+=1/16)shut=prop23(lerp(a.x,b.x,u),lerp(a.z,b.z,u),.06);
+    for(let u=0;u<=1&&!shut;u+=1/16){const x=lerp(a.x,b.x,u),z=lerp(a.z,b.z,u);shut=t.lo<-1e8?Math.hypot(x-t.x,z-t.z)<t.r+.06:prop23(x,z,.06)}
     if(shut){edges14[n]&=~(1<<k);edges14[m]&=~(1<<(k+4)%8)}
    }
   }

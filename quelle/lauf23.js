@@ -23,31 +23,42 @@ function tree23(x,z,reach,h){
  }
  return best
 }
-function grab23(t,auto=0){
- hero.trunk={t,ang:Math.atan2(hero.z-t.z,hero.x-t.x),auto,over:0,from:{x:hero.x,y:hero.y,z:hero.z},in:0};
+// `run` is the speed up the trunk that a run-up leaves. A cat adds it to its climb, a fox has nothing else.
+function grab23(t,auto=0,run=0){
+ hero.trunk={t,run,ang:Math.atan2(hero.z-t.z,hero.x-t.x),auto,over:0,from:{x:hero.x,y:hero.y,z:hero.z},in:0};
  hero.air=hero.climbing=true;hero.rest=hero.sneak=false;hero.mx=hero.mz=hero.vy=0;hero.top=null;jump=0;stopGuide();stopWalk22()
 }
 function drop23(){hero.trunk=null;hero.climbing=false;hero.launch=null}
+// How far the body is turned up along a trunk or ladder, 0 to 1. It eases in and out, on the way to a bough as well.
+// On the way to a ladder it walks upright until it stands at the foot.
+const steep24=()=>climb?climb.up:hero.climbing?hero.trunk?.over?1-hero.trunk.over:1:0;
+function tip24(dt){const to=steep24(),now=hero.up||0;hero.up=now+clamp(to-now,-7*dt,8*dt);hero.dip=Math.max(0,(hero.dip||0)-5*dt)}
+// A fox has no claws to hold on with. Without enough run-up it pushes off again.
+function slip24(){
+ const k=hero.trunk,dx=Math.cos(k.ang),dz=Math.sin(k.ang);drop23();hero.air=true;hero.mx=dx*3;hero.mz=dz*3;hero.vy=1.2;hero.paws=null;
+ tip('Zu wenig Schwung. Mit vollem Anlauf kommt Nigin auf den Baum.',2.4)
+}
 // Along a trunk: forward climbs, back climbs down, sideways goes round it. `auto` does it alone after one press.
 function trunkStep23(x,z,fast,dt){
  const k=hero.trunk,t=k.t,y0=floorAt(t.x+t.R*Math.cos(k.ang),t.z+t.R*Math.sin(k.ang)),was=[hero.x,hero.y,hero.z];
  if(k.over){
   // Swing from the trunk onto the bough.
-  k.over=Math.min(1,k.over+dt/.46);const u=k.over*k.over*(3-2*k.over),a=k.ang+wrap(t.a-k.ang)*u,r=lerp(t.R,1.42,u);
+  k.over=Math.min(1,k.over+dt/.46);const u=k.over*k.over*(3-2*k.over),a=k.ang+wrap(t.a-k.ang)*u,r=lerp(k.from.r,1.42,u);
   hero.x=t.x+r*Math.cos(a);hero.z=t.z+r*Math.sin(a);hero.y=lerp(k.from.y,t.y,u)+.25*Math.sin(pi*u);
   hero.h=wrap(k.from.h+wrap(Math.atan2(Math.cos(t.a),-Math.sin(t.a))-k.from.h)*u);hero.speed=2;hero.phase=(hero.phase+dt*9)%TAU;
-  if(k.over>=1){drop23();hero.air=false;hero.y=t.y;hero.top=t.top;hero.speed=hero.vx=hero.vz=0;tip('Oben auf dem Ast · '+hint18('e')+' klettert hinunter, «Sprung» springt ab.',2.6)}
+  if(k.over>=1){drop23();hero.air=false;hero.y=t.y;hero.top=t.top;hero.speed=hero.vx=hero.vz=0;tip('Oben auf dem Ast · '+press24('e','Abstieg')+(isCat?' klettert hinunter, «Sprung» springt ab.':' springt hinunter.'),2.6)}
   return
  }
  if(jump>0){leapOff23(x,z);return}
  if(Math.hypot(x,z)>.3)k.auto=0;
- const up=k.auto||clamp(z,-1,1),side=k.auto?0:x*Math.sign(Math.sin(yaw-k.ang)||1),rate=fast?4.6:3;
+ const fox=!isCat,up=fox?1:k.auto||clamp(z,-1,1),side=fox?0:k.auto?0:x*Math.sign(Math.sin(yaw-k.ang)||1),rate=fast?4.6:3;
  k.in=Math.min(1,k.in+dt/.16);k.ang=wrap(k.ang+side*dt*2.4);
- hero.y=clamp(hero.y+up*rate*dt,y0-.01,t.y-.55);
+ k.run=Math.max(0,k.run-(fox?9.5:13)*dt);if(fox&&k.run<.5){slip24();return}
+ hero.y=clamp(hero.y+(fox?k.run:up>0?Math.max(up*rate,k.run):up*rate)*dt,Math.min(y0-.01,hero.y+6*dt),Math.max(t.y-.55,hero.y-6*dt));
  const X=t.x+t.R*Math.cos(k.ang),Z=t.z+t.R*Math.sin(k.ang);
- hero.x=lerp(k.from.x,X,k.in);hero.z=lerp(k.from.z,Z,k.in);hero.h=Math.atan2(-Math.cos(k.ang),Math.sin(k.ang));
+ hero.x=lerp(k.from.x,X,k.in);hero.z=lerp(k.from.z,Z,k.in);hero.h=wrap(hero.h+clamp(wrap(Math.atan2(-Math.cos(k.ang),Math.sin(k.ang))-hero.h),-16*dt,16*dt));
  hero.speed=Math.hypot(hero.x-was[0],hero.y-was[1],hero.z-was[2])/dt;hero.phase=(hero.phase+dt*5.6*Math.min(3,hero.speed))%TAU;hero.vx=hero.vz=0;
- if(up>0&&hero.y>=t.y-.551){k.over=1e-6;k.from={x:hero.x,y:hero.y,z:hero.z,h:hero.h}}
+ if(up>0&&hero.y>=t.y-.551){k.over=1e-6;k.from={y:hero.y,h:hero.h,r:Math.hypot(hero.x-t.x,hero.z-t.z)}}
  else if(up<0&&hero.y<=y0+.02){drop23();hero.air=false;hero.y=floorAt(hero.x,hero.z);hero.speed=0}
 }
 // Push off from the trunk, towards the stick or straight away from it.
@@ -59,7 +70,12 @@ function leapOff23(x,z){
 // From a bough back to the trunk, head up.
 function descend23(){
  const t=climbs23.find(t=>t.top===hero.top);if(!t)return false;
- grab23(t,-1);hero.trunk.ang=t.a;hero.trunk.in=0;hero.y=t.y-.56;return true
+ // Foxes do not climb down head first, they jump: sideways off the bough, where the ground is free.
+ if(!isCat){
+  const free=s=>{for(let q=.8;q<2.6;q+=.4)if(!valid(hero.x-s*q*Math.sin(t.a),hero.z+s*q*Math.cos(t.a),.05))return q;return 3},s=free(1)>=free(-1)?1:-1;
+  hero.top=null;hero.air=true;hero.vy=2.6;hero.mx=-s*4.6*Math.sin(t.a);hero.mz=s*4.6*Math.cos(t.a);hero.paws=null;return true
+ }
+ grab23(t,-1);hero.trunk.ang=t.a;return true
 }
 // Everything between two ticks: slide along what blocks, pull up onto what can be reached, land, fall.
 function move(p,dx,dz,dt){
@@ -105,17 +121,20 @@ function move(p,dx,dz,dt){
  if(p.y-y>(p.top||top?.r?.24:.1)+.75*Math.hypot(p.x-x,p.z-z))p.air=true;
  if(p.air){
   p.vy-=(p.vy>0?UP23:DOWN23)*dt;p.y+=p.vy*dt;
-  if(p.y<=y&&p.vy<=0){p.air=false;p.y=y;p.fell=-p.vy;p.vy=0;p.top=top;p.coy=0}else p.top=null
+  if(p.y<=y&&p.vy<=0){p.air=false;p.y=y;p.fell=-p.vy;p.dip=clamp((p.fell-5)/7,0,1);p.vy=0;p.top=top;p.coy=0}else{p.top=null;
+   // Jumping uphill the ground may rise faster than the leap: it carries the animal, which never sinks in.
+   if(p.y<y)p.y=y}
  }else{p.y=y;p.top=top}
 }
-// Something is in the way. A cat holds on to trees, both animals pull themselves up what is within reach,
+// Something is in the way. A cat holds on to trees, a fox at a sprint runs up the trunk, both animals pull themselves up what is within reach,
 // and at a sprint they take a low obstacle in their stride.
 function blocked23(p,ux,uz,dt){
  const want=Math.hypot(p.mx,p.mz),w=wall23(p.x+ux*.34,p.z+uz*.34,p.y,.06),log=logAt(p.x+ux*.3,p.z+uz*.3);
- if(isCat&&(p.air||want>6.5)&&!climb){
+ if((isCat&&p.air||want>6.5)&&!climb){
   const t=tree23(p.x,p.z,.16);
-  if(t&&(t.x-p.x)*ux+(t.z-p.z)*uz>.72*t.R){grab23(t,want>6.5&&!p.air?1:0);return}
+  if(t&&(t.x-p.x)*ux+(t.z-p.z)*uz>.72*t.R){grab23(t,want>6.5&&(!p.air||!isCat)?1:0,want>6.5?.92*want+.3*Math.max(0,p.vy):0);buzz23(12);return}
  }
+ if(!isCat&&want>2&&!p.air&&!taught23.tree&&tree23(p.x,p.z,.16)){taught23.tree=true;tip('Mit vollem Anlauf rennt Nigin den Stamm hinauf.',2.6)}
  if(p.air&&w&&w.y>p.y&&w.y-p.y<=(isCat?.95:.72)&&want>.5){p.vy=Math.max(p.vy,Math.sqrt(2*UP23*(w.y-p.y+.13)));p.pull=true;return}
  p.mx=p.vx;p.mz=p.vz
 }

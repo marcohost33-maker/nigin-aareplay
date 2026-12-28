@@ -107,7 +107,7 @@ function leanBody19(p){
  const side=(s,z)=>sole23(p.x+(s*Math.cos(p.h)-z*Math.sin(p.h))*g.sc,p.z+(s*Math.sin(p.h)+z*Math.cos(p.h))*g.sc),w=g.half;
  const over21=flat?0:(side(w,g.front)+side(w,g.hind)-side(-w,g.front)-side(-w,g.hind))/(4*w*g.sc),bank=clamp(.5*Math.atan(over21),-.35,.35);
  // Crouch: fully when sneaking (and for the resting fox), growing from 17 to 35 degrees of slope otherwise. Never a jump of the trunk.
- const low=Math.max(p.sneak?g.crouch:0,p.rest?g.lie:0,g.crouch*clamp((Math.hypot(rise,over21)-.3)/.4,0,1)),was=p.low??low;
+ const low=Math.max(p.sneak?g.crouch:0,.9*g.crouch*(p.dip||0),p.rest?g.lie:0,g.crouch*clamp((Math.hypot(rise,over21)-.3)/.4,0,1)),was=p.low??low;
  p.low=was+clamp(low-was,-.15*g.crouch,.15*g.crouch);
  const ease=(now,to)=>{now=(now||0)+clamp((to-(now||0))*.2,-.05,.05);return Math.abs(now)<1e-4?0:now};
  // Set down somewhere new, for instance by loading a game: lie to the slope at once.

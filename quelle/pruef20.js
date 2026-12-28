@@ -49,8 +49,9 @@ function shown20(){
  q.work.push(now-t.start);
  const ms=now-t.since;
  if(q.size!==w+' × '+h||q.used!==renderStatus()){end20('Bildgrösse oder Grafikmodus hat sich geändert.');return}
- // Slow devices get up to twelve seconds for five pictures. Three are the least a median is given for; the text names the count.
- if(q.work.length<5?ms<12000:ms<1800*span20||q.work.length<12&&ms<4000*span20)return;
+ // Slow devices get up to twelve seconds for five pictures. Three are the least a median is given for, so three are always
+ // taken, however long they need; the text names the count.
+ if(q.work.length<3||(q.work.length<5?ms<12000:ms<1800*span20||q.work.length<12&&ms<4000*span20))return;
  if(++t.at<t.list.length)place20();else end20('')
 }
 function end20(broken){
@@ -65,7 +66,7 @@ function end20(broken){
 function report20(t,broken){
  const rows=t.list.filter(q=>q.work.length>=3).map(q=>{const a=q.work.slice().sort((x,y)=>x-y);return {...q,n:a.length,mid:percentile(a,.5),slow:percentile(a,.95)}});
  const gaps=t.gaps.sort((a,b)=>a-b),beat=gaps.length>8?percentile(gaps,.5):0;
- const lines=['Aareplay R23 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
+ const lines=['Aareplay @STAND@ · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
  lines.push(beat?'Bildschirm rund '+Math.round(1000/beat)+' Bilder pro Sekunde':'Bildschirmtakt nicht gemessen','Zeit bis zum fertigen Bild in ms, Median / 95 % der Bilder (Anzahl)');
  for(const [mode,name] of modes20){
   const own=t.list.filter(q=>q.mode===mode);if(!own.length)continue;

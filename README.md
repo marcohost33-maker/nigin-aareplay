@@ -1,17 +1,19 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R23.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R23 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R24.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R24 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
 
-Sei **Nigin**, der Fuchs, oder **Digi Cat**, die Katze, und streife frei durch eine kleine 3D-Welt am Aareufer. Beide sprinten über die Wiesen, springen auf Strohballen, Felsen und Holzstapel und haschen nach Schmetterlingen. Digi Cat klettert auf Bäume, Nigin liest Spuren. Sechs Hunde streifen umher, vor ihnen versteckst du dich im Busch oder rettest dich nach oben. Dazu gibt es acht Orte auf der Flusskarte und, wenn du magst, sechs Uferzeichen zum Aufspüren. Einen Zwang gibt es nicht: Du kannst die Hunde zähmen oder abstellen und einfach spazieren.
+Sei **Nigin**, der Fuchs, oder **Digi Cat**, die Katze, und streife frei durch eine kleine 3D-Welt am Aareufer. Beide sprinten über die Wiesen, springen auf Strohballen, Felsen und Holzstapel und haschen nach Schmetterlingen. Digi Cat klettert auf Bäume, Nigin rennt sie mit Anlauf hinauf und liest Spuren. Sechs Hunde streifen umher. Sie sind schneller als du: Versteck dich im Busch, rette dich nach oben oder schlag im letzten Moment einen Haken. Dazu gibt es acht Orte auf der Flusskarte und, wenn du magst, sechs Uferzeichen zum Aufspüren. Einen Zwang gibt es nicht: Du kannst die Hunde zähmen oder abstellen und einfach spazieren.
+
+<p align="center"><img src="docs/jagd.jpg" width="720" alt="Bildschirmfoto aus Aareplay: Nigin rennt über die Wiese nach links, dicht dahinter der Hund Bäri mit einem roten Ausrufezeichen über dem Kopf. Oben rechts meldet die Anzeige: Bäri jagt dich."></p>
 
 <p align="center"><img src="docs/versteck.jpg" width="720" alt="Bildschirmfoto aus Aareplay: Digi Cat, eine getigerte Katze, duckt sich in einem Busch, dessen Laub über ihr durchscheinend ist. Dahinter steht ein Hund auf der Wiese. Oben rechts meldet die Anzeige: Bäri sucht dich, versteckt."></p>
 
-<p align="center"><img src="docs/klettern.jpg" width="720" alt="Bildschirmfoto aus Aareplay: Digi Cat klettert mit allen vier Pfoten am Stamm eines Baums hoch, der Schwanz hängt herab. Links ein Holzstapel, dahinter Häuser und Strohballen."></p>
+<p align="center"><img src="docs/anlauf.jpg" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin läuft senkrecht einen Baumstamm hinauf, die Vorderpfoten an der Rinde, der Schwanz hängt herab. Links am Stamm steht ein kräftiger Ast ab."></p>
 
-*English summary:* Roam a small 3D river landscape as Nigin the fox or as Digi Cat. Both sprint, jump onto rocks and hay bales and chase butterflies; the cat climbs trees, the fox follows tracks. Six dogs roam the valley, so hide in a bush or get up high, or switch them off. A river map shows eight places and six optional trail signs. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German.
+*English summary:* Roam a small 3D river landscape as Nigin the fox or as Digi Cat. Both sprint, jump onto rocks and hay bales and chase butterflies; the cat climbs trees, the fox runs up them with a run-up and follows tracks. Six dogs roam the valley and outrun you, so hide in a bush, get up high or dodge at the last moment, or switch them off. A river map shows eight places and six optional trail signs. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German.
 
 ## So startest du
 
@@ -28,7 +30,7 @@ Sei **Nigin**, der Fuchs, oder **Digi Cat**, die Katze, und streife frei durch e
 | Von selbst weiterlaufen, anhalten | **B** | mit *Einrasten*: Steuerfeld loslassen, antippen | Steuerkreuz unten |
 | Umsehen | **Pfeiltasten** | Maus ziehen; rechtes Steuerfeld | rechter Stick |
 | Springen, nach Faltern haschen (länger halten: höher) | **Leertaste** | *Sprung* oder *Haschen* | A |
-| Fähigkeit: Spur lesen (Nigin), auf den Baum oder Hochsitz klettern und wieder hinunter (Digi Cat) | **E** | *Spur* oder *Klettern* | B |
+| Fähigkeit: Spur lesen (Nigin), auf den Baum oder Hochsitz klettern (Digi Cat); vom Ast wieder hinunter (beide) | **E** | *Spur*, *Klettern* oder *Abstieg* | B |
 | Tier wechseln (nur am Boden) | **X** | Tierbild oben links | Select |
 | Flusskarte | **M** | *Flusskarte* | – |
 | Richtung zum Ziel zeigen / dem Weg folgen | **Q** / **G** | *Spüren* / *Folgen* (sobald ein Ziel gesetzt ist) | X / Steuerkreuz oben |
@@ -50,27 +52,28 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 
 - **Tempo:** Gehen 4 m/s, Sprint 11 m/s. Bis zum goldenen Ring des Steuerfelds gehst du, darüber wird es immer schneller, das Höchste liegt ganz aussen.
 - **Hinauf:** Beide Tiere springen auf Strohballen, Felsen, Holzstapel, Kisten, Tische, Mauern und Stämme und ziehen sich an Kanten hoch. Im Sprint nehmen sie niedrige Hindernisse von selbst.
-- **Bäume:** Digi Cat klettert mit **E** oder hält sich im Sprung und im Sprint selbst am Stamm fest. *Vor* und *Zurück* klettern, die Seiten führen um den Stamm, *Sprung* stösst sich ab. Oben trägt ein Ast.
-- **Hunde:** Sie sehen, was vor ihnen liegt, und hören schnelle Schritte und den Ruf. Erst werden sie aufmerksam, dann suchen oder jagen sie. Im Busch und oben bist du sicher. Hohes Gras hilft nur, wenn dich keiner hineingehen sah. Auch ein Sprint hängt sie meist ab. Erwischt dich einer, schleckt er dich ab, mehr passiert nicht.
+- **Bäume:** Digi Cat klettert mit **E** oder hält sich im Sprung und im Sprint selbst am Stamm fest. *Vor* und *Zurück* klettern, die Seiten führen um den Stamm, *Sprung* stösst sich ab. Nigin hat keine Kletterkrallen und braucht Schwung: Ab etwa vier Metern Anlauf im Sprint rennt der Fuchs den Stamm hinauf, mit weniger stösst er sich wieder ab. Oben trägt beide ein Ast. Hinunter klettert Digi Cat, Nigin springt.
+- **Hunde:** Sie sehen, was vor ihnen liegt, und hören schnelle Schritte und den Ruf. Erst werden sie aufmerksam, dann suchen oder jagen sie. Vor der Jagd starren sie dich eine halbe Sekunde an, dann sind sie rund sieben Sekunden lang schneller als du. Einfach davonrennen genügt also nicht. Im Busch, auf Ballen, Fels oder Baum bist du sicher. Hohes Gras hilft nur, wenn dich keiner hineingehen sah. Erwischt dich einer, schleckt er dich ab, mehr passiert nicht.
+- **Haken schlagen:** Im vollen Lauf kann ein Hund nur weite Bögen rennen. Lass ihn auf fünf bis sechs Meter herankommen und bieg dann scharf ab: Er schiesst vorbei und muss bremsen. Zu früh schneidet er dir den Weg ab, zu spät hat er dich.
 - **Schmetterlinge:** Heisst der Sprungknopf *Haschen*, ist ein Falter in Reichweite. Gefangene fliegen mit, bis du sie in ein Versteck oder nach oben bringst; dann stehen sie im *Falterbuch* (sechs Arten, *Uferpause → Spielstand*). Erwischt dich vorher ein Hund, entwischen bis zu zwei.
-- **In Ruhe spazieren:** *Uferpause → Bild & Ton → Hunde* stellt sie auf *Zahm* oder *Keine*.
+- **In Ruhe spazieren:** *Uferpause → Bild & Ton → Hunde* stellt sie auf *Gemütlich* (langsamer als dein Sprint), *Zahm* (jagen nie) oder *Keine*.
 
 ## Barrierefreiheit
 
-- **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, startet das Spiel mit ausgeschaltetem Wind. Er lässt sich unter *Bild & Ton* auch jederzeit umschalten.
+- **Reduzierte Bewegung:** Meldet das System „Bewegung reduzieren“, startet das Spiel mit ausgeschaltetem Wind und ohne Staub unter den Pfoten. Der Wind lässt sich unter *Bild & Ton* auch jederzeit umschalten.
 - **Grosse Schrift:** *Uferpause → Bild & Ton → Grosse Schrift* verdoppelt die Schrift im Menü.
 - **Tastatur:** Laufen, Karte und Menü gehen ohne Maus; angewählte Knöpfe zeigen einen deutlichen Rahmen. Die Spieltasten sind frei belegbar.
 - **Gamepad:** Alle Knöpfe ausser Start sind frei belegbar, die Sticks tauschbar. Menü und Karte lassen sich ganz mit dem Gamepad bedienen, der Fokus ist deutlich umrandet.
 - **Hoher Kontrast:** Gewählte Reiter und eingeschaltete Knöpfe bleiben im Kontrastmodus des Systems erkennbar.
 - **Kamera:** drei Geschwindigkeiten, senkrechte Achse umkehrbar. Bei reduzierter Bewegung bleibt das Blickfeld im Sprint gleich.
-- **Ohne Zeitdruck:** Hunde lassen sich zähmen oder abstellen, die Vibration ist abschaltbar.
+- **Ohne Zeitdruck:** Hunde lassen sich verlangsamen, zähmen oder abstellen, die Vibration ist abschaltbar.
 - **Ohne Dauerdruck und mit einer Hand:** Laufen und Sprinten gehen mit einzelnen Drücken, an Tastatur, Gamepad und Steuerfeld. Beim Weiterlaufen lenkt ein einziger Daumen, und die Steuerfelder lassen sich tauschen.
 - **Noch nicht:** Umsehen braucht weiterhin eine gehaltene Taste, einen Stick oder einen Finger.
 
 ## Was es ist und was (noch) nicht
 
 - Die Landschaft ist an die Aare angelehnt, aber frei modelliert. Es sind keine Geodaten, Fotos oder fremden Bilder eingebaut.
-- **Keine Gerätetests:** R23 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt; die automatische Auflösung ist an nachgebildeten Geräten erprobt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
+- **Keine Gerätetests:** R24 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt; die automatische Auflösung ist an nachgebildeten Geräten erprobt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
 - **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. Im schnellen Sprint fliegen beide Tiere länger: In 6 bis 11 % der Bilder berührt keine Pfote den Boden (R22: 2 bis 7 %).
 - **Hang:** Der Rumpf neigt sich in Laufrichtung zu drei Vierteln (am Steilhang fast ganz) und quer dazu zur Hälfte mit, den Rest gleichen die Beine aus. Ab etwa 17° ducken sich beide Tiere etwas. Die Pfoten legen sich an den Boden, bei Digi Cat bleibt am Steilhang ein Winkel von rund 10°. Vereinzelt berührt dort eine Katzenpfote beim Landen den Boden nicht, und eine tragende rückt in 5 von 1000 Takten um 10 bis 12 mm (R22: in einem von 1000). An einer senkrechten Stufe kann eine Sohle seitlich hineinragen.
 - **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Das gilt auch für Hecken und Blumen am Atelierhaus. Über Gelände steigt die Kamera hinweg. Dicht an Häusern verdecken Hausteile das Tier noch selten: in 2 von 12 000 zufälligen Lagen zu mehr als der Hälfte.
@@ -88,7 +91,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-a1c341c3ba5e47417a7255eef99e87589028b344c4bf91ba43a98f10cdad2cc1  NIGIN_Aareplay_R23.html
+be7e7890fb02d6d260c78e9360667fc4eaa69abcf18ecafa47b70d19898d67bf  NIGIN_Aareplay_R24.html
 ```
 
 ## Bauen und prüfen
@@ -97,15 +100,15 @@ Die Spieldatei entsteht aus den Quellen in `quelle/`. Der Bau braucht nur Python
 
 ```
 python quelle/build.py --pruefen          # Neubau ist Byte für Byte gleich, schreibt nichts
-node tools/pruefen.mjs                    # Content-Security-Policy und Prüfsumme
+node tools/pruefen.mjs                    # Content-Security-Policy, Prüfsumme und die Angaben in dieser Datei
 node --test "tests/module/test_*.mjs"     # Rechenmodule, ohne Browser
 node --test tests/browser.test.mjs        # Spieldatei im Browser (braucht die Pakete playwright und axe-core)
 node tests/gegenprobe.mjs                 # baut Fehler ein und prüft, ob die Browsertests sie finden
 ```
 
-- Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme.
+- Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme, auch hier und auf der Startseite. Der Stand (`R24`) steht nur in `quelle/build.py`; ändert er sich, gibt man der Spieldatei zuerst den neuen Namen.
 - `tests/module/test_schritt.mjs` lädt Schrittplaner und Sichtkorridor direkt aus `quelle/`, `test_tempo.mjs` ebenso die automatische Auflösung und lässt sie auf zwölf nachgebildeten Geräten je zehn Minuten laufen. Die übrigen Dateien in `tests/module/` sind herausgelöste Rechenmodule (Steuerfelder, Projektion, Wegsuche, Spielmodus). `kontakt.mjs` und `plant16.mjs` beschreiben zum Teil den älteren Schrittplaner bis R17. Sie prüfen Rechenregeln, nicht die Spieldatei.
-- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten, Springen, quer am Hang, an einer steilen Böschung und an zufälligen Orten samt Steilhang und Stufen, das Ausruhen, die Schrittfolge beim Schleichen, die Kamera im Gelände, am Hochsitz und am Atelierhaus, Gamepad im Spiel, im Menü (jedes Bedienelement auf drei Bildschirmgrössen erreichbar) und auf der Karte, die Belegung im Spielstand, das Tempo über den ganzen Weg des Steuerfelds, Sprünge auf jede Art von Ding, das Klettern an allen Bäumen, Hunde und Verstecke, Schmetterlinge und Falterbuch, die Rechenweise von Himmel und Boden, Weiterlaufen und Einrasten an Tastatur, Gamepad und Steuerfeld, die automatische Auflösung, *Gerät prüfen*, Barrieren nach WCAG A und AA mit axe-core, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
+- `tests/browser.test.mjs` prüft die Spieldatei selbst: Start in allen drei Grafikmodi, Tastatur und Umbelegung, Karte und Pause, Wege zwischen allen acht Orten, Pfoten beider Tiere beim Wenden, Halten, Springen, quer am Hang, an einer steilen Böschung und an zufälligen Orten samt Steilhang und Stufen, das Ausruhen, die Schrittfolge beim Schleichen, die Kamera im Gelände, am Hochsitz und am Atelierhaus, Gamepad im Spiel, im Menü (jedes Bedienelement auf drei Bildschirmgrössen erreichbar) und auf der Karte, die Belegung im Spielstand, das Tempo über den ganzen Weg des Steuerfelds, Sprünge auf jede Art von Ding, das Klettern an allen Bäumen, Nigins Anlauf, Bewegung ohne Ortssprung, Hunde, Verstecke und ob Davonrennen, Zuflucht und Haken so ausgehen wie unten angegeben, Staub, Schmetterlinge und Falterbuch, die Rechenweise von Himmel und Boden, Weiterlaufen und Einrasten an Tastatur, Gamepad und Steuerfeld, die automatische Auflösung, *Gerät prüfen*, Barrieren nach WCAG A und AA mit axe-core, die Bedienung auf vier Bildschirmgrössen in Maus- und Touch-Ansicht, auch mit 30 % grösserer Schrift und den Textabständen aus WCAG 2.2, 1.4.12, den Verlust der Grafik und den Hinweis ohne JavaScript. Jede Netzanfrage zählt als Fehler. `AARE_BROWSER=firefox` oder `webkit` wählt einen anderen Browser. Er läuft mit Software-Rendering und ersetzt keinen Test auf echten Geräten.
 - `tests/gegenprobe.mjs` prüft die Prüfungen. Jeder der eingebauten Fehler muss genau den Test rot machen, der ihn finden soll; Abstürze und Zeitüberschreitungen zählen nicht.
 - `node tests/messen.mjs gang wenden 420 444 fuchs`, dasselbe mit `steil`, `stufe` oder `alle` am Ende, `node tests/messen.mjs hang`, `node tests/messen.mjs garten 1200 1`, `node tests/messen.mjs flucht oben 1`, `node tests/messen.mjs gelaende 25` und `node tests/messen.mjs sicht` geben die Messwerte der folgenden Tabellen aus. Mit `AARE_FILE=<pfad>` messen sie auch eine ältere Fassung. Ist dabei die Zahl `bahn` gleich, laufen beide Fassungen denselben Weg und unterscheiden sich nur im Bild.
 
@@ -129,17 +132,24 @@ Der Preis steht in der vierten Spalte: Wo die Grafik bremst, wird das Bild unsch
 
 ### Flucht vor den Hunden
 
-Ein einfacher Spieler, von einem Programm gesteuert, trifft je 96-mal auf einen Hund, der ihn aus 9 bis 18 m sieht. Eine halbe Sekunde nach dem Beginn der Jagd läuft er los und ändert seinen Plan nicht mehr (`node tests/messen.mjs flucht busch 1`, Folgen 1 und 2).
+Ein einfacher Spieler, von einem Programm gesteuert, trifft je 96-mal auf einen Hund, der ihn aus 9 bis 18 m sieht. Eine halbe Sekunde nach dem Beginn der Jagd läuft er los und ändert seinen Plan nicht mehr (`node tests/messen.mjs flucht busch 1`, Folgen 1 und 2). Der Rest auf 96 wurde gar nicht erst gejagt.
 
-| Reaktion | entkommen | erwischt | gar nicht gejagt |
-|---|---|---|---|
-| nur wegrennen | 84 | 2 | 10 |
-| auf Ballen, Fels oder Holz | 80 | 5 | 11 |
-| Digi Cat auf den nächsten Baum | 76 | 11 | 9 |
-| in Busch oder hohes Gras | 71 | 12 | 13 |
-| gehen, ohne zu sprinten | 28 | 56 | 12 |
+| Reaktion | R23 entkommen / erwischt | R24 entkommen / erwischt |
+|---|---|---|
+| geradeaus wegrennen | 85 / 0 | 6 / 78 |
+| in den nächsten Busch | 80 / 3 | 78 / 3 |
+| auf Ballen, Fels oder Holz | 80 / 5 | 77 / 9 |
+| Digi Cat auf den nächsten Baum | 76 / 11 | 75 / 7 |
+| Nigin mit Anlauf auf den nächsten Baum | nicht möglich | 72 / 8 |
+| Haken schlagen, sobald der Hund auf 6 m heran ist | 82 / 4 | 67 / 17 |
+| in hohes Gras, obwohl der Hund es sieht | 57 / 28 | 28 / 55 |
+| gehen, ohne zu sprinten | 29 / 55 | 27 / 56 |
 
-### Messwerte R20 bis R23
+In R23 war das Versteck überflüssig, weil jede Flucht gelang. Der Spieler im Programm trifft den Moment für den Haken genauer als ein Mensch; wer erst bei 3,6 m abbiegt, wird fast immer erwischt.
+
+### Messwerte R20 bis R24
+
+R24 ändert an Pfoten, Kamera und Hang nichts, die Tiere ducken sich nur nach einer harten Landung kurz.
 
 R22 änderte an Gang, Pfoten und Kamera nichts. R23 läuft andere Wege, weil die Tiere schneller sind. Auf denselben Zufallsfolgen (Steilhang, Stufen, ganze Welt; zusammen 72 000 Takte beider Tiere) liegt eine tragende Pfote in 2 von rund 104 000 Fällen mehr als 15 mm neben dem Boden, beide Male an derselben Mauerkante. Die Kamera im Gelände, der Garten und die Neigung am Hang bleiben bei den Werten unten.
 
@@ -166,12 +176,12 @@ Auf den sechs Feldern von eben bis steil (Folgen 420 bis 443, je Zeile 3600 Takt
 | Neigung des Rumpfs bei 25 bis 45° Steigung | 18° und 17° | 18° und 18° |
 | grösste Höhe tragender Katzenpfoten auf der Talseite, 25 bis 45° | 38 mm | 6 mm |
 
-| Garten am Atelierhaus (1200 zufällige Lagen) | R19 | R20 bis R23 |
+| Garten am Atelierhaus (1200 zufällige Lagen) | R19 | R20 bis R24 |
 |---|---|---|
 | Fuchs zu mehr als der Hälfte verdeckt | 58 | 0 |
 | davon ganz oder fast ganz | 36 | 0 |
 
-| Kamera im Gelände (24 528 Einstellungen) | R18 | R19 bis R23 |
+| Kamera im Gelände (24 528 Einstellungen) | R18 | R19 bis R24 |
 |---|---|---|
 | Auge im Boden oder weniger als 12 cm darüber | 242 | 0 |
 | Gelände verdeckt die Rumpfmitte | 230 | 3 |
@@ -179,7 +189,7 @@ Auf den sechs Feldern von eben bis steil (Folgen 420 bis 443, je Zeile 3600 Takt
 
 Am Hochsitz ist Digi Cat in allen 1152 geprüften Einstellungen zu sehen, im Mittel zu 91, 93 und 95 % (R17: in 880 ganz oder fast ganz verdeckt).
 
-R23 zeichnet mit Software-Rendering so schnell wie R22, die Unterschiede von zwei Durchgängen liegen in der Messstreuung (Leicht 211 → 214 und 224 → 223 ms, Detail 280 → 290 und 315 → 283 ms, CPU 38 → 39 und 28 → 33 ms). R21 zeichnet so schnell wie R20 (Median am Atelierhaus und auf dem Kiesweg: Leicht 176 → 174 ms, Detail 236 → 231 ms, CPU 30 → 27 ms), und R20 so schnell wie R19. Am Boden lag R19 bei R17 (höchstens 5 % Unterschied). Am Hochsitz rechnen die leichte Ansicht rund ein Viertel und die CPU-Ansicht rund ein Drittel länger als R17. Ein Versuch ohne Sichtkorridor zeigt, dass dieser davon nur 1 ms von 7 ms in der CPU-Ansicht ausmacht. Der Rest entsteht, weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
+R24 zeichnet mit Software-Rendering so schnell wie R23 (Leicht 164 → 159 ms, Detail 230 → 231 ms, CPU 26 → 25 ms). R23 zeichnet so schnell wie R22, die Unterschiede von zwei Durchgängen liegen in der Messstreuung (Leicht 211 → 214 und 224 → 223 ms, Detail 280 → 290 und 315 → 283 ms, CPU 38 → 39 und 28 → 33 ms). R21 zeichnet so schnell wie R20 (Median am Atelierhaus und auf dem Kiesweg: Leicht 176 → 174 ms, Detail 236 → 231 ms, CPU 30 → 27 ms), und R20 so schnell wie R19. Am Boden lag R19 bei R17 (höchstens 5 % Unterschied). Am Hochsitz rechnen die leichte Ansicht rund ein Viertel und die CPU-Ansicht rund ein Drittel länger als R17. Ein Versuch ohne Sichtkorridor zeigt, dass dieser davon nur 1 ms von 7 ms in der CPU-Ansicht ausmacht. Der Rest entsteht, weil dort jetzt die Landschaft statt nahem Laub im Bild ist.
 
 Was sich je Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 

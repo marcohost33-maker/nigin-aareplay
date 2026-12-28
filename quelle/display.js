@@ -29,7 +29,7 @@ $('apClearTime').onclick=resetTimes;
 $('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
 function downloadTimes(r,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,r.fullIntervalsMs?0:2)],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download='Aareplay_R23_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ a.href=url;a.download='Aareplay_@STAND@_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
 /*MINUTE10*/
 /*PRUEF20*/

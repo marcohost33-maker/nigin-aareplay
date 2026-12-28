@@ -55,7 +55,7 @@
 <section class="sheet" id="sheet2" tabindex="0" role="tabpanel" aria-labelledby="tab2" hidden><h2>Darstellung</h2>
 <div class="apSettings"><label>Grafikmodus<select id="apRenderer"><option value="auto">Automatisch</option><option value="full">WebGL · Detail</option><option value="light">WebGL · Leicht</option><option value="cpu">CPU · Direkt</option></select></label><div id="apRenderInfo" role="status"></div></div>
 <div class="apSettings"><label>Auflösung<select id="apRes"><option value="auto" selected>Automatisch</option><option value=".72">Sparsam</option><option value="1">Normal</option><option value="1.25">Hoch</option><option value="1.65">Ultra</option></select></label><label>Licht<select id="apSun"><option>Tag</option><option>Abend</option><option>Dämmerung</option></select></label>
-<label>Hunde<select id="hunde23"><option value="wach" selected>Wachsam</option><option value="zahm">Zahm</option><option value="keine">Keine</option></select></label>
+<label>Hunde<select id="hunde23"><option value="wach" selected>Wachsam</option><option value="sanft">Gemütlich</option><option value="zahm">Zahm</option><option value="keine">Keine</option></select></label>
 <button id="apAudio" aria-label="Ton" aria-pressed="true">Ton an</button><button id="apMotion" aria-label="Wind">Wind an</button><button id="apFS" aria-pressed="false">Vollbild</button><button id="apTouch" aria-label="Touch">Touch</button><button id="summ23" aria-label="Vibration">Vibration an</button><button id="apType" aria-pressed="false">Grosse Schrift</button></div>
 <p>Kein Ton am iPhone? Der Stummschalter am Gerät schaltet auch das Spiel stumm.</p>
 <p id="apPerf"></p>

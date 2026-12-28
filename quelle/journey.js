@@ -56,9 +56,9 @@ function journey(){
   item.append(status,name,dots);box.append(item)
  }
  label('progress',stage+' / 6 Zeichen');label('bonus',logsCleared.size+' / 3');
- if(!quest13&&!waypoint)label('apStory',pin13?'Dein Ziel ist '+pin13.area+'. Mit '+hint18('g')+' oder «Folgen» gehst du dorthin.':'Du kannst mit beiden Tieren überall an Land laufen. Über die zwei Stege kommst du ans andere Ufer. Auf der Flusskarte kannst du freiwillig die Uferzeichen starten.');
+ if(!quest13&&!waypoint)label('apStory',pin13?'Dein Ziel ist '+pin13.area+'. Mit '+press24('g','Folgen')+' gehst du dorthin.':'Du kannst mit beiden Tieren überall an Land laufen. Über die zwei Stege kommst du ans andere Ufer. Auf der Flusskarte kannst du freiwillig die Uferzeichen starten.');
  else if(waypoint)label('apStory','Zusatzroute zu Stamm '+(waypoint.bonus+1)+'. Mit «Folgen» weitergehen oder unten die Route beenden.');
- else if(stage<6)label('apStory',hero.perch?'Mit '+hint18('e')+' absteigen, dann zu Nigin wechseln.':jobs[stage].cat?'Mit Digi Cat zur Leiter gehen und mit '+hint18('e')+' hochklettern.':'Nigin nimmt am goldenen Zeichen die Fährte auf. '+hint18('g')+' führt dich dorthin.')
+ else if(stage<6)label('apStory',hero.perch?'Mit '+press24('e','Abstieg')+' absteigen, dann zu Nigin wechseln.':jobs[stage].cat?'Mit Digi Cat zur Leiter gehen und mit '+press24('e','Klettern')+' hochklettern.':'Nigin nimmt am goldenen Zeichen die Fährte auf. '+press24('g','Folgen')+' führt dich dorthin.')
  else label('apStory','Alle Uferzeichen gefunden. '+(logsCleared.size===3?'Auch die drei Stammsprünge sind geschafft.':'Für die Zusatzaufgabe kannst du jetzt frei zurücklaufen.'))
 }
 function rasterInfo(){
