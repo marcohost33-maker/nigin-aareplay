@@ -184,23 +184,24 @@ function bedienbar() {
   }
   return {zahl: alle.length, aus};
 }
-// Jede Groesse in Maus- und Touch-Ansicht, je einmal normal und einmal mit 30 % groesserer Schrift samt den Textabstaenden
-// aus WCAG 2.2, 1.4.12 (Zeile 1,5, Zeichen 0,12 em, Wort 0,16 em) und breiter Festbreitenschrift. So haengt das Ergebnis
-// nicht davon ab, wie breit die Systemschrift des Rechners gerade ist.
+// Jede Groesse in Maus- und Touch-Ansicht: normal, mit "Grosse Schrift" aus dem Menue und mit 30 % groesserer Schrift.
+// Die beiden letzten bekommen dazu die Textabstaende aus WCAG 2.2, 1.4.12 (Zeile 1,5, Zeichen 0,12 em, Wort 0,16 em) und eine
+// breite Festbreitenschrift. So haengt das Ergebnis nicht davon ab, wie breit die Systemschrift des Rechners gerade ist.
 test('Bedienung passt auf kleine und grosse Bildschirme, auch mit grosser und weit gesetzter Schrift', opt, async () => {
-  await Promise.all([[320, 568], [390, 844], [844, 390], [1280, 720]].map(async ([width, height]) => { for (const touch of [false, true]) for (const weit of [false, true]) {
-    const {page, problems, close} = await open({viewport: {width, height}}), ort = `${width}x${height} ${touch ? 'Touch' : 'Maus'}${weit ? ' weit' : ''} `;
-    await page.evaluate(([touch, weit]) => {
+  await Promise.all([[320, 568], [390, 844], [844, 390], [1280, 720]].map(async ([width, height]) => { for (const touch of [false, true]) for (const schrift of ['', 'gross', 'weit']) {
+    const {page, problems, close} = await open({viewport: {width, height}}), ort = `${width}x${height} ${touch ? 'Touch' : 'Maus'}${schrift && ' ' + schrift} `;
+    await page.evaluate(([touch, schrift]) => {
       const hud = document.querySelector('#apHud'); frame(); if (hud.classList.contains('touch') !== touch) document.querySelector('#apTouch').click(); frame();
       if (hud.classList.contains('touch') !== touch) throw Error('Ansicht nicht umgestellt');
+      if (schrift === 'gross') { document.querySelector('#apType').click(); frame(); if (!document.documentElement.classList.contains('readable')) throw Error('Schrift nicht umgestellt'); }
       const alle = [...document.querySelectorAll('#apHud *, #apDialog *')], mass = alle.map(e => parseFloat(getComputedStyle(e).fontSize));
-      if (weit) alle.forEach((e, i) => { e.style.fontFamily = 'monospace'; e.style.fontSize = mass[i] * 1.3 + 'px'; e.style.lineHeight = 1.5; e.style.letterSpacing = '.12em'; e.style.wordSpacing = '.16em'; });
-    }, [touch, weit]);
+      if (schrift) alle.forEach((e, i) => { e.style.fontFamily = 'monospace'; e.style.fontSize = mass[i] * (schrift === 'weit' ? 1.3 : 1) + 'px'; e.style.lineHeight = 1.5; e.style.letterSpacing = '.12em'; e.style.wordSpacing = '.16em'; });
+    }, [touch, schrift]);
     const pruefe = async wo => { const r = await page.evaluate(bedienbar); assert.ok(r.zahl > 3, ort + wo); assert.deepEqual(r.aus, [], ort + wo); };
     await pruefe('Spiel'); await page.evaluate(() => qa.act('p'));
     for (const i of [0, 1, 2]) { await page.evaluate(i => { document.querySelector('#tab' + i).click(); document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; }); }, i); await pruefe('Reiter ' + i); }
     await page.evaluate(() => { document.querySelector('#apGo').click(); qa.act('m'); }); await pruefe('Karte');
-    if (width === 390 && touch && !weit) {
+    if (width === 390 && touch && !schrift) {
       // Gegenprobe: die Pruefung muss eingebaute Fehler auch melden.
       const r = await page.evaluate(() => { document.querySelector('dialog[open]').close(); }).then(() => page.evaluate(() => {
         const k = document.querySelectorAll('#apHud [data-ap]'); for (const e of k) e.style.transition = 'none';

@@ -68,7 +68,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-58d2e49d01db63d19776cdb71212a97a181c6c4562cef0830b95d3d95f0c2cc7  NIGIN_Aareplay_R19.html
+a6e5842ed789df602daa37678a2d878d43cfca059bc239ee0541f2187dd48d08  NIGIN_Aareplay_R19.html
 ```
 
 ## Bauen und prüfen
