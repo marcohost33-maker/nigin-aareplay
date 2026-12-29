@@ -25,6 +25,13 @@ function trace12(){
  p.textContent='Spitze '+t.all.maxMs.toFixed(1)+' ms. Balken relativ zur langsamsten Minute.'+(t.all.cpu?' CPU-Szene im Mittel '+t.all.meanCPU[2].toFixed(1)+' ms.':'');
  el.append(p)
 }
+// Elapsed target and sample coverage are independent.
+function quality29(raw,done,blocks){
+ let over34=0,over50=0,late=0;
+ for(const ms of raw){if(ms>34)over34++;if(ms>50){over50++;late+=ms}}
+ return {stop:done?'target':raw.length===maxTrace16?'limit':'interrupted',over34,over50,
+   lateMs:+late.toFixed(3),sparseMinutes:blocks.filter(b=>b.frames<600).length}
+}
 function panel10(){
  trace12();
  const available=!!record10?.frames&&raw16?.length===record10.frames&&!trial10;
@@ -41,8 +48,11 @@ function panel10(){
   return
  }
  const r=record10,t=r.trial;
- msg.textContent=(t.complete?'Abgeschlossen':'Unterbrochen')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.frames+' Abstände · '+t.metres.toFixed(1)+' m · '+t.turnDegrees+'° Drehung.'+
+ const q=t.quality29;
+ msg.textContent=(t.complete?'Abgeschlossen':q.stop==='limit'?'Messgrenze erreicht · Teillauf':'Unterbrochen')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.frames+' Abstände · '+t.metres.toFixed(1)+' m · '+t.turnDegrees+'° Drehung.'+
   (r.frames?' Median '+t.all.medianMs.toFixed(1)+' ms · P95 '+t.all.p95Ms.toFixed(1)+' ms im gesamten Lauf.':' Kein Messwert.')+
+  (r.frames?' Über 34 ms · '+q.over34+' von '+r.frames+'. Über 50 ms · '+q.over50+' von '+r.frames+' ('+num25(100*q.over50/r.frames,1)+' %). Anteil an der Messzeit · '+num25(100*q.lateMs/Math.max(t.all.ms,.001),1)+' %.':'')+
+  (t.complete&&q.sparseMinutes?' Achtung, '+q.sparseMinutes+' von '+t.blocks.length+' Minuten mit weniger als 600 Werten.':'')+
   (t.variable?' Die Bildbedingungen waren variabel.':'')+' Ein neuer Lauf ersetzt diese Messung.'
 }
 function summary11(b){
@@ -62,7 +72,8 @@ function finish10(done){
   all.ms+=b.ms;all.large+=b.large;all.cpu+=b.cpu;
   for(let i=0;i<6;i++)all.parts[i]+=b.parts[i]
  }
- r.trial={complete:done,target:t.target,blocks:t.blocks.map(summary11),all:summary11(all),metres:+t.metres.toFixed(2),turnDegrees:Math.round(t.angle*180/Math.PI),start:t.start,animal:t.animal,switched:t.switched,wind:t.wind,day:t.day,variable:!!(t.variable||r.changes||r.autoChanges||automatic||renderer==='auto')};
+ const blocks=t.blocks.map(summary11);
+ r.trial={complete:done,target:t.target,blocks,quality29:quality29(raw16,done,blocks),all:summary11(all),metres:+t.metres.toFixed(2),turnDegrees:Math.round(t.angle*180/Math.PI),start:t.start,animal:t.animal,switched:t.switched,wind:t.wind,day:t.day,variable:!!(t.variable||r.changes||r.autoChanges||automatic||renderer==='auto')};
  record10=r;trial10=null;panel10();
  if(done)tip('Lauf beendet · Bild & Ton → Bildzeiten messen',3)
 }

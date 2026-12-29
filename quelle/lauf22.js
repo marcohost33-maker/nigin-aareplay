@@ -6,11 +6,11 @@ function startWalk22(d,armed){
  stopGuide();hero.rest=false;stuck22=0;
  walk22={...d,armed};tip(hud.classList.contains('touch')?'Läuft weiter · Steuerfeld antippen hält an':'Läuft weiter · der Blick lenkt · '+hint18('b')+' hält an',2.4)
 }
-function toggleWalk22(){
+function toggleWalk22(fromPad=false){
  if(walk22){stopWalk22('Angehalten.');return}
  if(climb||hero.perch||hero.trunk){tip('Zum Laufen zuerst auf den Boden.');return}
  const own=Math.hypot(drive22.x,drive22.z)>.3;
- startWalk22(own?drive22:{x:0,z:1,run:false,pace:JOG23},!own)
+ startWalk22(own?drive22:{x:0,z:1,run:false,pace:JOG23},!own);walk22.fromPad=fromPad
 }
 // The player's own input goes in, what the animal does comes out. A direction still held when walking on
 // was chosen has to be let go once before the next one counts as taking over.

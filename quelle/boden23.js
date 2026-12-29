@@ -40,10 +40,10 @@ function prop23(x,z,pad=0){
 // The surface under a paw, seen from an animal that stands at height level23. Things above it do not count,
 // and where a board ends the paw hangs just below it instead of reaching for the ground far down.
 let level23=0;
-function sole23(x,z){
+function sole23(x,z,guard=true){
  const h=floorAt(x,z),list=near23(x,z);if(!list)return h;
  let high=h;for(const t of list){const y=heightOn23(t,x,z,.03);if(y>high&&y<=level23+.42)high=y}
- return high<level23-.75?level23-.13:high
+ return guard&&high<level23-.75?level23-.13:high
 }
 // The same without the hanging paw: how far down is it really?
 function deep23(x,z){

@@ -31,7 +31,14 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.12.1
           npx playwright install --with-deps --only-shell chromium
-          node --test tests/browser.test.mjs
+          export AARE_BELEGE="$(mktemp -d)"
+          # Ohne Grafikkarte rechnet der Geraetevergleich hier ueber vier Minuten; im kleinen Fenster prueft er dasselbe.
+          export AARE_KLEIN=1
+          node --test --test-concurrency=1 tests/browser.test.mjs tests/r28.test.mjs tests/r29.test.mjs tests/r30.test.mjs tests/r31.test.mjs tests/r32.test.mjs tests/r33.test.mjs tests/r34.test.mjs tests/r35.test.mjs
+          python3 -B tests/test_export28.py "$AARE_BELEGE" chromium
+          python3 -B tests/test_vergleich30.py "$AARE_BELEGE" chromium
+          node tests/mehrfinger30.mjs
+          node tests/hoch30.mjs
   browser:
     name: Rauchtest ${{ matrix.browser }}
     runs-on: ubuntu-latest
@@ -54,7 +61,11 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.12.1
           npx playwright install --with-deps "$AARE_BROWSER"
-          xvfb-run -a node --test tests/browser.test.mjs
+          export AARE_BELEGE="$(mktemp -d)"
+          export AARE_KLEIN=1
+          xvfb-run -a node --test --test-concurrency=1 tests/browser.test.mjs tests/r28.test.mjs tests/r29.test.mjs tests/r30.test.mjs tests/r31.test.mjs tests/r32.test.mjs tests/r33.test.mjs tests/r34.test.mjs tests/r35.test.mjs
+          python3 -B tests/test_export28.py "$AARE_BELEGE" "$AARE_BROWSER"
+          python3 -B tests/test_vergleich30.py "$AARE_BELEGE" "$AARE_BROWSER"
   # Prueft die Pruefungen: jeder eingebaute Fehler muss genau den Test rot machen, der ihn finden soll.
   gegenprobe:
     name: Gegenprobe ${{ matrix.teil }}

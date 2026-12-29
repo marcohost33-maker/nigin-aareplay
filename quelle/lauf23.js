@@ -122,7 +122,9 @@ function move(p,dx,dz,dt){
  p.vx=(p.x-x)/dt;p.vz=(p.z-z)/dt;p.speed=Math.hypot(p.vx,p.vz);
  if(far>0&&p.speed<.97*far/dt)blocked23(p,dx/far,dz/far,dt);
  if(p.speed>.05){
-  const turn=wrap(Math.atan2(p.vx,-p.vz)-p.h),most=dt*(isCat?catRate14(p.speed):9);p.turn=clamp(turn,-most,most);p.h=wrap(p.h+p.turn);
+  const turn=wrap(Math.atan2(p.vx,-p.vz)-p.h),most=dt*(isCat?catRate14(p.speed):9);p.intent35=clamp(turn,-most,most);
+  p.turn=isCat&&!p.air&&!p.perch&&!p.climbing?turnBudget35(p.paws,p.h,p.intent35):p.intent35;
+  p.h=wrap(p.h+p.turn);
   p.phase=(p.phase+dt*TAU*Math.min(4.9,p.speed/1.12))%TAU;p.rest=false
  }
  const rock=under23(p.x,p.z,p.air?p.y+.05:p.y+.3),log=logAt(p.x,p.z);

@@ -126,6 +126,18 @@ for (const tier of ['katze', 'fuchs']) test(`Pfoten an zufaelligen Orten (${tier
   assert.deepEqual(problems, []); await close();
 });
 
+// Seltene Stellen als Zeugen, eigener Test wegen der Laufzeit. 'springen' 153 am Steilhang: eine Pfote haengt dort im Original einen Takt lang
+// 97 mm ueber dem Boden (bekannte Grenze, darum genau eine erlaubt) und darf die anderen nicht mitnehmen. 'wenden' 112 bis 116 an Stufen:
+// eine zu wenig gehobene Pfote bliebe 8 mm ueber dem Boden (richtig sind 2 mm).
+test('Pfoten an seltenen Orten (katze): eine haengende Pfote nimmt die anderen nicht mit, an der Stufe reicht der Hub', opt, async () => {
+  const {page, problems, close} = await open();
+  for (const [wo, art, von, bis, daneben, grenze] of [['steil', 'springen', 153, 154, 1, 15], ['stufe', 'wenden', 112, 116, 0, 5]]) {
+    const m = await page.evaluate(gang, {art, von, bis, tier: 'katze', wo}), text = art + ' ' + JSON.stringify(m);
+    assert.ok(m.kontakt.paare > 20, text); assert.ok(m.daneben <= daneben, text); assert.ok(m.spaltMm[1] > -8 && m.spaltMm[3] < grenze, text);
+  }
+  assert.deepEqual(problems, []); await close();
+});
+
 test('Ausruhen: beide Tiere legen sich sanft tiefer, die Pfoten bleiben am Boden', opt, async () => {
   const {page, problems, close} = await open();
   for (const cat of [false, true]) {
@@ -329,12 +341,25 @@ test('Gamepad im Menue: waehlen, zurueck, Reiter, Karte, Halten; Sticks tauschen
   const {page, problems, close} = await open({viewport: {width: 1100, height: 800}}); await mitPad(page);
   const druck = (i, n) => page.evaluate(([i, n]) => druck(i, n), [i, n]), run = n => page.evaluate(n => qa.run(n), n), fokus = () => page.evaluate(() => document.activeElement.id);
   const lage = () => page.evaluate(() => { const p = probe(); return {x: p.hero.x, z: p.hero.z, air: p.air, cat: p.isCat, dlg: p.dlg, karte: document.querySelector('#apDialog').classList.contains('mapOpen')}; });
-  const stick = (achsen, ms) => page.evaluate(async ([a, ms]) => { pad.axes = a; const t = performance.now(); while (performance.now() - t < ms) { frame(); await new Promise(r => setTimeout(r, 8)); } pad.axes = [0, 0, 0, 0]; frame(); }, [achsen, ms]);
+  // Measure the specified stick duration in simulation time. Scheduling under CPU load must not
+  // turn a 1500 ms hold into a single sampled frame. The real focus, map and scroll handlers still run.
+  await page.evaluate(() => {window.padTime26=performance.now();performance.now=()=>window.padTime26});
+  const stick = (achsen, ms) => page.evaluate(([a,ms])=>{
+    pad.axes=a;
+    for(let elapsed=0;elapsed<ms;elapsed+=20){window.padTime26+=Math.min(20,ms-elapsed);frame()}
+    pad.axes=[0,0,0,0];window.padTime26+=20;frame();
+  },[achsen,ms]);
   await run(3); await druck(9); assert.equal((await lage()).dlg, true, 'Start oeffnet');
   // Was beim Oeffnen noch gehalten wird, waehlt nichts. Der Fokus ist zu sehen.
   await druck(5); assert.equal(await fokus(), 'tab4', 'RB blaettert'); await druck(5); assert.equal(await fokus(), 'tab1'); await druck(4); await druck(4); await druck(4); assert.equal(await fokus(), 'tab3', 'LB blaettert reihum'); await druck(4);
   assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid', 'Rahmen um den Fokus');
-  await druck(13); assert.equal(await fokus(), 'apRenderer'); await druck(13); await druck(15); assert.equal(await fokus(), 'apSun');
+  // With no WebGL the renderer select is intentionally disabled. Check that it is skipped.
+  const [cpu,disabled] = await page.evaluate(()=>[qa.cpuOnly,document.querySelector('#apRenderer').disabled]);
+  assert.equal(disabled,cpu);assert.equal(cpu,!webgl);
+  await druck(13);
+  if(!cpu){assert.equal(await fokus(),'apRenderer');await druck(13)}
+  if(await fokus()==='apSun')await druck(14);
+  assert.equal(await fokus(),'apRes');await druck(15);assert.equal(await fokus(),'apSun');
   await page.evaluate(() => { document.querySelector('#apSun').addEventListener('change', e => { window.gewechselt = e.target.selectedIndex; }); }); await druck(0); assert.equal(await page.evaluate(() => window.gewechselt), 1, 'A schaltet die Auswahl weiter');
   await page.keyboard.press('Shift'); assert.equal(await page.evaluate(() => document.querySelector('#apDialog').classList.contains('pad21')), false, 'Tastatur nimmt den Rahmen weg');
   // B schliesst, auch wenn im Spiel etwas anderes darauf liegt, und springt dort nicht gleich los, solange es gehalten wird.
@@ -343,9 +368,21 @@ test('Gamepad im Menue: waehlen, zurueck, Reiter, Karte, Halten; Sticks tauschen
   await run(5); assert.equal((await lage()).air, false, 'gehaltenes B springt nicht'); await page.evaluate(() => { pad.buttons[1].pressed = false; }); await run(3); await druck(1); assert.equal((await lage()).air, true, 'neu gedruecktes schon'); await run(90);
   await page.evaluate(() => qa.useMapping20({keys: [], codes: [], pads: []}));
   // Halten wiederholt nach einer Pause, ein kurzer Stoss bewegt um eins.
-  await druck(9); await page.evaluate(() => { document.querySelector('#tab1').click(); document.querySelector('#mapping18').open = true; document.querySelector('[data-key=w]').focus(); });
+  // The menu deliberately scrolls first if the next control is far outside its panel.
+  // Make the starting row visible and check its geometry before testing a single focus move.
+  const startRow=async()=>{
+    const ready=await page.evaluate(()=>{
+      const row=document.querySelector('[data-key=w]'),panel=document.querySelector('#sheet1');
+      row.focus({preventScroll:true});row.scrollIntoView({block:'center',behavior:'instant'});
+      const r=row.getBoundingClientRect(),b=panel.getBoundingClientRect();
+      return document.activeElement===row&&r.height>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1
+    });
+    assert.ok(ready,'Die erste Tastenzeile muss im sichtbaren Bereich liegen')
+  };
+  await druck(9); await page.evaluate(() => { document.querySelector('#tab1').click(); document.querySelector('#mapping18').open = true; });
+  await startRow();
   await stick([0, 1, 0, 0], 60); const eins = await page.evaluate(() => document.activeElement.dataset.key); assert.ok(eins && eins !== 'w', 'ein Stoss, ein Schritt: ' + eins);
-  await page.evaluate(() => document.querySelector('[data-key=w]').focus()); await stick([0, 1, 0, 0], 1500); const viele = await page.evaluate(() => [...document.querySelectorAll('#sheet1 button,#sheet1 summary')].indexOf(document.activeElement) - [...document.querySelectorAll('#sheet1 button,#sheet1 summary')].indexOf(document.querySelector('[data-key=w]')));
+  await startRow(); await stick([0, 1, 0, 0], 1500); const viele = await page.evaluate(() => [...document.querySelectorAll('#sheet1 button,#sheet1 summary')].indexOf(document.activeElement) - [...document.querySelectorAll('#sheet1 button,#sheet1 summary')].indexOf(document.querySelector('[data-key=w]')));
   assert.ok(viele >= 6, 'gehalten laeuft der Fokus weiter: ' + viele);
   const oben = await page.evaluate(() => { const s = document.querySelector('#sheet1'); s.scrollTop = 0; return s.scrollTop; }); await stick([0, 0, 0, 1], 300); assert.ok(await page.evaluate(() => document.querySelector('#sheet1').scrollTop) > oben + 60, 'rechter Stick blaettert');
   // Datei und Vollbild brauchen eine Eingabe, die ein Gamepad nicht ist: sagen statt schweigen. Playwright selbst gilt als Eingabe, darum nachgestellt.
@@ -580,7 +617,7 @@ test('Laufen ohne Dauerdruck: weiterlaufen, lenken, uebernehmen, einrasten; im S
 
 // Ein Hund auf freiem Feld, wach und ohne Vorwissen; alle anderen bleiben, wo sie sind.
 const hundHin = page => page.evaluate(() => {
-  window.hundAuf = (d, x, z, h, state = 'streift') => Object.assign(d, {x, z, y: qa.floor(x, z), h, state, doubt: 0, calm: 0, knows: false, since: 0, t: 5, goal: null, plan: [], speed: 0, stuck: 0, last: null, sees: false});
+  window.hundAuf = (d, x, z, h, state = 'streift') => Object.assign(d, {x, z, y: qa.floor(x, z), h, state, warn26: 0, doubt: 0, calm: 0, knows: false, since: 0, t: 5, goal: null, plan: [], speed: 0, stuck: 0, last: null, sees: false});
   // Das erste flache Feld mit so viel Platz ringsum.
   window.freiesFeld = r => { for (let z = -300; z <= 300; z += 12) for (let x = -360; x <= 360; x += 12) { let ok = true; for (let q = 0; q <= r && ok; q += 1.5) for (let k = 0; k < 24 && ok; k++) { const X = x + q * Math.cos(k * Math.PI / 12), Z = z + q * Math.sin(k * Math.PI / 12); ok = qa.valid(X, Z, .3) && Math.abs(qa.floor(X, Z) - qa.floor(x, z)) < q * .12 + .1; } if (ok) return [x, z]; } throw Error('kein Feld'); };
   window.laufZu = (x, z) => { const q = qa.hero(); qa.aim(Math.atan2(x - q.x, q.z - z)); };
@@ -758,9 +795,12 @@ test('Klettern und springen ohne Ruck: kein Takt versetzt das Tier, am Weg zur L
 // losrennt. Nur wegrennen reicht dann Nigin meistens, Digi Cat selten. Busch und Spezialfaehigkeit retten beide.
 test('Hunde: Spezialfaehigkeit und Versteck retten beide Tiere, auch wer spaet reagiert; scharfe sind schwerer, gemuetliche leichter', opt, async () => {
   const {page, problems, close} = await open(), aus = {};
-  for (const [name, art, tier, hunde] of [['rennt', 'gerade', 'fuchs', 'wach'], ['katze', 'gerade', 'katze', 'wach'], ['haken', 'gabe', 'fuchs', 'wach'], ['satz', 'gabe', 'katze', 'wach'], ['busch', 'busch', 'katze', 'wach'], ['oben', 'oben', 'fuchs', 'wach'], ['scharf', 'gerade', 'fuchs', 'scharf'], ['sanft', 'gerade', 'katze', 'sanft']]) aus[name] = await page.evaluate(flucht, {art, tier, hunde, folge: 3, zahl: art === 'gerade' && hunde === 'wach' ? 48 : 16, zoegern: 60});
-  const text = JSON.stringify(aus), anteil = e => e.sicher / (e.sicher + e.erwischt);
-  for (const e of Object.values(aus)) assert.ok(e.sicher + e.erwischt >= 11, text);
+  for (const [name, art, tier, hunde] of [['rennt', 'gerade', 'fuchs', 'wach'], ['katze', 'gerade', 'katze', 'wach'], ['haken', 'gabe', 'fuchs', 'wach'], ['satz', 'gabe', 'katze', 'wach'], ['busch', 'busch', 'katze', 'wach'], ['oben', 'oben', 'fuchs', 'wach'], ['scharf', 'gerade', 'fuchs', 'scharf'], ['sanft', 'gerade', 'katze', 'sanft']]) aus[name] = await page.evaluate(flucht, {art, tier, hunde, folge: 3, zahl: art === 'gerade' && hunde === 'wach' ? 48 : 16, zoegern: 60, takte: 3600});
+  // A dog can still be searching after the 22 s benchmark. Allow a full minute here.
+  const text = JSON.stringify(aus), bestaetigt = e => e.sicher;
+  // Unresolved cases stay in the denominator. Neither timeouts nor missing spawn points are wins.
+  const anteil = e => bestaetigt(e) / (e.sicher + e.erwischt + e.offen);
+  for (const e of Object.values(aus)) { assert.equal(e.keinOrt, 0, text);assert.ok(e.isoliert && e.davonDistanz<=e.sicher && bestaetigt(e) + e.erwischt >= 11, text); }
   assert.ok(anteil(aus.rennt) > .5 && anteil(aus.katze) < .5 && anteil(aus.rennt) > anteil(aus.katze) + .2, text); for (const n of ['haken', 'satz', 'busch', 'oben', 'sanft']) assert.ok(anteil(aus[n]) > .8, n + ' ' + text);
   assert.ok(anteil(aus.scharf) < anteil(aus.rennt) - .2, text);
   assert.deepEqual(problems, []); await close();
@@ -939,4 +979,98 @@ test('Automatische Aufloesung: hilft sie nicht, kommt das scharfe Bild zurueck; 
     await waehle('#apRenderer', 'full'); assert.equal((await zeit(300, 3)).art, 'full', 'fester Grafikmodus');
   }
   assert.deepEqual(problems, []); await close();
+});
+
+test('R26 Nahwarnung, Richtung, Tierwechsel und Erholung', opt, async () => {
+ const {page,problems,close}=await open({viewport:{width:375,height:667}}); await hundHin(page);
+ try {
+  const r=await page.evaluate(()=>{
+   const by=id=>document.getElementById(id),out={},[x,z]=freiesFeld(18),[a,b]=qa.dogs,T=qa.talente;
+   const dog=(d,dx,dz,state='horcht')=>{
+    hundAuf(d,x+dx,z+dz,Math.atan2(-dx,dz),state);
+    Object.assign(d,{hx:x,hz:z,doubt:1.1,check:0,hot:false,hold:0,lost:0,look:0});
+   };
+   qa.here(x,z);qa.aim(0);qa.dogMode('wach');dog(a,0,-1);qa.run(1);
+   const n=T.hearts[0];out.start=a.state;qa.run(35);
+   out.nah=[a.state,T.hearts[0]===n,T.held()===0,Math.hypot(a.x-x,a.z-z+1)<.01];
+   qa.run(45);out.gefangen=T.hearts[0]===n-1;
+   by('apMenu').click();by('apRestart').click();by('apRestart').click();
+   out.frei=T.held()===0&&T.hearts[0]===n;
+   qa.here(x,z);qa.aim(0);qa.dogMode('wach');
+   const arrow=()=>by('wachPfeil23').style.transform;
+   dog(a,10,0,'jagt');qa.run(1);const rechts=arrow();
+   dog(b,-3,0,'jagt');qa.run(1);out.nahe=qa.alarm()===b;
+   a.state='ruht';a.doubt=0;a.calm=8;qa.run(1);const links=arrow();
+   b.state='ruht';b.doubt=0;b.calm=8;dog(a,10,0,'jagt');qa.run(1);
+   out.pfeil=[rechts!==links,rechts===arrow()];
+   qa.dogMode('keine');T.set();T.hearts[0]--;T.hearts[1]--;
+   const alt=T.hearts.slice();qa.run(60*(T.me().heal-1));qa.act('x');qa.run(60*11);
+   out.fremd=T.hearts[1]===alt[1];qa.act('x');qa.run(65);out.eigen=T.hearts[0]===alt[0]+1;
+   const v=by('vorlauf26');out.zeiten=[];
+   if(v)for(const sec of [0,.5,1]){
+    qa.dogMode('wach');v.value=String(sec);v.dispatchEvent(new Event('change'));
+    qa.here(x,z);dog(a,0,-3);qa.run(1);
+    const full=by('wach23').style.getPropertyValue('--zeit26');
+    let k=0;while(a.state==='jagt'&&a.speed===0&&k<150){k++;qa.run(1)}
+    out.zeiten.push([k,full,by('wach23').dataset.mood]);
+   }
+   if(v){
+    qa.dogMode('wach');qa.here(x,z);qa.aim(0);dog(a,0,1);qa.run(1);const warn=a.warn26;
+    qa.act('x');qa.run(1);out.fest=warn===a.warn26;qa.act('x');
+    qa.keys.add('w');qa.keys.add('shift');qa.run(25);qa.keys.clear();
+    out.hilfe=[by('ability').classList.contains('jetzt26'),by('wachText23').textContent.includes('Haken')];
+    qa.act('e');qa.run(1);out.aus=!by('ability').classList.contains('jetzt26');
+    qa.dogMode('wach');qa.here(x,z);T.set();dog(a,126,0,'sucht');a.hot=true;
+    qa.run(3);out.weit=[T.count(),T.free(0),T.free(1)];
+    a.hot=true;qa.dogMode('keine');qa.run(2);out.weit.push(T.count());
+   }
+   return out;
+  });
+  const text=JSON.stringify(r);
+  assert.deepEqual(r.nah,['jagt',true,true,true],text);assert.ok(r.gefangen&&r.frei,text);
+  assert.ok(r.nahe&&r.pfeil.every(Boolean),text);assert.ok(r.fremd&&r.eigen,text);
+  assert.equal(r.zeiten.length,3,text);
+  r.zeiten.forEach(([k,full,m],i)=>{assert.ok(Math.abs(k-(51+30*i))<=1,text);assert.equal(full,'100%',text);assert.equal(m,'rot',text)});
+  assert.ok(r.fest&&r.hilfe.every(Boolean)&&r.aus,text);assert.deepEqual(r.weit,[1,6,6,1],text);assert.deepEqual(problems,[]);
+ } finally {await close()}
+});
+
+test('R27 Bilanz, Sofortgutschrift und konkurrierende Hunde',opt,async()=>{
+ const {page,problems,close}=await open({viewport:{width:375,height:667}});
+ try{
+  await hundHin(page);
+  const r=await page.evaluate(()=>{
+   const [x,z]=freiesFeld(18),[a,b]=qa.dogs,T=qa.talente,out={},by=id=>document.getElementById(id);
+   const reset=()=>{qa.here(x,z);qa.dogMode('wach');T.set()};
+   const put=(d,dx,state,t=5)=>Object.assign(hundAuf(d,x+dx,z,-Math.PI/2,state),{hx:x,hz:z,far:false,hot:true,t,check:0,hold:0,lost:0});
+   reset();put(a,6,'bellt',0);qa.run(1);
+   out.now=[a.state,T.count(),T.free(0),T.free(1),by('punkte25').textContent,a.ende27?.art];
+   qa.dogMode('keine');qa.run(2);
+   by('apMenu').click();by('tab4').click();out.fox=by('bilanz27')?.textContent;
+   out.fit=by('sheet4').scrollWidth<=by('sheet4').clientWidth+1;
+   by('tier251').click();out.cat=by('bilanz27')?.textContent;by('apGo').click();
+   reset();put(a,130,'sucht');put(b,131,'jagt');qa.run(2);
+   out.two=[T.count(),a.ende27?.art,b.ende27?.art,a.ende27?.hund!==b.ende27?.hund];
+   reset();put(a,2,'jagt').warn26=1;put(b,4,'jagt').warn26=0;
+   out.urgent=qa.alarm()===b;qa.run(1);out.red=by('wach23').dataset.mood;
+   reset();put(a,6,'bellt');qa.run(1);out.bark=by('wachText23').textContent;
+   qa.dogMode('keine');out.clear=qa.dogs.every(d=>d.far&&!d.hot)&&qa.alarm()===null;
+   out.group=[];
+   for(const [c,e,state,t] of [[a,b,'bellt',.04],[b,a,'sucht',0],[a,b,'sucht',0],[b,a,'bellt',0]]){
+    by('apMenu').click();by('apRestart').click();by('apRestart').click();
+    reset();Object.assign(put(c,.6,'jagt'),{hold:1,knows:true,doubt:1});put(e,6,state,t);qa.run(5);
+    out.group.push([c.ende27?.art,e.ende27?.art||null,T.count(),T.held()>0])
+   }
+   by('apMenu').click();by('apRestart').click();by('apRestart').click();
+   by('apMenu').click();by('tab4').click();out.clean=by('bilanz27')?.textContent;
+   return out
+  });
+  assert.deepEqual(r.now,['heim',1,6,6,'6','heim'],JSON.stringify(r));
+  assert.match(r.fox,/Nigin · 1 abgehängt · 0 Mal/);assert.match(r.cat,/Digi Cat · 0 abgehängt · 0 Mal/);
+  assert.ok(r.fit);assert.deepEqual(r.two,[2,'distanz','distanz',true]);
+  assert.ok(r.urgent&&r.clear);assert.equal(r.red,'rot');assert.match(r.bark,/ bellt/);
+  for(const row of r.group)assert.deepEqual(row,['fang',null,0,true]);
+  assert.match(r.clean,/Nigin · 0 abgehängt · 0 Mal/);
+  assert.deepEqual(problems,[]);
+ }finally{await close()}
 });

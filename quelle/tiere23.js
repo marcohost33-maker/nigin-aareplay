@@ -3,10 +3,15 @@ function voice23(set){
  audioStart();if(!enabled||!sound||sound.state!=='running')return;
  try{set(sound,sound.currentTime+.01)}catch{}
 }
+// Audio sample rate and sound settings must never influence gameplay.
 let hiss23=null;
+function fillNoise26(d){
+ let seed=26019;
+ for(let i=0;i<d.length;i++){seed=(Math.imul(1664525,seed)+1013904223)>>>0;d[i]=seed/2147483648-1}
+}
 function noiseOf23(s){
  if(hiss23?.sampleRate===s.sampleRate)return hiss23;
- hiss23=s.createBuffer(1,s.sampleRate/2,s.sampleRate);const d=hiss23.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=2*dice23()-1;return hiss23
+ hiss23=s.createBuffer(1,s.sampleRate/2,s.sampleRate);const d=hiss23.getChannelData(0);fillNoise26(d);return hiss23
 }
 function woof23(at,high,gain,pan){
  if(gain<.012)return;
@@ -42,7 +47,7 @@ function beatTick25(){
 }
 /*STAUB24*/
 function beastTick23(dt){
- held23s=Math.max(0,held23s-dt);chase23(dt);beatTick25();dustTick24(dt);windTick25(dt);talentTick25(dt);dogs23tick(dt);flies23tick(dt);panel23()
+ held23s=Math.max(0,held23s-dt);chase23(dt);beatTick25();dustTick24(dt);windTick25(dt);talentTick25(dt);dogs23tick(dt);flies23tick(dt);rewards27();panel23()
 }
 const beast23near=(x,z,cam,far)=>{
  const dx=x-hero.x,dz=z-hero.z;return dx*dx+dz*dz<far*far&&(dx*Math.sin(yaw)-dz*Math.cos(yaw)>-zoom*1.5-3)
@@ -90,17 +95,25 @@ function beasts23(o){
 // Text and arrow under the bar. Changes are rare, so the DOM is touched rarely.
 let panelState23='';
 const count23=()=>book23.reduce((a,b)=>a+b,0);
+// One arrow on the screen, so its cache belongs to the display, not the dog.
+let arrow26=null,bar26=-1,cue26='';
 function panel23(){
- const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+' jagt dich!':d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':' wartet draussen'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':d.doubt>.08?name+' in der Nähe':name+' · '+Math.round(Math.hypot(d.x-hero.x,d.z-hero.z)/5)*5+' m';
- const mood=!d?'gut':d.state==='jagt'?'rot':d.state==='sucht'||d.state==='horcht'?'gelb':'gut',hidden=!!cover23&&!!d&&!d.knows&&d.state!=='jagt';
+ const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+(d.since<d.warn26?' • Los!':' jagt dich!'):d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':bush23in()?' wartet draussen':' bellt'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':d.doubt>.08?name+' in der Nähe':name+' · '+Math.round(Math.hypot(d.x-hero.x,d.z-hero.z)/5)*5+' m';
+ const mood=!d?'gut':d.state==='jagt'?(d.since<d.warn26?'start':'rot'):d.state==='sucht'||d.state==='horcht'?'gelb':'gut',hidden=!!cover23&&!!d&&!d.knows&&d.state!=='jagt';
  const total=count23(),near=flies23.some(b=>!(b.gone>0)&&Math.hypot(b.x-hero.x,b.z-hero.z)<20),flies=bag23.length?bag23.length+' dabei'+(total?' · '+total+' im Buch':''):total?total+' im Buch':near?'Falter in der Nähe':'';
- const text=word+(hidden?' · versteckt':''),state=text+'|'+mood+'|'+flies;
+ const hunt=d?.state==='jagt',left=hunt&&d.since<d.warn26?Math.ceil(40*(1-d.since/d.warn26)):0;
+ if(left!==bar26){bar26=left;$('wach23').style.setProperty('--zeit26',left*2.5+'%')}
+ const now=hunt&&!safe23()&&!held23s&&(!hero.air||hero.coy)&&ready25()&&
+  Math.hypot(d.x-hero.x,d.z-hero.z)<(cue26?6:5)&&move25();
+ const skill=now?(isCat?'Satz':'Haken'):'';
+ if(skill!==cue26){cue26=skill;$('ability').classList.toggle('jetzt26',!!skill)}
+ const text=skill?name+' · '+skill+'!':word+(hidden?' · versteckt':''),state=text+'|'+mood+'|'+flies;
  if(state!==panelState23){
   panelState23=state;$('wach23').hidden=!text;$('wach23').dataset.mood=mood;label('wachText23',text);$('wachPfeil23').style.display=d?'':'none';
   $('beute23').hidden=!flies;label('beuteText23',flies);$('beute23').setAttribute('aria-label',bag23.length+' Falter fliegen mit, '+total+' im Falterbuch')
  }
  showHearts25(d);
- if(d){const a=Math.round(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw)*180/pi/4)*4;if(d.arrow!==a){d.arrow=a;$('wachPfeil23').style.transform='rotate('+a+'deg)'}}
+ if(d){const a=Math.round(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw)*180/pi/4)*4;if(arrow26!==a){arrow26=a;$('wachPfeil23').style.transform='rotate('+a+'deg)'}}
 }
 let heartState25='';
 function showHearts25(d){
@@ -113,6 +126,7 @@ function showBook23(){
  const box=$('buch23');box.replaceChildren(...kinds23.map((k,i)=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span');b.textContent=book23[i]?k.name:'Noch unbekannt';t.textContent=book23[i]?book23[i]+'×':'–';li.className=book23[i]?'yes':'';li.style.setProperty('--falter','rgb('+k.a.map(v=>Math.round(v*255)).join(' ')+')');li.append(b,t);return li}));
  label('buchZahl23',book23.filter(Boolean).length+' von 6 Arten · '+count23()+' Falter')
 }
-$('hunde23').onchange=e=>{dogMode23=e.target.value;for(const d of dogs23){d.doubt=0;d.knows=d.hot=false;set23(d,'streift',.5)}mercy25=0};
+$('hunde23').onchange=e=>{dogMode23=e.target.value;resetDogs26();mercy25=0;panel23();showTalents25()};
+$('vorlauf26').onchange=e=>{extra26=Number(e.target.value)||0;showTalents25()};
 const buzzLabel23=()=>{const b=$('summ23');b.setAttribute('aria-pressed',String(buzzOn23));b.textContent=buzzOn23?'Vibration an':'Vibration aus'};buzzLabel23();
 $('summ23').hidden=!navigator.vibrate;$('summ23').onclick=()=>{buzzOn23=!buzzOn23;buzzLabel23();buzz23(20)};

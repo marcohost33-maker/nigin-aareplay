@@ -6,7 +6,73 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, jetzt `NIGIN_Aareplay_R25.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, lokal inzwischen `NIGIN_Aareplay_R35.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R35 · lokale Vorschau vom 29.12.2026
+
+- Icon und App-Angaben im Ordner `app/`: Die Webfassung lässt sich auf Android und iPhone als App installieren. Die Spieldatei bleibt unverändert.
+- Optionaler Steuerring bei Berührung mit gleichbleibender Bedienfläche.
+- Digi Cat verteilt die Drehung über den Pfotenwechsel und hebt die freie Sohle im Schrittbogen an.
+- Kollision am Hang und Standkorrektur an Stufenkanten nachgebessert.
+- Die Pfotenlupe erfasst jetzt die freien Pfoten zwischen den Standphasen und nennt die anderen Standpfoten.
+
+### R34 · lokale Vorschau vom 29.12.2026
+
+- Die Winkelanzeige bleibt ausserhalb des Daumenbereichs und berücksichtigt die Endlagen der Kamera.
+- Digi Cat bremst an der Stufenkante auch beim unmittelbar folgenden Aufsetzen. Die Standbindung bleibt bei 45°.
+- Vergleich mit 48 neuen Kontrollläufen, direkte Messung einzelner Takte und interaktive Pfotenlupe für die Nachprüfung.
+
+### R33 · lokale Vorschau vom 29.12.2026
+
+- Beim Antippen des rechten Steuerfeldes sind Richtung, Winkel und Abbruch vor dem Loslassen sichtbar. Auch die Übung zeigt die Vorschau.
+- Digi Cat bereitet Kurven beim Abheben vor. Die Beinstellung am steilen Hang und der Abstand freier Pfoten an Geländekanten wurden korrigiert.
+- Testreihen mit drei Körpergrössen, Kontrolle der Bewegung bei unveränderter Laufbahn, eigener Vergleich der CPU- und Shaderberechnungen und drei neue Gegenproben.
+
+### R32 · lokale Vorschau vom 29.12.2026
+
+- Wahlweise dreht ein kurzer Tipp die Sicht um 15°, 30° oder 45°. Die Steuerung berücksichtigt umbelegte Tasten, umgekehrte Blickhöhe am Stick und einen abgebrochenen Kontakt.
+- Digi Cats Standpfoten halten ihre Ausrichtung, bis der Rumpf um mehr als 45° weitergedreht ist. Die Sohlen folgen dem Pfotengelenk, darüber blendet die Gewichtung weich aus.
+- Vergleich gleicher Kontaktpaare mit mehreren Messpunkten, 36 zusätzlichen Steuerfolgen und vier neuen Fehlerszenarien. Prüfung der Exportversion R32 ergänzt.
+
+### R31 · lokale Vorschau vom 29.12.2026
+
+- Frei wählbarer Prüfumfang, feste Prüfszene und Rückkehr zur Spielkamera. Wegmarken, Umgebungstiere und Hundeschatten werden für den Vergleich ausgeblendet.
+- Gerätevergleich v2 mit Prüfumfang und Tiergrösse. Der Python-Prüfer liest auch vorhandene v1-Dateien.
+- Reichweitengrenze für beide Höhenrichtungen und seitliche Ziele. Direkter Gelenkvergleich im Test, 480 Grenzfälle, drei neue Gegenproben im Browser und eine separate Schattenprüfung.
+
+### R30 · lokale Vorschau vom 29.12.2026
+
+- Optionale dritte Berührung im pausierten Übungsfeld. Beide Sticks und die dritte Fläche müssen gleichzeitig belegt sein.
+- Vergleich zweier Geräteprüfungen mit Rohdatenexport und unabhängiger Gegenrechnung. Kurze Reihen sind markiert. Ungleiche Einstellungen verhindern eine Prozentangabe.
+- Die Geräteprüfung stellt auch die Kameradämpfung und Bewegung wieder her und endet bei geänderter Fenstergrösse. Die Spielstandversion bleibt unverändert.
+
+### R29 · lokale Vorschau vom 29.12.2026
+
+- Warnzeit beider Figuren im Menü aus der tatsächlichen Spielberechnung. Ohne Jagd bleibt die Einstellung gespeichert, aber inaktiv.
+- Neutrale Menüeingabe beim ersten Anschluss und nach dem Öffnen. Eine verlorene linke Maustaste beendet auch den Pointer-Pfad.
+- Messzeit und Zahl der langen Intervalle getrennt, Messgrenze sichtbar, neue Gegenrechnung und vollständige Einzeltestprotokolle.
+- Drei Vorsprünge im 60-Sekunden-Vergleich. Die Auswertung verbindet beide früheren Messfenster, prüft alle Zuordnungen und verlängert laufende Jagden.
+
+### R28 · lokale Vorschau vom 29.12.2026
+
+- Feste Schritte mit ganzzahligen Zeitanteilen, eigenem Nullzeitpunkt und Schutz vor rückläufigen Zeitstempeln. Messintervalle behalten ihre ursprüngliche Auflösung.
+- Verbindungsabbrüche werden beim Ereignis und bei der Abfrage behandelt. Nach der Rückkehr ist eine neutrale Stellung erforderlich.
+- Zusätzliche Mausbedienung auf den beiden Steuerfeldern und getrennte Schaltschwellen für die Sprint-Rückmeldung.
+- Fortlaufende Bildzeiten mit sieben Klassen, Balken für Gesamtverlauf und letztes Fenster, längster Serie und Spitzenwert. Lokale Gegenrechnung für exportierte Intervalle.
+- Neue Tests für die Eingabe, Zeitfenster, Abbrüche und Testauswertung. Eine fehlgeschlagene Prüfung zählt nur, wenn der ausgewählte Test die erwartete Zusicherung verletzt.
+
+### R27 · lokale Vorschau vom 29.12.2026
+
+- Die Bilanz im Talentmenü zeigt pro Tier den Ausgang der letzten Jagd und die Zahlen seit Start oder Laden.
+- Ein Fang beendet auch parallele Such- und Bellphasen ohne Fluchtbonus. Talentpunkte sind im selben Spielschritt sichtbar. Der Richtungspfeil priorisiert laufende Angriffe vor dem Vorsprung eines zweiten Hundes.
+- Paarweise Messung mit festen Startlagen, vertauschter Reihenfolge und längerem Nachlauf für offene Fälle. Zusätzliche Prüfungen für gleichzeitige Hunde, Fangschutz, kleine Anzeigen und fehlerhafte Messdaten.
+
+### R26 · gegenüber R25
+
+- Mehr Zeit zum Loslaufen ist einzeln wählbar. Eine laufende Warnung bleibt beim Tierwechsel gleich lang. Ein Hund kann während seiner Warnung nicht fangen.
+- Dringlichkeit und Abstand entscheiden über die Richtung im Bild. Auf kleinen Bildschirmen bekommt die Warnung Vorrang vor dem Falterzähler. Die passende Fähigkeit wird beim Annähern hervorgehoben.
+- Der Zufallsstrom für Geräusche beeinflusst keine Tiere mehr. Erholung wird je Tier geführt. Neustart und Laden räumen alte Jagdzustände auf. Ein weit abgehängter Hund wird genau einmal gezählt.
+- Messung meldet offene Jagden gesondert. Zusätzliche Tests für Grenzwerte, Figurenwechsel und Ton.
 
 ### R25 · gegenüber R24
 

@@ -4,13 +4,43 @@
 // stick moves the picture, LB and RB zoom and A takes the centre.
 let swapped21=false;
 const nav21={down:null,id:'',way:'',next:0,last:0};
-function padNow21(){try{return Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')}catch{}}
+// A slot and model can be reused between frames. Observe events and polling gaps.
+let slot28=null,neutral28=true,padSprint28=false,padJump28=false;
+function detach28(){
+ if(!slot28)return;
+ slot28=null;neutral28=true;activePad=null;oldButtons=[];padReady=false;
+ Object.assign(nav21,{id:'',down:null,way:'',next:0,last:0});
+ const stopped=walk22?.fromPad||guidedByPad28;
+ if(padJump28){jump=0;padJump28=false}
+ if(walk22?.fromPad)stopWalk22();
+ if(stopped&&!dlg.open&&!check20)tip('Gamepad getrennt · Lauf angehalten.',2.5);
+ if(guidedByPad28)stopGuide();
+ if(padSprint28)sprint22=padSprint28=false;
+ if(waiting20!==null){waiting20=null;armed20=false;showPads20('Verbindung getrennt. Belegung unverändert.')}
+}
+addEventListener('gamepaddisconnected',e=>{
+ if(slot28&&e.gamepad?.index===slot28.index)detach28()
+});
+function padNow21(){
+ let p;
+ try{p=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard'&&g.connected!==false)}catch{}
+ if(slot28&&(!p||p.index!==slot28.index||p.id!==slot28.id))detach28();
+ if(!p)return;
+ slot28??={index:p.index,id:p.id};
+ if(neutral28){
+  if(p.buttons.some(b=>b.pressed)||!p.axes.every(a=>Math.abs(a)<=.17))return;
+  neutral28=false
+ }
+ return p
+}
 // Buttons that went down since the last look. What is held while the menu opens has to be let go first.
 function pressed21(pad){
  const now=new Set(pad.buttons.flatMap((b,i)=>b.pressed?[i]:[])),old=nav21.id===pad.index+'|'+pad.id?nav21.down:null;
  nav21.down=now;nav21.id=pad.index+'|'+pad.id;return old?[...now].filter(i=>!old.has(i)):[]
 }
 function menuPad21(pad){
+ // Opening the menu mid-run must not scroll, move the focus or change a map.
+ if(nav21.down===null&&(pad.buttons.some(b=>b.pressed)||pad.axes.some(a=>Math.abs(a)>.17)))return;
  const press=pressed21(pad),now=performance.now(),dt=Math.min(.05,(now-nav21.last)/1000),map=dlg.classList.contains('mapOpen');nav21.last=now;
  if(capturePad20(pad)||lost||!document.hasFocus()){nav21.way='';return}
  const axis=i=>{const a=pad.axes[i]||0;return Math.abs(a)>.17?a:0},walk=swapped21?2:0,x=axis(walk),y=axis(walk+1),roll=axis((2-walk)+1),held=i=>!!pad.buttons[i]?.pressed;

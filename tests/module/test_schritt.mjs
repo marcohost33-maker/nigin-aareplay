@@ -7,7 +7,7 @@ const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const src = quelle('stride.js');
 const {planPaws, pawStands, pawPhase, homeX, homeZ, GAIT18, FOX19} = new Function('PI', 'TAU', 'clamp', 'lerp', 'wrap', 'sole23', 'deep23', 'logAt',
-  src.slice(src.indexOf('// Each foot has a fixed-step')) + '\nreturn {planPaws,pawStands,pawPhase,homeX,homeZ,GAIT18,FOX19}')(Math.PI, TAU, clamp, lerp, wrap, () => 0, () => 0, () => undefined);
+  quelle('sohle32.js') + src.slice(src.indexOf('// Each foot has a fixed-step')) + '\nreturn {planPaws,pawStands,pawPhase,homeX,homeZ,GAIT18,FOX19}')(Math.PI, TAU, clamp, lerp, wrap, () => 0, () => 0, () => undefined);
 
 const neu = (h = 0, gait = GAIT18) => ({gait, x: 0, y: 0, z: 0, h, vx: 0, vz: 0, speed: 0, phase: 0, air: false, sneak: false, perch: null, climbing: false});
 // Wie move() in quelle/ap.js: Geschwindigkeit sofort, Rumpf mit begrenzter Drehrate.

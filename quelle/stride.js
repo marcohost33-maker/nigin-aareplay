@@ -56,7 +56,9 @@ function pawReach(p,i,x,z,gy=0,slack=0){
 }
 function pawBound(p,i,x,z,gy=0){
  const g=gaitOf(p),side=i%2?1:-1,hx=g.hip*side,hz=homeZ(g,i),drop=g.height-lowOf21(p)-gy;
- const r=Math.sqrt(Math.max(.01,(g.leg-.002)**2-drop*drop)),d=Math.hypot(x-hx,z-hz);
+ // A steep downhill landing can leave almost no horizontal reach.
+ // Keep a small offset of .055 model units only where ground limits reach.
+ const r=Math.sqrt(Math.max(g===GAIT18?.055**2:.01,(g.leg-.002)**2-drop*drop)),d=Math.hypot(x-hx,z-hz);
  if(d>r){x=hx+(x-hx)*r/d;z=hz+(z-hz)*r/d}
  return [side*clamp(x*side,g.half-g.inner,g.half+g.outer),clamp(z,hz-g.along,hz+g.along)]
 }
@@ -148,9 +150,10 @@ function planPaws(p){
   }
  }
  if(p.air){tuckPaws(p,feet,cs,sn);tiltPaws21(p,feet);return}
- if(feet[0].air!==undefined)for(let i=0;i<4;i++){
+ const landing33=feet[0].air!==undefined;
+ if(landing33)for(let i=0;i<4;i++){
   // Keep the point the paw came down on, the body has moved on by one tick since.
-  const foot=feet[i];foot.air=undefined;foot.t=pawPhase(p,i);pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)
+  const foot=feet[i];foot.air=undefined;foot.catch34=false;foot.t=pawPhase(p,i);pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)
  }
  const heading=moving?Math.atan2(p.vx,-p.vz):p.way;
  const bent=moving&&p.way!==undefined?wrap(heading-p.way):0;
@@ -169,6 +172,7 @@ function planPaws(p){
    while(n<=g.look&&n<clock&&pawReach(p,i,...pawLocal(p,foot,p.x+p.vx*n/60,p.z+p.vz*n/60,...pawYaw(p,n)),pawGround(p,i,foot),g.slack))n++;
    hold=Math.max(hold,n>g.look?1e3:n>=clock?Math.max(n,clock+.5):n-1)
   }
+  if(g===GAIT18&&!landing33&&gap<1)hold=hold35(feet,p.h,p.intent35??p.turn,hold);
   if(gap<1&&hold*(rate+extra)<gap)extra=Math.max(extra,Math.min((gap+1e-4)/Math.max(1,hold),g.hurry)-rate);
   p.phase=(p.phase+TAU*extra)%TAU
  }else p.bend=p.cut=0;
@@ -194,16 +198,23 @@ function planPaws(p){
     wx=foot.wx+(wx-foot.wx)*k;wz=foot.wz+(wz-foot.wz)*k;foot.u=u
    }
    // A free paw never teleports: limit the world step, most of all just before touchdown.
-   const len=Math.hypot(wx-foot.wx,wz-foot.wz),free=clamp((landed?0:1-foot.u)*4,0,1),k=Math.min(1,lerp(g.touch,g.step,free)/(len||1));
+   // On a drop the swing clock can already be near its end. Protect the
+   // landing AND an immediate following plant. Do not freeze the next swing.
+   const catch34=g===GAIT18&&(landing33||(foot.catch34&&landed));
+   const len=Math.hypot(wx-foot.wx,wz-foot.wz),free=clamp((landed?0:1-foot.u)*4,0,1);
+   const k=Math.min(1,(catch34 ? .003 : lerp(g.touch,g.step,free))/(len||1));
+   foot.catch34=landing33&&!landed&&g===GAIT18;
    foot.wx+=(wx-foot.wx)*k;foot.wz+=(wz-foot.wz)*k;
    const [x,z]=pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))+(landed?0:g.rise*Math.sin(PI*foot.u)));
    pawPlace(p,foot,x,z,cs,sn);
    if(landed){pawPlant(p,foot)}
   }
+  if(foot.stance)foot.catch34=false;
   foot.t=t
  }
+ if(g===GAIT18&&!landing33&&moving)transfer35(feet,p.h);
  if(!moving)settlePaws(p,feet,cs,sn);
- tiltPaws21(p,feet)
+ tiltPaws21(p,feet,landing33)
 }
 // In the air the paws travel to the jump pose and reach for the ground before landing. In the last
 // ticks they swing back as fast as the body moves on, so that they meet the ground at rest (swing-leg retraction).
@@ -252,10 +263,11 @@ function pawSlope21(x,z,r=.1){
 }
 // Paws lie on the ground they stand on. They turn towards it in the swing and are level in a jump.
 // Falling, the paws turn to the slope before they touch it, otherwise the sole slips by up to 4 cm on landing.
-function tiltPaws21(p,feet){
- const level=aloft21(p)||logAt(p.x,p.z);
+function tiltPaws21(p,feet,landing=false){
+ const level=aloft21(p)||logAt(p.x,p.z),lead=!landing&&gaitOf(p)===GAIT18?lead33(p):0;
  for(const f of feet){
   // A standing paw keeps the slope it came down on, otherwise turning it would drag the sole along.
+  if(gaitOf(p)===GAIT18)plantYaw32(f,p.h,lead);
   if(f.stance&&f.flat)continue;
   const [a,b]=level?[0,0]:pawSlope21(f.wx,f.wz).map(v=>clamp(v,-.9,.9)),k=f.stance||f.gx===undefined?1:Math.max(.3,2*f.u-1);
   f.gx=lerp(f.gx||0,a,k);f.gz=lerp(f.gz||0,b,k);f.flat=f.stance

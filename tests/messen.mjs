@@ -41,7 +41,10 @@ export function vorbereiten() {
 // [Folge, Takt, Pfote, mm, x, z]. `kippGrad` ist der Winkel zwischen Sohle und Boden: eine waagrechte Pfote am Hang beruehrt
 // ihn mit einer Kante und faellt sonst nicht auf. `ruck` ist die Aenderung des senkrechten Rumpfausgleichs je Takt (nur Katze), `bahn` eine
 // Pruefzahl des Laufwegs: zwei Fassungen mit gleicher Zahl unterscheiden sich nur im Bild, nicht in der Bewegung.
-export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder'}) {
+export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', nahpunkt=false, detail33=false, trace34=false}) {
+  const frames=[];
+  const movement35={status:"",yaw:[],idle:0,limited:0,maxRun:0,nearPairs:0,nearOver:0,maxNear:0,freeOver:0,maxFree:0,slip:0,stanceSteps:0,stops:0,noSupport:0};
+  let streak35=0;
   const zufall = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), felder = [];
   for (let z = -300; z <= 300; z += 20) for (let x = -360; x <= 360; x += 20) {
@@ -71,7 +74,15 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder'}) 
   const kippung = (netz, i) => Math.atan(Math.hypot(...kanten[i].map(([a, b]) => (netz[a + 1] - hoch(netz[a], netz[a + 2]) - netz[b + 1] + hoch(netz[b], netz[b + 2])) / Math.max(.02, Math.hypot(netz[a] - netz[b], netz[a + 2] - netz[b + 2]))))) * 180 / Math.PI;
   const kipp = [], spalt = [], ruck = [], landung = [], anflug = []; let vorher = null, zuletzt = null;
   const kontakt = [], nah = [], stand = [0, 0, 0, 0, 0]; let takte = 0, luft = 0, laengste = 0, beine = 0, gestreckt = 0, bein = 0, aufStamm = 0, bahn = 2166136261; const daneben = [];
+  // Stable vertex ids rather than a new nearest point at each tick. Record all
+  // pairs, including pairs where the 5 mm proximity test would drop a sample.
+  const scale33=tier==='katze'?1.63*qa.talente.me().scale:1;
+  if(!Number.isFinite(scale33))throw Error('Skalierung');
+  const flight33={count:0,under:0,deepest:0,peak:null,near:0,land:[]};
+  const sole32=nahpunkt?[]:null;
+  const rig={samples:0,supports:0,over:0,segmentError:0,max:0,supportMax:0,peak:null,case60:null};
   for (let folge = von; folge < bis; folge++) {
+    streak35=0;
     const r = zufall(folge * 7919 + 17), ort = wo === 'felder' ? orte[folge % 6] : irgendwo(r);
     qa.keys.clear(); qa.here(ort.x, ort.z); let h = probe().hero; h.h = r() * 6.283 - 3.1416;
     let yaw = h.h, kurve = 0, geht = true, naechster = 0, alt = null; luft = 0; qa.keys.add('w');
@@ -92,7 +103,12 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder'}) 
       const netz = qa.mesh(), bericht = probe().contactReport;
       const jetzt = sohlen(netz).map((liste, i) => {
         let x = 0, z = 0, spalt = 1e9; for (const o of liste) { x += netz[o]; z += netz[o + 2]; spalt = Math.min(spalt, netz[o + 1] - qa.height(netz[o], netz[o + 2])); }
-        return {x: x / liste.length, z: z / liste.length, hoch: spalt, steht: !h.air && !stamm && (h.paws ? h.paws[i].stance : spalt < .004)};
+        let points;
+        if(sole32){
+          if(!liste.length)throw Error('Leere Sohle');
+          points=liste.map(o=>[netz[o],netz[o+2],1000*(netz[o+1]-qa.height(netz[o],netz[o+2]))]);
+        }
+        return {angle33:detail33?h.h+(h.paws?.[i]?.twist32||0):0,points,x: x / liste.length, z: z / liste.length, hoch: spalt, steht: !h.air && !stamm && (h.paws ? h.paws[i].stance : spalt < .004)};
       });
       jetzt.forEach((p, i) => { if (!p.steht) return; const mm = p.hoch * 1000; spalt.push(mm); kipp.push(kippung(netz, i)); if (Math.abs(mm) > 15) daneben.push([folge, n, i, +mm.toFixed(1), +h.x.toFixed(2), +h.z.toFixed(2)]); });
       if (tier === 'katze') { if (h.air) vorher = null; else { if (vorher !== null) ruck.push(Math.abs(bericht.shift - vorher) * 1000); vorher = bericht.shift; } }
@@ -101,11 +117,86 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder'}) 
         if (!jetzt[i].steht) return;
         // Huefte ueber der Pfote: der Rumpf neigt sich ab R19 laengs, ab R20 auch quer, die Huefte geht mit.
         const c = Math.cos(h.h), s = Math.sin(h.h), seite = i % 2 ? .145 : -.145, lz = i < 2 ? -.3 : .3, auf = seite * Math.sin(h.roll || 0) - lz * Math.sin(h.pitch || 0);
-        const boden = Math.max(-.16, Math.min(.2, (qa.height(h.x + (p.x * c - p.z * s) * 1.63, h.z + (p.x * s + p.z * c) * 1.63) - h.y) / 1.63 - auf));
+        const boden = Math.max(-.16, Math.min(.2, (qa.height(h.x + (p.x * c - p.z * s) * scale33, h.z + (p.x * s + p.z * c) * scale33) - h.y) / scale33 - auf));
         const l = Math.hypot(p.x - seite, .35 - (h.low ?? (h.sneak ? .075 : 0)) - boden, p.z - lz); beine++; bein = Math.max(bein, l); if (l > .4601) gestreckt++;
+      });
+      if(tier==='katze' && bericht.joints31){
+        const j=bericht.joints31, dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+        for(let i=0;i<4;i++){
+          const hip=j[3*i],knee=j[3*i+1],paw=j[3*i+2];
+          const d=dist(hip,paw),upper=dist(hip,knee),lower=dist(knee,paw);
+          if(!Number.isFinite(d+upper+lower))throw Error('Gelenk nicht endlich');
+          rig.samples++;
+          if(d>rig.max){rig.max=d;rig.peak=[folge,n,i,jetzt[i].steht]}
+          if(d>.460000001)rig.over++;
+          if(jetzt[i].steht){rig.supports++;rig.supportMax=Math.max(rig.supportMax,d)}
+          rig.segmentError=Math.max(rig.segmentError,Math.abs(upper-.23),Math.abs(lower-.23));
+          if(folge===60&&n===122&&i===0)rig.case60={d,upper,lower,support:jetzt[i].steht,hip,knee,paw};
+        }
+      }
+      if(detail33){
+        const m=movement35, speed=h.speed,planned=h.intent35??h.turn??0;
+        m.status+=h.air?'A':stamm?'T':jetzt.reduce((v,x,i)=>v+(x.steht?1<<i:0),0).toString(16);
+        m.yaw.push(Math.round(h.h*1e5));
+        const limited=!h.air&&speed>.05&&Math.abs(planned)-Math.abs(h.turn||0)>1e-6;
+        if(limited){m.limited++;m.maxRun=Math.max(m.maxRun,++streak35);if(Math.abs(h.turn)<.00001)m.stops++}
+        else streak35=0;
+        if(!h.air&&!stamm){
+          m.stanceSteps+=jetzt.filter(p=>p.steht).length;
+          if(!jetzt.some(p=>p.steht))m.noSupport++;
+          if(speed<.05)m.idle++;
+        }
+        if(alt&&!h.air&&!alt.luft)jetzt.forEach((p,i)=>{
+          const last=alt[i];
+          if(!last.points||!p.points)return;
+          let peak=-1;
+          for(let j=0;j<p.points.length;j++){
+            const a=last.points[j],b=p.points[j];
+            if(Math.abs(a[2])<=5&&Math.abs(b[2])<=5)peak=Math.max(peak,1000*Math.hypot(a[0]-b[0],a[1]-b[1]))
+          }
+          if(peak<0)return;
+          m.nearPairs++;m.maxNear=Math.max(m.maxNear,peak);m.slip+=peak;
+          if(peak>10)m.nearOver++;
+          if(!last.steht||!p.steht){m.maxFree=Math.max(m.maxFree,peak);if(peak>10)m.freeOver++}
+        });
+      }
+      if(trace34)frames.push({folge,n,air:h.air,heading:h.h,turn:h.turn,speed:h.speed,xyz:[h.x,h.y,h.z],
+        paws:jetzt.map((p,i)=>({x:p.x,z:p.z,gap:p.hoch*1000,stance:p.steht,
+          twist:h.paws?.[i]?.twist32??0,u:h.paws?.[i]?.u??0,
+          maxPoint:alt&&p.points?Math.max(...p.points.map(([x,z],j)=>1000*Math.hypot(x-alt[i].points[j][0],z-alt[i].points[j][1]))):null,
+          nearPoint:alt&&p.points?p.points.reduce((v,[x,z,y],j)=>{
+            const [a,b,c]=alt[i].points[j];return Math.abs(y)<=5&&Math.abs(c)<=5?Math.max(v||0,1000*Math.hypot(x-a,z-b)):v
+          },null):null,
+          distance:alt?1000*Math.hypot(p.x-alt[i].x,p.z-alt[i].z):0}))});
+      if(detail33&&h.air&&!h.climbing&&!h.perch&&!h.trunk)jetzt.forEach((p,i)=>{
+        const mm=p.hoch*1000;flight33.count++;
+        if(mm<-.1)flight33.under++;
+        if(mm<flight33.deepest){flight33.deepest=mm;flight33.peak=[folge,n,i]}
+        if(Math.abs(mm)<=5)flight33.near++
+      });
+      if(detail33&&alt?.luft&&!h.air)jetzt.forEach((p,i)=>{
+        const a=alt[i];
+        flight33.land.push([folge,n,i,p.steht,a.hoch*1000,p.hoch*1000,Math.hypot(p.x-a.x,p.z-a.z)*1000])
       });
       if (alt) jetzt.forEach((p, i) => {
         const weg = Math.hypot(p.x - alt[i].x, p.z - alt[i].z) * 1000;
+        if(sole32 && p.steht && alt[i].steht){
+          const before=alt[i].points;
+          let low=0,peak=0,persistent=0,count=0,idx=0;
+          for(let k=0;k<before.length;k++){
+            const [x,z,h0]=before[k], [xx,zz,h1]=p.points[k],d=Math.hypot(xx-x,zz-z)*1000;
+            if(!Number.isFinite(d+h0+h1))throw Error('Sohlenkoordinaten');
+            if(h0<before[low][2])low=k;
+            if(d>peak){peak=d;idx=k}
+            if(Math.abs(h0)<=5&&Math.abs(h1)<=5){count++;persistent=Math.max(persistent,d)}
+          }
+          const [x,z,h0]=before[low], [xx,zz,h1]=p.points[low];
+          sole32.push([folge,n,i,low,weg,1000*Math.hypot(xx-x,zz-z),h0,h1,peak,count,count?persistent:null]);
+          if(detail33){
+            const a=wrap(p.angle33-alt[i].angle33),k=sole32.at(-1);
+            k.push(a,h.paws?.[i]?.twist32||0,idx,before[idx][2],p.points[idx][2]);
+          }
+        }
         if (p.steht && alt[i].steht) kontakt.push(weg); if (!h.air && p.hoch < .01 && alt[i].hoch < .01) (alt.luft ? landung : nah).push(weg);
       });
       if (alt?.luft && !h.air && zuletzt) anflug.push(...zuletzt);
@@ -116,7 +207,7 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder'}) 
   qa.keys.clear();
   const zahl = a => ({paare: a.length, ueber10mm: a.filter(v => v > 10).length, ueber100mm: a.filter(v => v > 100).length, maxMm: +a.reduce((m, v) => Math.max(m, v), 0).toFixed(1), summeMm: Math.round(a.reduce((m, v) => m + v, 0))});
   const lage = (a, ...q) => { a.sort((x, y) => x - y); return q.map(v => +(a[Math.floor((a.length - 1) * v)] ?? 0).toFixed(1)); };
-  return {takte, tier, wo, bahn: (bahn >>> 0).toString(16), aufStamm, kontakt: zahl(kontakt), nah: zahl(nah), landung: zahl(landung), anflugMm: lage(anflug, .5, .9), spaltMm: lage(spalt, 0, .01, .5, .99, 1), daneben: daneben.length, schlimmste: daneben.sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).slice(0, 5), kippGrad: lage(kipp, .5, .9, .99), ruckMm: lage(ruck, .5, .95, .99, 1), tragendePfoten: stand, laengsteLuftphase: laengste, standbeine: beine, ueberstreckt: gestreckt, laengstesBein: +bein.toFixed(3)};
+  return {...(trace34?{frames}:{}),...(detail33?{flight33,movement35}:{}),...(sole32?{sole32}:{}),rig:rig.samples?rig:null,takte, tier, wo, bahn: (bahn >>> 0).toString(16), aufStamm, kontakt: zahl(kontakt), nah: zahl(nah), landung: zahl(landung), anflugMm: lage(anflug, .5, .9), spaltMm: lage(spalt, 0, .01, .5, .99, 1), daneben: daneben.length, schlimmste: daneben.sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).slice(0, 5), kippGrad: lage(kipp, .5, .9, .99), ruckMm: lage(ruck, .5, .95, .99, 1), tragendePfoten: stand, laengsteLuftphase: laengste, standbeine: beine, ueberstreckt: gestreckt, laengstesBein: +bein.toFixed(3)};
 }
 
 // Laeuft im Browser. Strahlen vom Auge zu 24 Netzpunkten des Tiers gegen Laub, Holz, Haeuser und Gelaende der Welt.
@@ -240,22 +331,28 @@ export function gelaende({raster = 60}) {
 // auf oder hat in 22 Sekunden nichts erreicht, `ungesehen` zaehlt Begegnungen, in denen er gar nicht jagte. Jede Weise trifft
 // auf dieselben Begegnungen. `zuflucht` nimmt das Naechste aus Busch, hohem Platz und Baum, `gerade` rennt nur davon.
 // `zoegern` sind die Takte bis dahin. `gabe` rennt davon und drueckt die Spezialfaehigkeit, sobald der Hund dicht dran ist. `werte` sind verteilte Punkte je Tier.
-export function flucht({art = 'busch', folge = 1, zahl = 48, hunde = 'wach', tier = '', werte, zoegern = 30}) {
+export function flucht({historisch = false, art = 'busch', folge = 1, zahl = 48, hunde = 'wach', tier = '', werte, zoegern = 30, takte = 1320}) {
   let s = folge * 7919 + 13; const r = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const D = Math.hypot, busch = qa.hides.filter(t => t.kind === 'busch'), oben = qa.tops.filter(t => t.kind !== 'ast' && t.kind !== 'stamm' && t.y - qa.floor(t.x, t.z) > 1.06), katze = tier ? tier === 'katze' : art === 'baum' || art === 'zuflucht';
-  const ziele = {busch, gehen: busch, gras: qa.hides.filter(t => t.kind === 'gras'), oben, baum: qa.climbs, fuchsbaum: qa.climbs, zuflucht: [...busch, ...oben, ...qa.climbs]}[art], aus = {art, folge, hunde, sicher: 0, erwischt: 0, ungesehen: 0, sekunden: 0};
+  const ziele = {busch, gehen: busch, gras: qa.hides.filter(t => t.kind === 'gras'), oben, baum: qa.climbs, fuchsbaum: qa.climbs, zuflucht: [...busch, ...oben, ...qa.climbs]}[art], aus = {art, folge, hunde, sicher: 0, erwischt: 0, ungesehen: 0, offen: 0, davonDistanz: 0, keinOrt: 0, sekunden: 0};
   const frei = (q, a, weit) => { let m = 0; while (m < weit && qa.valid(q.x + m * Math.sin(a), q.z - m * Math.cos(a), .2)) m += .5; return m; };
-  qa.dogMode(hunde); qa.keys.clear(); if (probe().isCat !== katze) qa.act('x');
+  aus.isoliert=!historisch && typeof qa.trial27 === 'function';
+  qa.dogMode(hunde); qa.keys.clear();
   for (let k = 0; k < zahl; k++) {
-    const d = qa.dogs[k % 6]; let ort = null;
+    // Older releases lack per-dog events. Preserve their measurement only for cross-checks.
+    const einzeln=aus.isoliert, hund=k%6;
+    let d = einzeln ? {hx:qa.homes27[hund][0], hz:qa.homes27[hund][1]} : qa.dogs[hund], ort = null;
     for (let i = 0; i < 200 && !ort; i++) {
       const w = r() * 6.283, weit = 9 + 9 * r(), x = d.hx + 18 * (r() - .5), z = d.hz + 18 * (r() - .5), X = x + weit * Math.cos(w), Z = z + weit * Math.sin(w);
       if (qa.valid(x, z, .3) && qa.valid(X, Z, .3) && qa.visible13({x, z}, {x: X, z: Z})) { ort = [x, z]; Object.assign(d, {x: X, z: Z, y: qa.floor(X, Z), h: Math.atan2(x - X, Z - z), state: 'streift', t: 9, doubt: 0, calm: 0, knows: false, since: 0, goal: null, plan: [], speed: 0, stuck: 0, lost: 0, sees: false}); }
     }
-    if (!ort) continue; qa.here(...ort); qa.talente?.set(werte); let jagd = -1, ziel = null, ende = '', kurs = 0, haken = 0;
-    for (let i = 0; i < 1320 && !ende; i++) {
+    if (!ort) { aus.keinOrt++; continue; }
+    if(einzeln) d=qa.trial27({hund,seed:folge*7919+13+k,katze,x:ort[0],z:ort[1],X:d.x,Z:d.z});
+    else qa.here(...ort);
+    if (probe().isCat !== katze) qa.act('x'); if(probe().isCat !== katze) throw Error('Tierwechsel fehlgeschlagen'); qa.talente?.set(werte); let distanz = false, jagd = -1, ziel = null, ende = '', kurs = 0, haken = 0;
+    for (let i = 0; i < takte && !ende; i++) {
       if (d.state === 'jagt' && jagd < 0) jagd = i; const q = qa.hero(), nah = D(q.x - d.x, q.z - d.z);
-      if (jagd >= 0 && i > jagd + zoegern && !ziel) { kurs = Math.atan2(q.x - d.x, d.z - q.z); ziel = !ziele ? {} : ziele.map(t => ({t, a: D(t.x - q.x, t.z - q.z), b: D(t.x - d.x, t.z - d.z)})).filter(e => e.a < e.b + 3).sort((a, b) => a.a - b.a)[0]?.t || {x: q.x + 9 * (q.x - d.x), z: q.z + 9 * (q.z - d.z)}; }
+      if (jagd >= 0 && i >= jagd + zoegern + (einzeln ? 0 : 1) && !ziel) { kurs = Math.atan2(q.x - d.x, d.z - q.z); ziel = !ziele ? {} : ziele.map(t => ({t, a: D(t.x - q.x, t.z - q.z), b: D(t.x - d.x, t.z - d.z)})).filter(e => e.a < e.b + 3).sort((a, b) => a.a - b.a)[0]?.t || {x: q.x + 9 * (q.x - d.x), z: q.z + 9 * (q.z - d.z)}; }
       if (ziel) {
         qa.keys.add('w'); if (art !== 'gehen') qa.keys.add('shift');
         if (art === 'rennen') { if (i % 12 === 0) { let best = 0, blick = 0; for (let a = 0; a < 6.28; a += .3927) { const m = frei(q, a, 24), v = Math.min(m, 14) + .8 * D(q.x + m * Math.sin(a) - d.x, q.z - m * Math.cos(a) - d.z); if (v > best) { best = v; blick = a; } } qa.aim(blick); } }
@@ -270,9 +367,30 @@ export function flucht({art = 'busch', folge = 1, zahl = 48, hunde = 'wach', tie
           if (ziel.kind && !hoch && l < .6 || q.top === ziel || q.trunk || q.top?.kind === 'ast') qa.keys.clear(); else if (hoch && !q.air && l < 4 && q.speed < 3) qa.act(' ');
         }
       }
-      qa.run(1); if (d.state === 'froh') ende = 'erwischt'; else if (jagd >= 0 && d.state === 'heim') ende = 'sicher'; if ((ende || i === 1319) && jagd >= 0) aus.sekunden += (i - jagd) / 60;
+      if(einzeln){
+        qa.run(1);
+        if(d.state==='jagt'&&jagd<0)jagd=i+1;
+        const e=d.ende27;
+        if(!e)continue;
+        if(e.hund!==hund||e.tier!==+katze||jagd<0)throw Error('Ungültige Jagdzuordnung');
+        if(e.art==='fang')ende='erwischt';
+        else if(e.art==='heim'||e.art==='distanz'){
+          ende='sicher';if(e.art==='distanz')aus.davonDistanz++;
+        }else throw Error('Unbekanntes Jagdende');
+        if(qa.talente.count()!==+(ende==='sicher'))throw Error('Fluchtzähler weicht ab');
+        aus.sekunden+=(i+1-jagd)/60;
+        continue;
+      }
+      // Keep the historical observation window. Count a distance escape inside the residual group
+      // only if this dog leaves active range AND the game actually grants a point in that very tick.
+      const verfolgt=jagd>=0 && d.hot && !d.far;
+      const vor=verfolgt?qa.talente?.count():undefined;
+      qa.run(1);
+      if(verfolgt && d.far && !d.hot && Number.isFinite(vor) && qa.talente?.count()===vor+1)distanz=true;
+      if (d.state === 'froh') ende = 'erwischt'; else if (jagd >= 0 && d.state === 'heim') ende = 'sicher'; if (ende && jagd >= 0) aus.sekunden += (i - jagd) / 60;
     }
-    qa.keys.clear(); aus[jagd < 0 ? 'ungesehen' : ende || 'sicher']++;
+    if(distanz && !ende && jagd>=0)aus.davonDistanz++;
+    qa.keys.clear(); aus[jagd < 0 ? 'ungesehen' : ende || 'offen']++;
   }
   aus.sekunden = +(aus.sekunden / Math.max(1, aus.sicher + aus.erwischt)).toFixed(1); return aus;
 }

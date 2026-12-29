@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-eNoHQJR1uXq9dfR+NVDSITpHmovwmP+mGZxlW1WfnX0='; style-src 'sha256-ONczVWEu987qcfjskbVxEoS2fed+g0LBs0uXk8Olqak='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R25 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-c/kFJNUOvEX8SkPtB7GjIsy22E1NcKEHd+x+knDx/W4='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R35 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -253,6 +253,12 @@ html.doubleType{font-size:200%}
 #apTrace .point::after{content:'';position:absolute;background:var(--gold);width:var(--bar);height:4px;bottom:1px;left:0;border-radius:4px}
 #apPurge{width:100%;white-space:normal;overflow-wrap:anywhere}
 #apDialog button[aria-pressed="true"]:is(#apMotion,#apAudio,#apTouch,#apType,#apFS){border-color:var(--mint);background:#245b4d}
+#lauf28{padding:12px 14px;border:1px solid #94d2bb66;border-radius:12px;background:#0d2a29;margin:.7rem 0}
+#lauf28 h3{margin:0;color:#ffdb97}
+#lauf28 p{margin:.45em 0;overflow-wrap:anywhere}
+#laufBars28>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.28rem .5rem;margin:.6rem 0;overflow-wrap:anywhere}
+#laufBars28 i{display:block;grid-column:1/-1;height:7px;border-radius:6px;background:linear-gradient(to right,#ffc166 var(--share),#42716c var(--share))}
+#laufBars28 b{font-variant-numeric:tabular-nums;color:#ffe1ab}
 /* R9 compact landscape: reserve the centre for hints. */
 @media(min-width:420px) and (max-height:319px){
  #apHud.touch{--pad:clamp(92px,40dvh,122px);--cam:clamp(66px,26dvh,82px);--spaceB:4px}
@@ -334,17 +340,38 @@ html.doubleType{font-size:200%}
 #practice17 summary:focus-visible{outline:2px solid #ffd592;border-radius:9px}
 #practice17 p{color:#e6f8f1;margin:2px 0 10px}
 .pads17{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:10px;font-variant-numeric:tabular-nums;font-size:.9em}
-.knob17{width:min(100%,106px);aspect-ratio:1;margin:0 auto 5px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:50%;box-shadow:inset 0 0 0 2px #84c6b8;background:radial-gradient(circle,#164348 0 33%,#50807b 34% 35%,#164348 36%);cursor:grab}
+.knob17{position:relative;width:min(100%,106px);aspect-ratio:1;margin:0 auto 5px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:50%;box-shadow:inset 0 0 0 2px #84c6b8;background:radial-gradient(circle,#164348 0 33%,#50807b 34% 35%,#164348 36%);cursor:grab}
 .knob17 i{width:34%;aspect-ratio:1;border-radius:50%;background:#b8ede0;box-shadow:0 2px 4px #001b1c80;pointer-events:none}
 .knob17.pressed i{background:#ffcd7d}
 #practice17 #status17{padding:8px 2px 12px;text-align:center;color:#ffdc9c;font-weight:650}
 #status17[data-step=ok]{color:#a9f3c9!important}
 #practice17 #status17{grid-column:1/-1;margin:0}
+
+.pads17{grid-template-columns:minmax(0,1fr) minmax(52px,.74fr) minmax(0,1fr);gap:8px;align-items:center}
+#third30{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;justify-items:center;align-self:start;gap:.35rem;padding-top:.4rem;overflow-wrap:anywhere;color:#c9e4da}
+#third30 span{display:grid;place-items:center;width:clamp(46px,14vw,60px);aspect-ratio:1;border-radius:50%;font-size:1.25em;font-weight:700;border:2px dashed #8fc9bc}
+#third30.armed span{color:#ffdc90;border-color:currentColor;background:#3e3924}
+#third30.contact span,#third30.confirmed span{background:#ffe0a1;color:#163733;border-style:solid}
 @media(min-width:490px) and (max-height:440px){
- .pads17{grid-template-columns:1fr minmax(128px,1.45fr) 1fr;align-items:center;padding-block:5px}
- #practice17 #status17{grid-column:2;grid-row:1;padding:0}
+ .pads17>div:not(#third30){grid-row:1/3}
+ .pads17{grid-template-columns:1fr minmax(128px,1.3fr) 1fr;align-items:center;padding-block:3px}
+ #practice17 #status17{grid-column:2;grid-row:2;padding:0;align-self:center}
+ #third30{grid-column:2;grid-row:1;align-self:start;padding:0}
+ #third30 small{display:none}
+ #third30 span{width:46px}
  .knob17{width:min(100%,clamp(82px,26vh,106px))}
 }
+
+#apCam[data-blick]::after,#right17[data-blick]::after{content:attr(data-blick);position:absolute;inset-inline-start:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;padding:4px 7px;line-height:1.25;border-radius:12px;background:#082c2b;color:#ffecb5;border:1px solid #8bd6c3;white-space:nowrap;pointer-events:none;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;z-index:1}
+
+/* Keep the preview clear of the moving thumb, including in landscape. */
+#apCam[data-blick]::after{position:fixed;inset-inline-start:50%;top:62%;min-width:74px;text-align:center;font-size:15px;padding:6px 11px;border-radius:20px;box-shadow:0 3px 14px #001c2288}
+
+/* Retain the original touch target including its border box. */
+.touch #apCam.quiet35:not(.pressed){box-shadow:none;background:none;border-color:transparent}
+.touch #apCam.quiet35:not(.pressed) .dial{visibility:hidden}
+.touch #apCam.quiet35:not(.pressed) span{background:#0b3437e6;color:#ddfff1;border:1px solid #bbf5e7;box-shadow:0 1px 6px #031c2099}
+@media (forced-colors:active){.touch #apCam.quiet35:not(.pressed) span{color:ButtonText;border-color:ButtonText}}
 
 #mapping18,#padMap20{margin:12px 0}
 #apDialog.pad21 :focus{outline:3px solid var(--gold);outline-offset:2px}
@@ -362,12 +389,23 @@ html.doubleType{font-size:200%}
 #step20{font-variant-numeric:tabular-nums}
 #stop20{flex:none;max-width:60%}
 #result20{margin-top:12px}
+#mode31{display:block;width:100%;max-width:100%;min-height:44px;margin:5px 0 10px}
 #result20:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
 #verdict20{color:var(--paper);font-weight:650}
 #text20{width:100%;margin-bottom:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#092625;color:var(--paper);font:0.8125rem/1.5 ui-monospace,Consolas,monospace;resize:vertical;user-select:text;-webkit-user-select:text}
 #text20:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* High contrast mode drops backgrounds, and with them every sign of what is chosen. */
 @media(forced-colors:active){button[aria-selected=true],button[aria-pressed=true],button.on,button.waits{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;transition:none}}
+#pair30{border:1px solid #498078;background:#0c292a;border-radius:14px;padding:12px;margin:10px 0 14px;overflow-wrap:anywhere}
+#pair30 h3,#pair30 h4{margin:0 0 6px}
+#pair30 p{font-size:.9em;line-height:1.45}
+#rows30{font-variant-numeric:tabular-nums}
+#rows30 h4{color:#ffe1a3;margin-top:12px}
+#rows30 div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.15em .6em;padding:6px 0;border-top:1px solid #476260;font-size:.87em}
+#rows30 strong{margin-inline-start:auto;font-weight:550}
+#rows30 span{font-weight:700;color:#ffda8c;min-width:4.8em;text-align:right}
+#pair30 footer{display:flex;flex-wrap:wrap;gap:8px}
+#pair30 footer button{max-width:100%;min-height:44px;flex:1 1 125px}
 /* R23: sprint ring on the walking field. */
 .pad .rim23{stroke:#ffcf6a;stroke-width:18;opacity:.17}
 .pad.sprint .rim23{opacity:.5}
@@ -387,6 +425,14 @@ html.doubleType{font-size:200%}
 #buch23 li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;color:#c7dcd5;overflow-wrap:anywhere}
 #buch23 li.yes{border-left-color:var(--falter);color:#f4fff9}
 .readable #lage23{flex-wrap:wrap}
+
+#wach23[data-mood=start]{position:relative;background:#442e16f5;color:#fff7df;border-color:#ffd082;overflow:hidden}
+#wach23[data-mood=start]::after{content:"";position:absolute;inset:auto 0 0;height:3px;width:var(--zeit26);background:#ffd15d}
+#ability.schnell25.jetzt26{outline:3px solid #fff8cf;outline-offset:3px;box-shadow:0 0 0 8px #60361ee6}
+@media(max-width:400px),(max-height:340px){
+ #lage23:has(#wach23:not([hidden])[data-mood=start],#wach23:not([hidden])[data-mood=rot]) #beute23{display:none}
+}
+@media(max-width:460px){#lage23{gap:4px;flex-wrap:wrap}#herz25{gap:2px;padding:3px 6px}#beute23,#wach23{font-size:.75rem;gap:3px;padding:3px 7px}}
 /* R25: talents. */
 #apMenu{position:relative}
 #punkte25{position:absolute;top:-5px;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ffc861;color:#142c2a;font-size:.75rem;line-height:20px;text-align:center;box-shadow:0 1px 4px #0007}
@@ -429,6 +475,11 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 #quellen25 b{text-align:right}
 .readable .tiere25,.readable #quellen25 li{display:block}.readable .tiere25 button{width:100%;margin:0 0 6px}
 @media(max-width:530px){nav button{flex:1 1 auto}}
+
+.bilanz27{display:grid;gap:.18rem;border-inline-start:3px solid #ffca75;border-radius:4px 12px 12px 4px;background:#0003;padding:.55rem .75rem;margin-block:.6rem;line-height:1.32;overflow-wrap:anywhere}
+.bilanz27 small{color:#ffda9a;font-weight:700}
+.bilanz27 span{font-size:.9em}
+.bilanz27 strong{white-space:normal;text-wrap:balance}
 </style></head><body><div hidden inert id="legacy"><noscript><div class="nigin-nojs" role="alert"><strong>NIGIN braucht JavaScript, um zu starten.</strong><p>Diese Ansicht führt keine Scripts aus – zum Beispiel die Vorschau der Dateien-App auf iPhone und iPad.</p><p>So geht es: die Datei über „Teilen“ in einem Browser oder einer HTML-Viewer-App öffnen, die JavaScript ausführt; am Computer die Datei direkt im Browser öffnen.</p><p>Die Welt läuft vollständig offline, es werden keine Daten gesendet.</p></div></noscript>
 <section id="x31" hidden aria-label="Besuch im Uferhaus">
  <section id="pool33" hidden aria-label="Schwimmprobe und Bojenkurs">
@@ -818,6 +869,7 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 <section class="sheet" id="sheet4" tabindex="0" role="tabpanel" aria-labelledby="tab4" hidden><div class="row"><h2>Talente</h2><strong id="talentFrei25"></strong></div>
 <div class="tiere25" role="group" aria-label="Tier wählen"><button id="tier250" aria-pressed="true">Nigin</button><button id="tier251" aria-pressed="false">Digi Cat</button></div>
 <p id="talentArt25"></p>
+<div class="bilanz27"><small>Fluchtbilanz seit Start oder Laden</small><strong id="bilanz27"></strong><span id="ende27"></span></div>
 <p class="zeichen25"><span><i class="eigen" aria-hidden="true"></i> angeboren</span><span><i class="dazu" aria-hidden="true"></i> von dir verteilt</span><span><i class="anderes" aria-hidden="true"></i> das andere Tier</span></p>
 <ul id="werte25" aria-label="Zehn Talente"></ul>
 <div class="apSettings"><button id="vorschlag25">Vorschlag übernehmen</button><button id="leer25">Punkte zurücknehmen</button></div><p id="talentInfo25" role="status"></p>
@@ -825,15 +877,21 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 <h2>So bekommst du Punkte</h2><p>Jeder Punkt zählt für beide Tiere. Umverteilen kostet nichts und geht jederzeit.</p><ul id="quellen25"></ul></section>
 
 <section class="sheet" id="sheet1" tabindex="0" role="tabpanel" aria-labelledby="tab1" hidden><h2>Laufen und umsehen</h2>
-<p>Links läufst du, rechts drehst und neigst du die Kamera. Je weiter du links auslenkst, desto schneller wird dein Tier. Ab dem goldenen Ring sprintet es, ganz am Rand am schnellsten. «Folgen» beendet das Schleichen. Über das Tierbild wechselst du am Boden die Figur. Lieber umgekehrt? «Sticks tauschen» steht unter «Gamepad umbelegen» und gilt auch für die Steuerfelder.</p>
-<div class="apSettings"><label>Rechter Stick<select id="camSpeed"><option value=".62">Ruhig</option><option selected value="1">Normal</option><option value="1.45">Schnell</option></select></label><button id="inverted" aria-pressed="false">Blickhöhe umkehren · <span id="axisState">Aus</span></button></div>
+<p>Links läufst du, rechts drehst und neigst du die Kamera. Je weiter du den Laufstick auslenkst, desto schneller wird dein Tier. Ab dem goldenen Ring sprintet es, ganz am Rand am schnellsten. «Folgen» beendet das Schleichen. Über das Tierbild wechselst du am Boden die Figur. Lieber umgekehrt? «Sticks tauschen» steht unter «Gamepad umbelegen» und gilt auch für die Steuerfelder.</p>
+<div class="apSettings"><label>Blicktempo<select id="camSpeed"><option value=".62">Ruhig</option><option selected value="1">Normal</option><option value="1.45">Schnell</option></select></label><button id="inverted" aria-pressed="false">Blickhöhe umkehren · <span id="axisState">Aus</span></button></div>
 <div id="tune17">
+<label for="blick32">Umsehen</label>
+<select id="blick32" autocomplete="off" aria-describedby="hilfe32"><option value="0" selected>Stufenlos</option><option value="15">Fein · 15° pro Tipp</option><option value="30">Mittel · 30° pro Tipp</option><option value="45">Weit · 45° pro Tipp</option></select>
+<p id="hilfe32" role="status">Halte eine Blicktaste oder lenke den Kamera-Stick aus. Mit Schritten genügt ein kurzes Antippen.</p>
+<label for="ring35">Rechtes Blickfeld</label>
+<select id="ring35" autocomplete="off" aria-describedby="ringHelp35"><option value="always" selected>Steuerring immer sichtbar</option><option value="touch">Steuerring nur bei Berührung</option></select>
+<p id="ringHelp35">Das kleine Auge markiert die Mitte. Die ganze Fläche bleibt bedienbar. Die Auswahl gilt bis zum Neuladen.</p>
 <label for="dead17">Ruhezone beider Sticks</label>
 <select id="dead17" autocomplete="off"><option value="8">Fein · 8 %</option><option value="0" selected>Standard · 13,5 / 14 %</option><option value="22">Ruhig · 22 %</option></select>
 <p>Eine grössere Ruhezone fängt kleine Bewegungen in der Mitte ab. Das Spiel speichert diese Wahl nicht.</p>
-<details id="practice17"><summary>Beide Daumen testen</summary>
-<p>Ziehe beide Punkte gleichzeitig nach aussen, bis beide Werte 50 % erreichen. Lass dann los. Das Spiel bleibt pausiert.</p>
-<div class="pads17"><div><div class="knob17" id="left17"><i></i></div>Gehen <span id="walk17">0 %</span></div><div><div class="knob17" id="right17"><i></i></div>Blick <span id="look17">0 %</span></div>
+<details id="practice17"><summary>Zwei oder drei Finger testen</summary>
+<p>Ziehe beide Punkte auf mindestens 50 %. Für den Dreifingertest berührst du jetzt zusätzlich das mittlere Feld. Lass alle Finger los. Bei Blickschritten zeigt das rechte Feld Richtung und Winkel vor dem Loslassen. Zur Mitte ziehen bricht ab. Das Spiel bleibt pausiert.</p>
+<div class="pads17"><div><div class="knob17" id="left17"><i></i></div>Gehen <span id="walk17">0 %</span></div><div id="third30" role="img" aria-label="Optionales Testfeld für den dritten Finger"><span>3</span><small>Antippen</small></div><div><div class="knob17" id="right17"><i></i></div>Blick <span id="look17">0 %</span></div>
 <p role="status" id="status17">Bereit für zwei Finger</p></div>
 </details></div>
 <h2>Ohne Dauerdruck</h2><p>B läuft von selbst weiter, am Gamepad das Steuerkreuz nach unten. Du lenkst nur noch mit dem Blick, der nächste eigene Schritt oder nochmals B hält an. Mit «Einrasten» schaltet ein Druck den Sprint ein und der nächste wieder aus, und das Steuerfeld fürs Laufen bleibt nach dem Loslassen in seiner Richtung, bis du es antippst.</p><div class="apSettings"><button id="latch22" aria-pressed="false">Einrasten · <span id="latchState22">Aus</span></button></div>
@@ -852,21 +910,31 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 
 <p>In der Standardbelegung läufst du am Computer mit WASD, sprintest mit Umschalt und springst mit der Leertaste. Ziehe mit der Maus oder nutze die Pfeiltasten zum Umsehen. C schaltet Schleichen ein und aus.</p>
 <div class="challenge"><svg aria-hidden="true" class="ico paw" viewBox="0 0 24 24"><path d="M5 17q0-3 5-6 2-1 4 0 5 3 5 6 0 4-4 3-3-1-6 0-4 1-4-3M2 9c0-3 4-2 4 1s-4 2-4-1M7 5c0-4 4-4 4 0s-4 4-4 0m6 0c0-4 4-4 4 0s-4 4-4 0m5 5c0-3 4-4 4-1s-4 4-4 1"/></svg><div><b>Nigin liest Spuren. Digi Cat klettert.</b><p>Mit X am Boden wechseln. E am Ziel drücken. Die Katze klettert an jedem Baum: E am Stamm, oben bringt E sie wieder hinunter. Im Sprung hält sie sich selbst am Stamm fest.</p></div></div>
-<h2>Hunde, Falter, Verstecke</h2><p>Sechs Hunde streifen durchs Tal. Sie sehen dich vor sich, hören schnelle Schritte und deinen Ruf. Schleichen macht dich leise. Jagt dich einer, dann sprinte weg, verschwinde in einem Busch oder im hohen Gras oder rette dich nach oben auf Ballen, Felsen oder einen Ast. In einen Busch kommt kein Hund hinein, er wartet kurz davor. Im Gras bist du nur sicher, wenn dich keiner hineingehen sah. Unter «Bild &amp; Ton» stellst du die Hunde schärfer, gemütlicher, auf «Zahm» oder auf «Keine».</p><p>Schmetterlinge fängst du im Sprung. Heisst die Sprungtaste «Haschen», ist einer in Reichweite. Gefangene Falter fliegen mit dir, bis du sie in ein Versteck oder nach oben bringst. Dann stehen sie im Falterbuch. Jeder Fang durch einen Hund kostet ein Herz. Erst beim letzten entwischen bis zu drei Falter. Ruhe und Verstecke heilen schneller.</p><p>Halte die Sprungtaste länger, um höher zu springen. An Kanten ziehen sich beide Tiere hoch, im Sprint nehmen sie niedrige Hindernisse von selbst.</p><p>Im Sprint wird das goldene Feld zur Spezialfähigkeit: Nigin schlägt einen Haken, Digi Cat macht einen Riesensatz. Weitere Fähigkeiten schaltest du im Menü unter «Talente» frei.</p>
+<h2>Hunde, Falter, Verstecke</h2><p>Sechs Hunde streifen durchs Tal. Sie sehen dich vor sich, hören schnelle Schritte und deinen Ruf. Schleichen macht dich leise. Der Pfeil zeigt zum Hund. Solange der gelbe Balken läuft, wartet er noch. Sprinte los! Erscheint «Haken» oder «Satz», drücke im Sprint die goldene Taste (am PC standardmässig E). Unter «Bild &amp; Ton» kannst du den Vorsprung verlängern. Du kannst auch in einem Busch oder im hohen Gras verschwinden oder dich auf einen Ballen, einen Felsen oder einen Ast retten. In einen Busch kommt kein Hund hinein, er wartet kurz davor. Im Gras bist du nur sicher, wenn dich keiner hineingehen sah. Unter «Bild &amp; Ton» stellst du die Hunde schärfer, gemütlicher, auf «Zahm» oder auf «Keine».</p><p>Schmetterlinge fängst du im Sprung. Heisst die Sprungtaste «Haschen», ist einer in Reichweite. Gefangene Falter fliegen mit dir, bis du sie in ein Versteck oder nach oben bringst. Dann stehen sie im Falterbuch. Jeder Fang durch einen Hund kostet ein Herz. Erst beim letzten entwischen bis zu drei Falter. Ruhe und Verstecke heilen schneller.</p><p>Halte die Sprungtaste länger, um höher zu springen. An Kanten ziehen sich beide Tiere hoch, im Sprint nehmen sie niedrige Hindernisse von selbst.</p><p>Im Sprint wird das goldene Feld zur Spezialfähigkeit: Nigin schlägt einen Haken, Digi Cat macht einen Riesensatz. Weitere Fähigkeiten schaltest du im Menü unter «Talente» frei.</p>
 <p>M öffnet die Karte. Wähle ein freies Ziel oder die sechs Uferzeichen. Q zeigt die Route. G folgt ihr. Eine eigene Bewegung stoppt die Hilfe. F lässt dein Tier rufen.</p><p>Links liegen Ruf oder Miau und Schleichen. Rechts liegen Karte oder Folgen, Ausrichten oder Spüren, die Fähigkeit und der Sprung. Das goldene Feld löst die Fähigkeit aus.</p><div id="apGrid"></div>
-<h2>Gamepad</h2><p>In der Standardbelegung springt A, B löst die Spezialaktion aus, X spürt, Y ruht. Select wechselt das Tier, LB schleicht, RB sprintet, Steuerkreuz oben folgt dem Weg, L3 ruft und R3 zentriert. Start pausiert.</p><p>Im Menü bewegst du dich mit dem Steuerkreuz oder dem linken Stick. A wählt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert. Auf der Karte verschiebt der linke Stick den Ausschnitt, LB und RB zoomen, A wählt die Mitte.</p>
+<h2>Gamepad</h2><p>Nach einem Verbindungsabbruch zuerst alle Knöpfe und Sticks loslassen. Der vom Gamepad gestartete Dauerlauf endet beim Trennen.</p><p>In der Standardbelegung springt A, B löst die Spezialaktion aus, X spürt, Y ruht. Select wechselt das Tier, LB schleicht, RB sprintet, Steuerkreuz oben folgt dem Weg, L3 ruft und R3 zentriert. Start pausiert.</p><p>Im Menü bewegst du dich mit dem Steuerkreuz oder dem linken Stick. A wählt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert. Auf der Karte verschiebt der linke Stick den Ausschnitt, LB und RB zoomen, A wählt die Mitte.</p>
 </section>
 <section class="sheet" id="sheet2" tabindex="0" role="tabpanel" aria-labelledby="tab2" hidden><h2>Darstellung</h2>
 <div class="apSettings"><label>Grafikmodus<select id="apRenderer"><option value="auto">Automatisch</option><option value="full">WebGL · Detail</option><option value="light">WebGL · Leicht</option><option value="cpu">CPU · Direkt</option></select></label><div id="apRenderInfo" role="status"></div></div>
 <div class="apSettings"><label>Auflösung<select id="apRes"><option value="auto" selected>Automatisch</option><option value=".72">Sparsam</option><option value="1">Normal</option><option value="1.25">Hoch</option><option value="1.65">Ultra</option></select></label><label>Licht<select id="apSun"><option>Tag</option><option>Abend</option><option>Dämmerung</option></select></label>
 <label>Hunde<select id="hunde23"><option value="wach" selected>Wachsam</option><option value="scharf">Scharf</option><option value="sanft">Gemütlich</option><option value="zahm">Zahm</option><option value="keine">Keine</option></select></label>
+<label>Vorsprung<select id="vorlauf26" aria-describedby="vorlaufInfo26 hilfe29"><option value="0">Normal</option><option value="0.5">+0,5 Sekunden</option><option value="1">+1 Sekunde</option></select></label>
 <button id="apAudio" aria-label="Ton" aria-pressed="true">Ton an</button><button id="apMotion" aria-label="Wind">Wind an</button><button id="apFS" aria-pressed="false">Vollbild</button><button id="apTouch" aria-label="Touch">Touch</button><button id="summ23" aria-label="Vibration">Vibration an</button><button id="apType" aria-pressed="false">Grosse Schrift</button></div>
+<p id="vorlaufInfo26">Ab der nächsten Jagd. Das Hundetempo und deine Punkte bleiben gleich. Die Einstellung gilt bis zum Schliessen.</p>
+<p id="hilfe29" aria-live="polite" aria-atomic="true"></p>
 <p>Kein Ton am iPhone? Der Stummschalter am Gerät schaltet auch das Spiel stumm.</p>
 <p id="apPerf"></p>
 <h2>Gerät prüfen</h2>
-<p>Zeigt drei feste Ansichten in jedem Grafikmodus und misst, wie lange ein fertiges Bild braucht. Das dauert rund 25 Sekunden, dein Spiel steht solange still. Den Text kannst du danach kopieren. Er enthält Bildgrösse und Zeiten, nichts wird gesendet.</p>
+<p>Drei Ansichten pro Modus mit deiner Figur, ohne Wegmarken und andere Tiere. Ein einzelner Modus spart Zeit. Für die Bildabstände im Spiel nutze «Bildzeiten messen». Das Spiel pausiert. Der erste vollständige Lauf bleibt bis zum Löschen oder Schliessen als Vergleich erhalten.</p>
+<label for="mode31">Prüfumfang</label><select id="mode31"><option value="all">Alle verfügbaren Modi</option><option value="light">Leicht</option><option value="full">Detail</option><option value="cpu">CPU</option></select>
 <button id="start20">Gerät prüfen</button>
-<section id="result20" hidden tabindex="-1" aria-label="Ergebnis der Prüfung"><p id="verdict20"></p><textarea id="text20" readonly aria-label="Ergebnis als Text"></textarea><button id="copy20">Text kopieren</button><p id="copied20" role="status"></p></section>
+<section id="result20" hidden tabindex="-1" aria-label="Ergebnis der Prüfung"><p id="verdict20"></p>
+<section id="pair30" aria-labelledby="title30" hidden>
+<h3 id="title30">Gerätevergleich</h3>
+<p id="message30" role="status"></p><div id="rows30"></div>
+<p>Nur für diese Sitzung. Die JSON-Datei enthält Ansicht, Bildgrösse, Einstellungen und Messwerte. Es wird nichts gesendet.</p>
+<footer><button id="save30" disabled>JSON sichern</button><button id="use30" disabled>Als Basis nehmen</button><button id="clear30" disabled>Vergleich löschen</button></footer>
+</section><textarea id="text20" readonly aria-label="Ergebnis als Text"></textarea><button id="copy20">Text kopieren</button><p id="copied20" role="status"></p></section>
 <details><summary>Bildzeiten messen</summary><h2>Messlauf</h2><label>Dauer <select id="apDuration"><option value="60">1 Minute</option><option value="600">10 Minuten</option></select></label>
 <p id="apTrialNote" role="status"></p>
 <section id="apTrace" hidden aria-label="Ergebnis je Minute"></section>
@@ -881,6 +949,10 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 <button id="brief15" disabled>Kurzbericht · TXT</button><p id="briefNote15" role="status"></p></section>
 <button id="apPurge" disabled>Messlauf und Bildzeiten löschen</button>
 <h2>Laufende Messung</h2><p id="apTimes"></p>
+<section id="lauf28" aria-labelledby="laufTitel28" hidden>
+<h3 id="laufTitel28">Seit Messbeginn</h3><p id="laufText28"></p>
+<div id="laufBars28"></div><p id="laufPeak28"></p>
+<p>Die Balken zeigen den Anteil über 50 ms. Pausen zählen nicht mit. Die Messung beginnt neu, wenn du Auflösung oder Grafikmodus umstellst oder einen Messlauf startest.</p></section>
 <p>Die Messung läuft beim Spielen. Kurze Reihen sind nur Stichproben. P95 zeigt, wie lange 95 % der Bildabstände höchstens dauern. Für einen neuen Vergleich zurücksetzen und dieselbe Strecke gehen.</p>
 <div class="apSettings"><button id="apClearTime">Zurücksetzen</button><button id="apTimeSave">Messung sichern</button></div></details>
 
@@ -891,7 +963,7 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 
 <h2>Falterbuch</h2><p id="buchZahl23"></p><ul id="buch23"></ul>
 <h2>Neue Runde</h2><p>Beim Neustart geht der ungesicherte Fortschritt verloren.</p><button id="apRestart">Neu beginnen</button>
-<small>AAREPLAY &nbsp; R25 &nbsp; / &nbsp; OFFLINE</small></section>
+<small>AAREPLAY &nbsp; R35 &nbsp; / &nbsp; OFFLINE</small></section>
 <footer><button id="apGo"><svg aria-hidden="true" class="ico play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg> Weiterspielen</button></footer></dialog><div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);
 'use strict';
 // NIGIN portable 2D fallback: explicitly an orientation aid, not a 3D or GIS renderer.
@@ -4815,7 +4887,7 @@ function vqRasterUI(){const [w,h]=vqBufferSize();const aa=!cpuOnly&&gl.getContex
 let vqDpr=0;let xa6GpuLimits=null;
 function resize(){if(!cpuOnly&&gl.isContextLost())return;const bounds=c.getBoundingClientRect();vqCssAspect=Math.max(1,bounds.width||innerWidth)/Math.max(1,bounds.height||innerHeight);vqDpr=window.devicePixelRatio||1;if(cpuOnly)xa6GpuLimits=[4096,4096];if(!xa6GpuLimits){const viewport=gl.getParameter(gl.MAX_VIEWPORT_DIMS),limit=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);xa6GpuLimits=[Math.min(viewport?.[0]||4096,limit||4096),Math.min(viewport?.[1]||4096,limit||4096)];}const [maxW,maxH]=xa6GpuLimits;const [w,h]=vqRaster(bounds.width||innerWidth,bounds.height||innerHeight,Math.min(vqDpr,S.autoQuality&&matchMedia('(pointer: coarse)').matches?2:3),S.quality,maxW,maxH);if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;vqRasterUI();}
 addEventListener('resize',resize);if(typeof ResizeObserver==='function'){const vqObserver=new ResizeObserver(resize);vqObserver.observe(c);}resize();
-let last=0,dtSum=0,dtN=0,accumulator=0;
+let last=null,dtSum=0,dtN=0,accumulator=0;
 const FIXED=1/60;
 const frameMs=[],FRAME_WINDOW=180;let longFrameCount=0;const xa5QualityFrames=[];
 let r59MaterialMix=.75,r59WaterStructure=.7,r59LightModel=1,r61Filmic=0;
@@ -4975,7 +5047,7 @@ function render(now){
  if(!r100bAudioAllowed())r100bAudioSilence();
  try{r97Frame(now)}catch(e){
   xaTrail?.pace?.clear();
-  xa21Stop('Verworfen · Grafikfehler');xa11Cancel('FRAME_FAILURE');r96TickFault=true;r97FrameFault='FRAME_FAILURE';last=0;accumulator=0;r100bLifecycleStop();
+  xa21Stop('Verworfen · Grafikfehler');xa11Cancel('FRAME_FAILURE');r96TickFault=true;r97FrameFault='FRAME_FAILURE';last=null;accumulator=0;r100bLifecycleStop();
   try{r93ClearInputs()}catch(_e){}
   try{if(r59Benchmark)r59BenchCancel('Frame unterbrochen.')}catch(_e){}
   try{if(r62LabRun)r62FinishLab('Frame unterbrochen.')}catch(_e){}
@@ -4983,7 +5055,7 @@ function render(now){
   window.apFail();console.error(e);
  }
 }
-function r97Frame(now){const xa25StartTime=performance.now(),xa25HadLast=last>0;requestAnimationFrame(render);if(document.hidden||lost||r96TickFault){last=0;accumulator=0;xa5QualityFrames.length=0;return}if(AP.paused()){last=0;accumulator=0;return;}let elapsed=last?Math.max(0,(now-last)/1000):FIXED;last=now;if(r59Benchmark&&r63PoseKey()!==r59Benchmark.pose)r59BenchCancel('Messung ungültig: Kamera verändert.');if(r59Benchmark&&(!Number.isFinite(elapsed)||elapsed<=0||elapsed>=1))r59BenchCancel('Messung ungültig: Frame-Unterbrechung über 1000 ms.');if(!S.started){accumulator=0;return}accumulator+=AP.cap(elapsed);for(let steps=0;accumulator>=FIXED&&steps<7;steps++,accumulator-=FIXED){if(!S.motionPaused)S.time+=FIXED;try{AP.step(FIXED)}catch(e){r96TickFault=true;accumulator=0;r100bLifecycleStop();r93ClearInputs();if(r59Benchmark)r59BenchCancel('Simulation unterbrochen.');if(r62LabRun)r62FinishLab('Simulation unterbrochen.');$('error').hidden=false;$('error').querySelector('p').textContent='Simulation gestoppt. Bitte Datei neu öffnen.';window.apFail();console.error(e);return;}}if(accumulator>=FIXED)accumulator%=FIXED;if(r59Benchmark){
+function r97Frame(now){const xa25StartTime=performance.now(),xa25HadLast=last!==null;requestAnimationFrame(render);if(document.hidden||lost||r96TickFault){last=null;accumulator=0;xa5QualityFrames.length=0;return}if(AP.paused()){last=null;accumulator=0;return;}if(!Number.isFinite(now)||now<0||!Number.isSafeInteger(Math.round(now*1000))||(xa25HadLast&&now<=last))return;const previous28=last,elapsed=xa25HadLast?(now-last)/1000:FIXED;last=now;if(r59Benchmark&&r63PoseKey()!==r59Benchmark.pose)r59BenchCancel('Messung ungültig: Kamera verändert.');if(r59Benchmark&&(!Number.isFinite(elapsed)||elapsed<=0||elapsed>=1))r59BenchCancel('Messung ungültig: Frame-Unterbrechung über 1000 ms.');if(!S.started){accumulator=0;return}accumulator+=AP.cap(previous28,now);while(accumulator>=1000000){accumulator-=1000000;if(!S.motionPaused)S.time+=FIXED;try{AP.step(FIXED)}catch(e){r96TickFault=true;accumulator=0;r100bLifecycleStop();r93ClearInputs();if(r59Benchmark)r59BenchCancel('Simulation unterbrochen.');if(r62LabRun)r62FinishLab('Simulation unterbrochen.');$('error').hidden=false;$('error').querySelector('p').textContent='Simulation gestoppt. Bitte Datei neu öffnen.';window.apFail();console.error(e);return;}}if(r59Benchmark){
   const bc=r59Benchmark.benchCamera;S.mode='drone';S.droneTarget=bc.target.slice();S.zoom=bc.zoom;S.orbit=bc.orbit;S.pitch=bc.pitch;
   // Rendering remains active; locomotion and time are held while benchmark records frame pacing.
  }if(vqDpr!==(window.devicePixelRatio||1))resize();r62TourTick(now);r64CheckReference();if(xaTrail){if(!xaTrailValid())xaLeave();else xaRefresh()}const camera=AP.camera(elapsed);r100bFrame(camera);if(!AP.software(camera,elapsed)){r94cSync(camera);r94cBound=null;const dusk=[[.69,.79,.80],[.81,.77,.67],[.28,.36,.47]][S.day];const [renderW,renderH]=vqBufferSize();if(renderW<1||renderH<1)return;gl.viewport(0,0,renderW,renderH);gl.clearColor(...dusk,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);const r94eGpuActive=r94eGpuGate();if(r94eGpuActive){r90GpuTimer.collect();r90GpuTimer.begin();}else if(xa26Eligible())xaTrail.pace.begin(gl,now);drawSky(camera);gl.enable(gl.DEPTH_TEST);r66ActiveLOD=r66ResolveLOD(camera.ey);r68Update(now,r66ActiveLOD);xa25Apply();gl.uniformMatrix4fv(uni.vp,false,camera.mat);gl.uniform3fv(uni.eye,camera.ey);gl.uniform1f(uni.day,[1,.74,.35][S.day]);gl.uniform3fv(uni.fog,dusk);gl.uniform1f(uni.time,S.time);gl.uniform1f(uni.detail,S.visualDetail);gl.uniform1f(uni.wind,x33Test()?-1:S.wind);gl.uniform1f(uni.geo,S.geoMode?1:0);gl.uniform1f(uni.reflection,S.reflection);gl.uniform1f(uni.materialMix,r59MaterialMix);gl.uniform1f(uni.waterStructure,r59WaterStructure);gl.uniform1f(uni.lightModel,r59LightModel);gl.uniform1f(uni.filmic,r61Filmic);gl.uniform1f(uni.atmosphere,r63Atmosphere);gl.uniform1f(uni.shoreFoam,r65ShoreFoam);
@@ -5068,7 +5140,7 @@ function startTour(){S.tourActive=true;S.tourStep=0;closePanels();showTour()}
 function advanceTour(event){if(!S.tourActive||TOUR[S.tourStep]?.event!==event)return;S.tourStep++;if(S.tourStep>=TOUR.length){S.tourActive=false;$('siteTitle').textContent='Einführung abgeschlossen';$('siteDesc').textContent='Du kannst die Tour über «Menü» jederzeit erneut öffnen.';}showTour()}
 function undoVisit(){if(r93Story()||r76Mission.isActive()){r76LastNotice='Zurücksetzen ist während der Expedition gesperrt.';r76Refresh(true);return false;}let u=S.undoState;if(!u)return false;if(S.geoMode)toggleGeo(false);S.p=[...u.p];S.droneTarget=[...u.target];setMode(u.mode);S.zoom=u.zoom;S.undoState=null;$('undo').disabled=true;$('siteTitle').textContent='Ortswechsel rückgängig';$('siteDesc').textContent='Vorige Spielfigurposition und Kamera wiederhergestellt.';drawMap();return true}
 $('tourHelp').onclick=startTour;$('tourSkip').onclick=()=>{S.tourActive=false;showTour()};$('undo').onclick=undoVisit;
-$('start').onclick=()=>{last=0;accumulator=0;xa25ResetWindow();$('welcome').hidden=true;S.started=true;S.droneTarget=[-10,2,74];S.orbit=-.62;S.pitch=1.46;S.zoom=120;setMode('drone');closePanels();S.tourActive=false;showTour();c.focus({preventScroll:true})};for(let id of ['ego','follow','drone'])$(id).onclick=()=>{setMode(id);if($('sites').hidden&&$('settingsPane').hidden)c.focus({preventScroll:true})};for(let b of document.querySelectorAll('[data-mode]'))b.addEventListener('click',()=>{setMode(b.dataset.mode);if($('sites').hidden&&$('settingsPane').hidden)c.focus({preventScroll:true})});$('toggleMap').onclick=()=>{S.showMap=!S.showMap;$('mapPane').hidden=!S.showMap;if(S.showMap)drawMap()};$('togglePerf').onclick=()=>{S.showPerf=!S.showPerf;$('perfPane').hidden=!S.showPerf};$('day').onclick=()=>{S.day=(S.day+1)%3;$('day').textContent=['Tag','Abend','Nacht'][S.day]};$('visualDetail').onclick=()=>{S.visualDetail=1-S.visualDetail;$('visualDetail').textContent=S.visualDetail?'Details: Hoch':'Details: Sparen';$('visualDetail').setAttribute('aria-pressed',String(!!S.visualDetail))};function xa5ManualRaster(q){if(![.7,1,1.25].includes(q))return;S.autoQuality=false;$('autoQuality').setAttribute('aria-pressed','false');$('autoQuality').textContent='Auto-Auflösung: Aus';S.quality=q;frameMs.length=0;longFrameCount=0;xa5QualityFrames.length=0;qualityCooldown=240;resize();}$('quality').onclick=()=>xa5ManualRaster(vqCycleQuality(S.quality));for(const el of document.querySelectorAll('[data-xa5-raster]'))el.addEventListener('click',()=>xa5ManualRaster(Number(el.dataset.xa5Raster)));$('reset').onclick=()=>{visit('kraftwerk');setMode('follow')};for(let button of document.querySelectorAll('[data-visit]'))button.addEventListener('click',()=>{visit(button.dataset.visit);closePanels();c.focus({preventScroll:true})});
+$('start').onclick=()=>{last=null;accumulator=0;xa25ResetWindow();$('welcome').hidden=true;S.started=true;S.droneTarget=[-10,2,74];S.orbit=-.62;S.pitch=1.46;S.zoom=120;setMode('drone');closePanels();S.tourActive=false;showTour();c.focus({preventScroll:true})};for(let id of ['ego','follow','drone'])$(id).onclick=()=>{setMode(id);if($('sites').hidden&&$('settingsPane').hidden)c.focus({preventScroll:true})};for(let b of document.querySelectorAll('[data-mode]'))b.addEventListener('click',()=>{setMode(b.dataset.mode);if($('sites').hidden&&$('settingsPane').hidden)c.focus({preventScroll:true})});$('toggleMap').onclick=()=>{S.showMap=!S.showMap;$('mapPane').hidden=!S.showMap;if(S.showMap)drawMap()};$('togglePerf').onclick=()=>{S.showPerf=!S.showPerf;$('perfPane').hidden=!S.showPerf};$('day').onclick=()=>{S.day=(S.day+1)%3;$('day').textContent=['Tag','Abend','Nacht'][S.day]};$('visualDetail').onclick=()=>{S.visualDetail=1-S.visualDetail;$('visualDetail').textContent=S.visualDetail?'Details: Hoch':'Details: Sparen';$('visualDetail').setAttribute('aria-pressed',String(!!S.visualDetail))};function xa5ManualRaster(q){if(![.7,1,1.25].includes(q))return;S.autoQuality=false;$('autoQuality').setAttribute('aria-pressed','false');$('autoQuality').textContent='Auto-Auflösung: Aus';S.quality=q;frameMs.length=0;longFrameCount=0;xa5QualityFrames.length=0;qualityCooldown=240;resize();}$('quality').onclick=()=>xa5ManualRaster(vqCycleQuality(S.quality));for(const el of document.querySelectorAll('[data-xa5-raster]'))el.addEventListener('click',()=>xa5ManualRaster(Number(el.dataset.xa5Raster)));$('reset').onclick=()=>{visit('kraftwerk');setMode('follow')};for(let button of document.querySelectorAll('[data-visit]'))button.addEventListener('click',()=>{visit(button.dataset.visit);closePanels();c.focus({preventScroll:true})});
 function gameplayAllowed(e){const t=e.target;
  if(r100d4MissionOpen()||r77MenuOpen||r93ResultOpen())return false;
  if(r100d5Blocked()||e.altKey||e.ctrlKey||e.metaKey)return false;
@@ -5153,7 +5225,7 @@ $('privacyBtn').onclick=()=>{$('privacyText').hidden=!$('privacyText').hidden;$(
 $('clearSession').onclick=()=>location.reload();
 function inspectNearest(){if(S.geoMode){$('siteTitle').textContent='Geodatenansicht';$('siteDesc').textContent='Der Import zeigt Geometrie. Interaktive Orte sind nur in der Skizzenwelt verfügbar.';return false}let nearest=null,d=23;for(const h of hotspots){const v=Math.hypot(S.p[0]-h.x,S.p[2]-h.z);if(v<d){nearest=h;d=v}}if(nearest){$('siteTitle').textContent='Entdeckt: '+nearest.label;$('siteDesc').textContent='Lokaler Erkundungspunkt in der frei modellierten Skizzenwelt. Keine echte Geoposition.';return true}togglePanel('sites','sitesToggle');return false}
 $('mobileInteract').onclick=r76ActionOrInspect;
-window.addEventListener('blur',()=>{resetMovePad();resetLookPad();S.keys.clear()});document.addEventListener('visibilitychange',()=>{if(document.hidden){resetMovePad();resetLookPad();S.keys.clear();touches.clear();pinchLast=0;last=0;accumulator=0;frameMs.length=0;longFrameCount=0;
+window.addEventListener('blur',()=>{resetMovePad();resetLookPad();S.keys.clear()});document.addEventListener('visibilitychange',()=>{if(document.hidden){resetMovePad();resetLookPad();S.keys.clear();touches.clear();pinchLast=0;last=null;accumulator=0;frameMs.length=0;longFrameCount=0;
  if(r59Benchmark)r59BenchCancel('Messung bei Tabwechsel abgebrochen.');r90GpuTimer?.reset();r94eGpuKey=null;S.keys.clear();}});
 window.addEventListener('keydown',e=>{if(e.code==='Escape')closePanels()});
 function drawMap(){if(S.geoMode){drawGeoMap();return}const canvas=$('map'),ctx=canvas.getContext('2d');const W=230;ctx.clearRect(0,0,W,W);ctx.fillStyle='#668766';ctx.fillRect(0,0,W,W);const f=(x,z)=>[(x+405)*W/810,(z+405)*W/810];ctx.beginPath();for(let z=-400;z<=400;z+=8){let a=f(flow(z)-half(z),z);z===-400?ctx.moveTo(...a):ctx.lineTo(...a)}for(let z=400;z>=-400;z-=8)ctx.lineTo(...f(flow(z)+half(z),z));ctx.closePath();ctx.fillStyle='#477f9b';ctx.fill();ctx.beginPath();for(let z=-195;z<=195;z+=8){let a=f(islandCenter(z)-islandWidth(z),z);z===-195?ctx.moveTo(...a):ctx.lineTo(...a)}for(let z=195;z>=-195;z-=8)ctx.lineTo(...f(islandCenter(z)+islandWidth(z),z));ctx.closePath();ctx.fillStyle='#a4b882';ctx.fill();for(let h of hotspots){let v=f(h.x,h.z);ctx.fillStyle='#f5d0a6';ctx.beginPath();ctx.arc(...v,3.7,0,TAU);ctx.fill()}const a=f(S.p[0],S.p[2]);ctx.beginPath();ctx.arc(...a,5.5,0,TAU);ctx.fillStyle='#082b36';ctx.fill();ctx.beginPath();ctx.arc(...a,3.3,0,TAU);ctx.fillStyle='#e5fff8';ctx.fill();}
@@ -6091,7 +6163,7 @@ if(window.__NIGIN_QA_MODE__==='LOCAL_TEST_ONLY')window.__NIGIN_R68_QA__={
  forcePrevious:lod=>{if(!['high','low','off'].includes(lod))return false;r68DisplayedLOD=lod;r68Transition=null;return true;}
 };
 
-let lost=false;if(!cpuOnly)c.addEventListener('webglcontextlost',e=>{e.preventDefault();xa21Stop('Verworfen · WebGL unterbrochen');xa21Ext=null;xa21Batch=false;xa20Last=null;xa20Index?.reset();r68ResetTransition();r69Buffer=null;r94dForget();r94cFault="";lost=true;last=0;accumulator=0;r59AtlasEpoch++;r59AtlasReady=false;r62ContextLosses++;r62Grab=false;xa11Cancel('CONTEXT_LOST');xa11CaptureGap=false;if(r62Tour)r62StopTour('Kamerafahrt wegen WebGL-Kontextverlust beendet.');if(r62LabRun)r62FinishLab('Ungültig: WebGL-Kontextverlust.');if(r59Benchmark)r59BenchCancel('Messung wegen WebGL-Kontextverlust abgebrochen.');$('error').hidden=false;$('error').querySelector('p').textContent='Grafikkontext verloren. Wiederherstellung wird abgewartet.'});if(!cpuOnly)c.addEventListener('webglcontextrestored',()=>{if(r96TickFault)return;try{initGPU();xa6GpuLimits=null;last=0;accumulator=0;frameMs.length=0;longFrameCount=0;xa5QualityFrames.length=0;qualityCooldown=240;resize();if(gl.isContextLost())throw Error('RESTORE_CONTEXT_LOST');lost=false;$('error').hidden=true;}catch(e){lost=true;$('error').hidden=false;$('error').querySelector('p').textContent='WebGL-Wiederherstellung fehlgeschlagen. Bitte neu starten.'}});
+let lost=false;if(!cpuOnly)c.addEventListener('webglcontextlost',e=>{e.preventDefault();xa21Stop('Verworfen · WebGL unterbrochen');xa21Ext=null;xa21Batch=false;xa20Last=null;xa20Index?.reset();r68ResetTransition();r69Buffer=null;r94dForget();r94cFault="";lost=true;last=null;accumulator=0;r59AtlasEpoch++;r59AtlasReady=false;r62ContextLosses++;r62Grab=false;xa11Cancel('CONTEXT_LOST');xa11CaptureGap=false;if(r62Tour)r62StopTour('Kamerafahrt wegen WebGL-Kontextverlust beendet.');if(r62LabRun)r62FinishLab('Ungültig: WebGL-Kontextverlust.');if(r59Benchmark)r59BenchCancel('Messung wegen WebGL-Kontextverlust abgebrochen.');$('error').hidden=false;$('error').querySelector('p').textContent='Grafikkontext verloren. Wiederherstellung wird abgewartet.'});if(!cpuOnly)c.addEventListener('webglcontextrestored',()=>{if(r96TickFault)return;try{initGPU();xa6GpuLimits=null;last=null;accumulator=0;frameMs.length=0;longFrameCount=0;xa5QualityFrames.length=0;qualityCooldown=240;resize();if(gl.isContextLost())throw Error('RESTORE_CONTEXT_LOST');lost=false;$('error').hidden=true;}catch(e){lost=true;$('error').hidden=false;$('error').querySelector('p').textContent='WebGL-Wiederherstellung fehlgeschlagen. Bitte neu starten.'}});
 
 /* R76 — main-runtime adapter. Owns no rAF, context, or primary camera/player state. */
 /* NIGIN Aare R76 — Garden vertical slice controller.
@@ -8638,7 +8710,7 @@ function xa25Restart(){
  xa25ModeLabel();
 }
 function xa25Boundary(){
- last=0;accumulator=0;xaTrail?.pace?.reset();xaTrail?.meter?.gap();xa25ResetWindow();
+ last=null;accumulator=0;xaTrail?.pace?.reset();xaTrail?.meter?.gap();xa25ResetWindow();
 }
 function xa25Sample(now,start){
  const t=xaTrail;
@@ -9882,7 +9954,7 @@ function x31Exit(){
  const t=XA31;if(!t.active)return;
  t.active=false;t.shop=false;t.walk=0;t.water=0;document.body.classList.remove('x31mode');$('x31').hidden=true;
  const saved=t.saved;t.saved=null;r93ClearInputs();setMode(saved.values.mode);Object.assign(S,saved.values);
- S.velocity=[0,0];r92GaitSpeed=0;r100d3ResetFacing();last=0;accumulator=0;showTour();resize();
+ S.velocity=[0,0];r92GaitSpeed=0;r100d3ResetFacing();last=null;accumulator=0;showTour();resize();
  if(saved.welcome){S.started=false;$('welcome').hidden=false;$('r77Shell').hidden=true;$('r76Panel').hidden=true;$('hStart').focus({preventScroll:true})}
  else c.focus({preventScroll:true})
 }
@@ -9972,6 +10044,7 @@ let tail23;
  }
 }
 
+soleWeights32(cat);
 cat.out=new Float32Array(cat.v.length);cat.normal=new Float32Array(cat.v.length);
 const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9);let sc=1.63;
 // Indices remain resident across frames. The two layouts use different offsets.
@@ -10026,6 +10099,8 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
  for(let i=0;i<4;i++){
   stance[i]=pawStands(p,i);
   let v=Infinity;
+  // A reach guard for hanging paws is not a collision surface.
+  const guard=!stance[i];
   for(let o of soleLists[i]){
    const i=o/3,j=o/9*4,x=vtx[i],y=vtx[i+1],z=vtx[i+2];
    let ax=0,ay=0,az=0;
@@ -10037,7 +10112,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
     az+=w[k]*(r[8]*x+r[9]*y+r[10]*z+r[11])
    }
    const X=Math.fround(ax)*sc,Y=(Math.fround(ay)-.43)*sc,Z=Math.fround(az)*sc,lz=Y*sp+Z*cp;
-   const level=elevated?p.y:sole23(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs));
+   const level=elevated?p.y:sole23(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs),guard);
    v=Math.min(v,Math.fround(p.y+.43*sc+Y*cp-Z*sp)-level)
   }
   values[i]=v;
@@ -10062,6 +10137,115 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
 
 }
 
+// Equal two-link chain. Preserve the planted horizontal position wherever possible.
+// Outside the horizontal reach, the closest feasible toe is on the equator.
+function leg31(hip,px,y,z,f){
+ const half=.23,limit=.46,dx=px-hip[0],dz=z-hip[2];
+ const side2=dx*dx+dz*dz;
+ if(side2>limit*limit){
+  const k=limit/Math.hypot(dx,dz);
+  px=hip[0]+dx*k;z=hip[2]+dz*k;y=hip[1]
+ }else{
+  const v=Math.sqrt(Math.max(0,.2116-dx**2-dz**2));
+  y=Math.max(hip[1]-v,Math.min(hip[1]+v,y))
+ }
+ const x=px-hip[0],h=y-hip[1],w=z-hip[2],len=Math.hypot(h,w);
+ const bow=Math.sqrt(Math.max(0,half**2-(len/2)**2-x*x*.25));
+ // At a purely lateral target, choose a deterministic bend about the lateral axis.
+ const knee=[(hip[0]+px)*.5,(y+hip[1])/2-(len?f*w*bow/len:0),
+  (z+hip[2])/2+(len?f*h*bow/len:-f*bow)];
+ return [[px,y,z],knee]
+}
+
+// Foot heading belongs to the simulation, never to a render pass. Store the
+// world azimuth of the paw’s lateral axis. Prepare turns during the swing.
+// Look at most 3.5 simulation ticks ahead, only when the velocity and
+// observed turn agree. A planted paw cannot be retargeted by later input.
+function lead33(p){
+ if(p.air||p.speed<.05||!p.turn)return 0;
+ const next=wrap(Math.atan2(p.vx,-p.vz)-p.h);
+ return next*p.turn>0?Math.sign(next)*Math.min(Math.abs(next),3.5*Math.abs(p.turn),.525):0
+}
+function plantYaw32(foot,heading,lead=0){
+ const limit=Math.PI/4;
+ if(foot.stance){
+  const delta=wrap((foot.worldYaw32??(heading+lead))-heading);
+  foot.twist32=clamp(delta,-limit,limit);
+  foot.worldYaw32=heading+foot.twist32
+ }else{
+  // Release over the swing, including a short settling step or a jump.
+  const u=clamp(foot.u,0,1);
+  const v=clamp((u-.5)*2,0,1),aim=lead*v*v*(3-2*v);
+  foot.twist32=aim+((foot.twist32||0)-aim)*Math.min(.68,1-u);
+  foot.worldYaw32=undefined
+ }
+}
+// Project a world-fixed tangent into the current slope plane. The toe joint
+// remains the pivot. Body motion and the planned foot location are unchanged.
+function soleFrame32(foot,up,twist){
+ if(!twist)return skinFrame(foot,[foot[0]+up[0],foot[1]+1,foot[2]+up[2]]);
+ const y=norm(up),lateral=[Math.cos(twist),0,Math.sin(twist)],d=dot(lateral,y);
+ const x=norm(lateral.map((v,i)=>v-d*y[i]));
+ return {origin:foot,basis:[x,y,cross(x,y)]}
+}
+
+// Gently transfer the lower leg's influence to the paw near the contact patch.
+// The rest mesh stays unchanged. CPU skinning, support solver and GPU read the
+// same weights. All vertices below the cutoff already belong to the sole list.
+function soleWeights32(mesh){
+ const {v,j,w}=mesh;
+ for(let i=0,o=0;i<v.length;i+=3,o+=4){
+  if(v[i+1]>=.106)continue;
+  let paw=-1;
+  for(let k=o;k<o+4;k++)if(j[k]>=6&&j[k]<=15&&j[k]%3===0&&w[k]>0&&(paw<0||w[k]>w[paw]))paw=k;
+  if(paw<0)continue;
+  const t=clamp((v[i+1]-.036)/.07,0,1),share=t*t*(3-2*t);
+  for(let k=o;k<o+4;k++)w[k]=w[k]*share+(k===paw?1-share:0)
+ }
+}
+
+// R35. Schedules the transfer before the last planted paw reaches its
+// yaw limit. All rotations in radians per fixed simulation tick.
+function turnBudget35(feet,h,want){
+ if(!feet||!want)return want;
+ const side=Math.sign(want);
+ let safe=Math.abs(want);
+ for(const f of feet)if(f.stance&&f.worldYaw32!==undefined){
+  const reserve=Math.PI/4+side*wrap(f.worldYaw32-h);
+  // A small residual pivot keeps the body turning until transfer.
+  safe=Math.min(safe,Math.max(0,reserve)+.033)
+ }
+ return side*safe
+}
+function hold35(feet,h,want,hold){
+ if(!(Math.abs(want)>.05))return hold;
+ let remaining=0;
+ for(const f of feet)if(f.stance){
+  const twist=wrap((f.worldYaw32??h)-h);
+  remaining=Math.max(remaining,(Math.PI/4+Math.sign(want)*twist)/Math.abs(want))
+ }
+ return Math.min(hold,remaining)
+}
+function transfer35(feet,h){
+ let pick=null,max=Math.PI/4-.025,n=0;
+ for(const f of feet)if(f.stance){
+  n++;
+  if(f.worldYaw32===undefined)continue;
+  const angle=Math.abs(wrap(f.worldYaw32-h));
+  if(angle>max+1e-6){pick=f;max=angle}
+ }
+ // Only one release per tick, with a second planted paw. Never change
+ // the planted world position. Continue the current swing clock.
+ if(n<2||!pick)return false;
+ pick.stance=false;pick.off=pick.t;pick.u=.055;pick.lift=1;
+ return true
+}
+function clearance35(p,i){
+ const f=p.paws?.[i];
+ if(!f||f.stance||f.catch34||p.rest)return 0;
+ return .018*Math.sin(Math.PI*clamp(f.u,0,1))*clamp(p.speed/2,0,1)
+}
+
 function drawCat(p,raise=null,gpu=false,swingPass=0){
  const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=lowOf21(p)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
  tilt=p.climbing?-.33:p.air?-.14:.06*Math.sin(p.time*1.7);
@@ -10080,14 +10264,11 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
   let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*swing*Math.sin(PI*r);
   const up=.3*f*-ls+side*.145*rs,ground=clamp(p.groundOffset(px*sc,z*sc)/sc-up,-GAIT18.tilt,GAIT18.climb)+up;
   const flat=pawNormal21(p,paw);
-  let y=.05*Math.hypot(...flat)+lift+(raise?raise[i]/sc:0)+(p.air?0:ground);
+  let y=.05*Math.hypot(...flat)+lift+(raise&&!p.air?raise[i]/sc:0)+(p.air?0:ground);
   // Landing on a slope: the uphill paws meet the ground before the body does.
-  if(p.air&&!p.climbing)y=Math.max(y,.05+clamp(p.groundOffset(px*sc,z*sc)/sc,0,GAIT18.climb));
-  // The leg is two links of .23. Ground further down than that stays out of reach, the paw then hangs.
-  y=Math.max(y,hip[1]-Math.sqrt(Math.max(.01,.2116-(px-hip[0])**2-(z-hip[2])**2)));
-  let foot=[px,y,z],dx=px-hip[0],dy=y-hip[1],dz=z-hip[2],len=Math.hypot(dy,dz)||1;
-  let bow=Math.sqrt(Math.max(0,.23**2-(len/2)**2-dx*dx*.25)),knee=[(hip[0]+px)*.5,(y+hip[1])/2-f*dz*bow/len,(z+hip[2])/2+f*dy*bow/len];
-  fr.push(skinDirectedFrame(hip,knee,4+3*i),skinDirectedFrame(knee,foot,5+3*i),skinFrame(foot,[foot[0]+flat[0],foot[1]+1,foot[2]+flat[2]]))
+  if(p.air&&!p.climbing)y=Math.max(y,.05+clamp(p.groundOffset(px*sc,z*sc)/sc,0,GAIT18.climb))+(raise?raise[i]/sc:0);
+  const [foot,knee]=leg31(hip,px,y,z,f);
+  fr.push(skinDirectedFrame(hip,knee,4+3*i),skinDirectedFrame(knee,foot,5+3*i),soleFrame32(foot,flat,paw?.twist32))
  }
  let tail=bent(.48+bias,.4);
  for(let i=0;i<6;i++){
@@ -10101,7 +10282,9 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  if(lift)return drawCat(p,lift,gpu);
  // Keep support targets and root shift intact. Rebuild only when a swinging
  // sole actually penetrates. Never use this for a jump, ladder, log or perch.
- if(p.trailSupport&&swingPass<2&&(p.speed>=.05||contactReport.refit)){
+ // One extra solve only if a planted foot still misses the surface at a step.
+ const edge35=swingPass===2&&contactReport.refit&&contactReport.mins.some((v,i)=>contactReport.stance[i]&&v>.015);
+ if(p.trailSupport&&(swingPass<2||edge35)&&(p.speed>=.05||contactReport.refit)){
   let adjust=null,top=0;
   const {mins,raw,stance,refit}=contactReport;
   if(raise&&refit)for(let i=0;i<4;i++)if(stance[i])top=Math.max(top,mins[i]);
@@ -10111,14 +10294,29 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
     // The body sinks .028 at most: raising a paw beyond that would only hang it in the air as well.
     const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);
     if(top>.006&&mins[i]<top-.002&&more>0&&raise[i]<.2){adjust??=raise.slice();adjust[i]=Math.min(.2,raise[i]+more)}
-   }else if(mins[i]<0){
-    adjust??=raise?raise.slice():[0,0,0,0];
-    adjust[i]=clamp(adjust[i]+.00035-mins[i],0,.2)
+   }else{
+    // Reserve clearance on the swing arc. It vanishes at both ends.
+    const room=clearance35(p,i);
+    if(mins[i]<room){
+     adjust??=raise?raise.slice():[0,0,0,0];
+     adjust[i]=clamp(adjust[i]+room+.00035-mins[i],0,.2)
+    }
    }
   }
   if(adjust)return drawCat(p,adjust,gpu,swingPass+1)
  }
  contactReport.swingPass=swingPass;
+ // Correct only real intersections in flight. No change to the trajectory,
+ // to perch/log poses, or to the common body translation. One bounded retry.
+ if(p.air&&!p.climbing&&!p.perch&&!p.trunk&&!logAt(p.x,p.z)&&!raise&&
+    contactReport.raw.some(y=>y<-.0001)){
+  // Leave room above the upper edge while descending. The allowance
+  // falls continuously to zero as the body reaches the lower plane.
+  const room34=p.vy<0?clamp((p.y-deep23(p.x,p.z))*.2,0,.018):0;
+  return drawCat(p,contactReport.raw.map(y=>y<-.0001?Math.min(.2,.00035+room34-y):0),gpu,swingPass+1)
+ }
+ // Copy the final local joint centres only for an explicitly instrumented run.
+ if(window.__AP_TEST__)contactReport.joints31=fr.slice(4,16).map(f=>f.origin.slice());
  if(gpu)return {mats,cs,sn,cp,sp,shift:contactReport.shift};
  skinApply(cat,fr,mats);
  const shift=contactReport.shift;
@@ -10261,7 +10459,9 @@ function pawReach(p,i,x,z,gy=0,slack=0){
 }
 function pawBound(p,i,x,z,gy=0){
  const g=gaitOf(p),side=i%2?1:-1,hx=g.hip*side,hz=homeZ(g,i),drop=g.height-lowOf21(p)-gy;
- const r=Math.sqrt(Math.max(.01,(g.leg-.002)**2-drop*drop)),d=Math.hypot(x-hx,z-hz);
+ // A steep downhill landing can leave almost no horizontal reach.
+ // Keep a small offset of .055 model units only where ground limits reach.
+ const r=Math.sqrt(Math.max(g===GAIT18?.055**2:.01,(g.leg-.002)**2-drop*drop)),d=Math.hypot(x-hx,z-hz);
  if(d>r){x=hx+(x-hx)*r/d;z=hz+(z-hz)*r/d}
  return [side*clamp(x*side,g.half-g.inner,g.half+g.outer),clamp(z,hz-g.along,hz+g.along)]
 }
@@ -10353,9 +10553,10 @@ function planPaws(p){
   }
  }
  if(p.air){tuckPaws(p,feet,cs,sn);tiltPaws21(p,feet);return}
- if(feet[0].air!==undefined)for(let i=0;i<4;i++){
+ const landing33=feet[0].air!==undefined;
+ if(landing33)for(let i=0;i<4;i++){
   // Keep the point the paw came down on, the body has moved on by one tick since.
-  const foot=feet[i];foot.air=undefined;foot.t=pawPhase(p,i);pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)
+  const foot=feet[i];foot.air=undefined;foot.catch34=false;foot.t=pawPhase(p,i);pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)
  }
  const heading=moving?Math.atan2(p.vx,-p.vz):p.way;
  const bent=moving&&p.way!==undefined?wrap(heading-p.way):0;
@@ -10374,6 +10575,7 @@ function planPaws(p){
    while(n<=g.look&&n<clock&&pawReach(p,i,...pawLocal(p,foot,p.x+p.vx*n/60,p.z+p.vz*n/60,...pawYaw(p,n)),pawGround(p,i,foot),g.slack))n++;
    hold=Math.max(hold,n>g.look?1e3:n>=clock?Math.max(n,clock+.5):n-1)
   }
+  if(g===GAIT18&&!landing33&&gap<1)hold=hold35(feet,p.h,p.intent35??p.turn,hold);
   if(gap<1&&hold*(rate+extra)<gap)extra=Math.max(extra,Math.min((gap+1e-4)/Math.max(1,hold),g.hurry)-rate);
   p.phase=(p.phase+TAU*extra)%TAU
  }else p.bend=p.cut=0;
@@ -10399,16 +10601,23 @@ function planPaws(p){
     wx=foot.wx+(wx-foot.wx)*k;wz=foot.wz+(wz-foot.wz)*k;foot.u=u
    }
    // A free paw never teleports: limit the world step, most of all just before touchdown.
-   const len=Math.hypot(wx-foot.wx,wz-foot.wz),free=clamp((landed?0:1-foot.u)*4,0,1),k=Math.min(1,lerp(g.touch,g.step,free)/(len||1));
+   // On a drop the swing clock can already be near its end. Protect the
+   // landing AND an immediate following plant. Do not freeze the next swing.
+   const catch34=g===GAIT18&&(landing33||(foot.catch34&&landed));
+   const len=Math.hypot(wx-foot.wx,wz-foot.wz),free=clamp((landed?0:1-foot.u)*4,0,1);
+   const k=Math.min(1,(catch34 ? .003 : lerp(g.touch,g.step,free))/(len||1));
+   foot.catch34=landing33&&!landed&&g===GAIT18;
    foot.wx+=(wx-foot.wx)*k;foot.wz+=(wz-foot.wz)*k;
    const [x,z]=pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))+(landed?0:g.rise*Math.sin(PI*foot.u)));
    pawPlace(p,foot,x,z,cs,sn);
    if(landed){pawPlant(p,foot)}
   }
+  if(foot.stance)foot.catch34=false;
   foot.t=t
  }
+ if(g===GAIT18&&!landing33&&moving)transfer35(feet,p.h);
  if(!moving)settlePaws(p,feet,cs,sn);
- tiltPaws21(p,feet)
+ tiltPaws21(p,feet,landing33)
 }
 // In the air the paws travel to the jump pose and reach for the ground before landing. In the last
 // ticks they swing back as fast as the body moves on, so that they meet the ground at rest (swing-leg retraction).
@@ -10457,10 +10666,11 @@ function pawSlope21(x,z,r=.1){
 }
 // Paws lie on the ground they stand on. They turn towards it in the swing and are level in a jump.
 // Falling, the paws turn to the slope before they touch it, otherwise the sole slips by up to 4 cm on landing.
-function tiltPaws21(p,feet){
- const level=aloft21(p)||logAt(p.x,p.z);
+function tiltPaws21(p,feet,landing=false){
+ const level=aloft21(p)||logAt(p.x,p.z),lead=!landing&&gaitOf(p)===GAIT18?lead33(p):0;
  for(const f of feet){
   // A standing paw keeps the slope it came down on, otherwise turning it would drag the sole along.
+  if(gaitOf(p)===GAIT18)plantYaw32(f,p.h,lead);
   if(f.stance&&f.flat)continue;
   const [a,b]=level?[0,0]:pawSlope21(f.wx,f.wz).map(v=>clamp(v,-.9,.9)),k=f.stance||f.gx===undefined?1:Math.max(.3,2*f.u-1);
   f.gx=lerp(f.gx||0,a,k);f.gz=lerp(f.gz||0,b,k);f.flat=f.stance
@@ -10597,10 +10807,10 @@ function prop23(x,z,pad=0){
 // The surface under a paw, seen from an animal that stands at height level23. Things above it do not count,
 // and where a board ends the paw hangs just below it instead of reaching for the ground far down.
 let level23=0;
-function sole23(x,z){
+function sole23(x,z,guard=true){
  const h=floorAt(x,z),list=near23(x,z);if(!list)return h;
  let high=h;for(const t of list){const y=heightOn23(t,x,z,.03);if(y>high&&y<=level23+.42)high=y}
- return high<level23-.75?level23-.13:high
+ return guard&&high<level23-.75?level23-.13:high
 }
 // The same without the hanging paw: how far down is it really?
 function deep23(x,z){
@@ -10640,7 +10850,7 @@ function pose(p){
  level23=p.y;
  let cs=Math.cos(p.h),sn=Math.sin(p.h);
  let base=logAt(p.x,p.z);let surface=(x,z)=>base||p.perch?p.y:sole23(x,z),off=(x,z)=>clamp(surface(p.x+x*cs-z*sn,p.z+x*sn+z*cs)-p.y,-.6,.6);
- return {...p,heading:p.h,time:clock,localVX:p.vx*cs+p.vz*sn,localVZ:-p.vx*sn+p.vz*cs,motion:true,sneak:p.sneak||p.rest||held23s>0,surface,groundOffset:p.perch||p.climbing?()=>0:off,trailSupport:!p.air&&!p.perch&&!base&&!p.trunk};
+ return {...p,heading:p.h,time:check20?check20.turn:clock,localVX:p.vx*cs+p.vz*sn,localVZ:-p.vx*sn+p.vz*cs,motion:true,sneak:p.sneak||p.rest||(!check20&&held23s>0),surface,groundOffset:p.perch||p.climbing?()=>0:off,trailSupport:!p.air&&!p.perch&&!base&&!p.trunk};
 }
 // A bonus counts only after a ground-to-ground leap across the centre line of a log.
 const logsCleared=new Set();
@@ -10844,18 +11054,18 @@ function special(){
  if(!t){tip(j&&!j.cat&&dist(hero,j)<=2.25?'Nigin liest diese Spur. Mit ⇄ wechseln.':'Kein Baum in der Nähe. Geh zu einem Stamm und klettere hoch.');return}
  climb={t,start:clock,x:hero.x,z:hero.z,up:0};hero.climbing=hero.air=true;hero.rest=false;jump=0
 }
-function act(k){
+function act(k,fromPad=false){
  if(dlg.open||lost)return;
  if([' ','e','x','r','c','q'].includes(k))stopGuide();
  if(k==='m'){openMap13();return}
- if(k==='g'){toggleGuide();if(dlg.open)return}
+ if(k==='g'){toggleGuide(fromPad);if(dlg.open)return}
  else if(k==='x'){
   if(hero.air||hero.perch||climb||hero.trunk||hero.top?.kind==='ast'){tip('Zum Wechseln zuerst auf den Boden.');return}
-  isCat=!isCat;hero.paws=null;hook25=null;quick25=0;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert auf Bäume':'Nigin · liest Spuren, rennt mit Anlauf auf Bäume',1.65)
- }else if(k==='b')toggleWalk22();
- else if(k==='shift'){if(latch22){sprint22=!sprint22;if(sprint22)hero.sneak=false;tip(sprint22?'Sprint ein':'Sprint aus')}}
+  isCat=!isCat;hero.paws=null;hook25=null;boost25=quick25=0;hero.bend=hero.cut=0;hero.duty=hero.runMix=hero.walkMix=undefined;hero.rest=false;tip(isCat?'Digi Cat · klettert auf Bäume':'Nigin · liest Spuren, rennt mit Anlauf auf Bäume',1.65)
+ }else if(k==='b')toggleWalk22(fromPad);
+ else if(k==='shift'){if(latch22){sprint22=!sprint22;padSprint28=fromPad&&sprint22;if(sprint22)hero.sneak=false;tip(sprint22?'Sprint ein':'Sprint aus')}}
  else if(k==='e')special();
- else if(k===' '&&!climb){jump=me25().early;held23=null}
+ else if(k===' '&&!climb){jump=me25().early;padJump28=fromPad;held23=null}
  else if(k==='q'){if(!target()){yaw=hero.h;tip('Blick in Laufrichtung. Auf der Karte ein Ziel wählen.');return}sense=clock+8;guide();let q=trail[0]||target();if(q&&dist(hero,q)>1)yaw=Math.atan2(q.x-hero.x,hero.z-q.z);tip('Die Pfoten zeigen den Weg. Mein Ziel liegt '+(target()?Math.ceil(dist(hero,target()))+' m entfernt.':'hier.'),1.8)}
  else if(k==='f')voice();
  else if(k==='c'){hero.sneak=!hero.sneak;if(hero.sneak)sprint22=false;tip(hero.sneak?'Schleichen':'Normaler Gang')}
@@ -10873,7 +11083,7 @@ function logAt(x,z){return apLogs.find(t=>Math.abs(x-t.x)<=1.87&&Math.abs(z-t.z)
 // The menu shows the very numbers the movement works with: one function gives both.
 const names25=['Stärke','Gewicht','Grösse','Antritt','Geschwindigkeit','Agilität','Reaktion','Sprungkraft','Gesundheit','Balance'];
 const base25=[[6,6,6,4,7,4,4,4,6,3],[3,3,4,7,4,7,5,7,3,7]],TOP25=10,GIFT25=5;
-let add25=[names25.map(()=>0),names25.map(()=>0)],flights25=0,hearts25=[4,3],heal25=0,mercy25=0;
+let add25=[names25.map(()=>0),names25.map(()=>0)],flights25=0,hearts25=[4,3],heal25=[0,0],mercy25=0;
 const FLEE25=[1,3,6,10,15],FLY25=[10,25,50];
 const level25=(i,k)=>base25[i][k]+add25[i][k];
 // What a set of levels means in metres, seconds and hearts. i = 0 fox, 1 cat.
@@ -10903,7 +11113,7 @@ const perks25=[[
  {id:'satz',name:'Riesensatz',text:()=>'Im Sprint '+press24('e','Satz')+' drücken: Digi Cat springt rund 14 Meter weit. Hunde bleiben kurz stehen und staunen.'},
  {id:'samt',name:'Samtpfoten',k:9,at:10,text:()=>'Laufen macht kein Geräusch, der Sprint nur halb so viel. Schmetterlinge fliehen später.'},
  {id:'doppel',name:'Doppelsprung',k:7,at:10,text:()=>'In der Luft nochmals springen.'},
- {id:'neun',name:'Neun Leben',k:8,at:7,text:()=>'Das letzte Herz geht höchstens alle 90 Sekunden verloren.'}
+ {id:'neun',name:'Neun Leben',k:8,at:7,text:()=>'Rettet dein letztes Herz einmal in 90 Sekunden.'}
 ]];
 const has25=id=>{const i=+isCat,p=perks25[i].find(p=>p.id===id);return !!p&&(p.k===undefined||level25(i,p.k)>=p.at)};
 // Points: a gift to begin with, then marks, log leaps, every new kind of butterfly, many butterflies and dogs left behind.
@@ -10919,9 +11129,24 @@ function apply25(){
  if(size!==[FOX19.sc,GAIT18.sc].join())hero.paws=null;
  badge25()
 }
+// One terminal event per dog. Only the shared escape count belongs in the save.
+const empty27=()=>({heim:0,distanz:0,fang:0,last:null});
+const runs27=[empty27(),empty27()];
+function result27(d,art){
+ const i=+isCat,r=runs27[i];
+ r[art]++;r.last=d.ende27=Object.freeze({art,tier:i,hund:d.breed,zeit:clock});
+ d.hot=false
+}
+function showRuns27(i){
+ const r=runs27[i],e=r.last;
+ label('bilanz27',animal25[i]+' · '+(r.heim+r.distanz)+' abgehängt · '+r.fang+' Mal erwischt');
+ label('ende27',e?breeds23[e.hund].name+({heim:' hat aufgegeben.',distanz:' hat den Anschluss verloren.',fang:' hat dich erwischt.'})[e.art]:'Noch keine Jagd beendet.')
+}
 function set25(talents,flights){
+ runs27[0]=empty27();runs27[1]=empty27();
+ for(const d of dogs23)d.ende27=null;
  add25=talents?talents.map(l=>[...l]):[names25.map(()=>0),names25.map(()=>0)];flights25=flights||0;able25=[0,1].map(i=>body25(i,names25.map((_,k)=>level25(i,k))));
- able25.forEach((a,i)=>{hearts25[i]=a.hearts});heal25=mercy25=0;rest25.fill(0);known25=earned25();news25=false;apply25()
+ able25.forEach((a,i)=>{hearts25[i]=a.hearts});heal25.fill(0);mercy25=shove25=nine25=0;rest25.fill(0);known25=earned25();news25=false;apply25()
 }
 function badge25(){
  const n=Math.max(free25(0),free25(1)),b=$('punkte25');label('punkte25',String(n));b.hidden=n<1;
@@ -10970,16 +11195,19 @@ function talentTick25(dt){
  surge25=hero.air?Math.max(0,surge25-dt):0;if(!hero.air)twice25=false;
  const i=+isCat,m=me25();
  if(hearts25[i]<m.hearts){
-  const hunted=dogs23.some(d=>!d.far&&d.state==='jagt');heal25+=hunted?0:dt*(hero.rest||cover23?3:1);
-  if(heal25>=m.heal){heal25=0;hearts25[i]++}
- }else heal25=0;
+  const hunted=dogs23.some(d=>!d.far&&d.state==='jagt');heal25[i]+=hunted?0:dt*(hero.rest||cover23?3:1);
+  if(heal25[i]>=m.heal){heal25[i]=0;hearts25[i]++}
+ }else heal25[i]=0;
+}
+function rewards27(){
+ const i=+isCat;
  const all=earned25();if(all>known25){known25=all;news25=true;badge25()}
  if(news25&&clock>msg+.3){news25=false;tip('Neuer Talentpunkt für beide Tiere! Verteile ihn im Menü unter «Talente».',3.2);chime23(3)}
  else if(!told25&&clock>14&&clock>msg+1&&!following&&!alarm23()){told25=true;if(free25(i)>0)tip('Du hast '+free25(i)+' Talentpunkte. Verteile sie im Menü unter «Talente».',3.4)}
 }
 // A dog gave up: that counts.
 function shaken25(d){
- d.hot=false;flights25++;mercy25=Math.max(0,mercy25-1);tip(breeds23[d.breed].name+' abgehängt! '+(flights25===1?'Dein erster Hund.':'Schon '+flights25+' Hunde.'),2)
+ result27(d,d.far?'distanz':'heim');flights25++;mercy25=Math.max(0,mercy25-1);tip(breeds23[d.breed].name+' abgehängt! '+(flights25===1?'Dein erster Hund.':'Schon '+flights25+' Hunde.'),2)
 }
 
 // The menu page. It is built once and then only updated, so that the focus stays on the button just pressed.
@@ -10991,7 +11219,7 @@ const works25=[
  (m,i)=>'in '+num25((m.top-JOG23)/m.start,2)+' s im vollen Sprint',
  (m,i)=>'sprintet '+num25(3.6*m.top)+' km/h',
  (m,i)=>'engste Kurve im Sprint '+num25(m.top*m.top/m.steer)+' m Radius, '+(i?'Satz':'Haken')+' alle '+num25(m.wait)+' s',
- (m,i)=>num25(m.warn,2)+' s Vorsprung vor Hunden, hascht ab '+num25(m.spot)+' m',
+ (m,i)=>(Object.hasOwn(modes25,dogMode23)?num25(headStart29(m),2)+' s Vorsprung bei Jagd, ':'Keine Jagd, ')+'hascht ab '+num25(m.spot)+' m',
  (m,i)=>'springt aus dem Stand '+num25(m.jump*(m.jump/UP23-1/60)/2,2)+' m hoch',
  (m,i)=>m.hearts+' Herzen, eines heilt in '+num25(m.heal,0)+' s',
  (m,i)=>'behält in Kurven '+cent25(m.keep)+' des Tempos, harte Landung bremst bis '+cent25(m.land)
@@ -11014,6 +11242,8 @@ for(let k=0;k<10;k++){
 }
 const left25=i=>{const n=free25(i);return n===1?'Noch 1 Punkt frei.':n?'Noch '+n+' Punkte frei.':'Alle Punkte verteilt.'};
 function showTalents25(i=+isCat){
+ preview29();
+ showRuns27(i);
  shown25=i;const o=1-i,m=body25(i,names25.map((_,k)=>level25(i,k)));
  [0,1].forEach(n=>{$('tier25'+n).setAttribute('aria-pressed',n===i)});
  label('talentFrei25',left25(i));label('talentArt25',i?'Leicht, wendig, sprungstark. Setzt über alles hinweg.':'Schnell, stark, kräftig gebaut. Rennt schneller als Digi Cat.');
@@ -11164,7 +11394,9 @@ function move(p,dx,dz,dt){
  p.vx=(p.x-x)/dt;p.vz=(p.z-z)/dt;p.speed=Math.hypot(p.vx,p.vz);
  if(far>0&&p.speed<.97*far/dt)blocked23(p,dx/far,dz/far,dt);
  if(p.speed>.05){
-  const turn=wrap(Math.atan2(p.vx,-p.vz)-p.h),most=dt*(isCat?catRate14(p.speed):9);p.turn=clamp(turn,-most,most);p.h=wrap(p.h+p.turn);
+  const turn=wrap(Math.atan2(p.vx,-p.vz)-p.h),most=dt*(isCat?catRate14(p.speed):9);p.intent35=clamp(turn,-most,most);
+  p.turn=isCat&&!p.air&&!p.perch&&!p.climbing?turnBudget35(p.paws,p.h,p.intent35):p.intent35;
+  p.h=wrap(p.h+p.turn);
   p.phase=(p.phase+dt*TAU*Math.min(4.9,p.speed/1.12))%TAU;p.rest=false
  }
  const rock=under23(p.x,p.z,p.air?p.y+.05:p.y+.3),log=logAt(p.x,p.z);
@@ -11224,8 +11456,10 @@ function step(dt){
  clock+=dt;
  let pad=gamepad();if(dlg.open)return;
  if(pin13&&!waypoint&&dist(hero,pin13)<.86&&!hero.air&&!hero.perch){stopGuide();tip(pin13.area+' erreicht.');pin13=null;trail=[];sense=0}
+ if(stepLook32)padLook32(pad);else{
  yaw=wrap(yaw+dt*2.15*(Number(keys.has('arrowright'))-Number(keys.has('arrowleft'))+(pad.rx+cx)*cameraSpeed));
  pitch=clamp(pitch+dt*(Number(keys.has('arrowdown'))-Number(keys.has('arrowup'))+(pad.ry+cy)*cameraSpeed*(invertY?-1:1)),.04,.95);
+ }
  let x=Number(keys.has('d'))-Number(keys.has('a'))+sx+pad.x,z=Number(keys.has('w'))-Number(keys.has('s'))-sy-pad.y;
  if(Math.hypot(x,z)>.05)stopGuide();
  const go=drive22of(x,z,!latch22&&(keys.has('shift')||pad.run)||sprint22,Math.hypot(sx,sy),dt);x=go.x;z=go.z;let pace=go.pace,snap=false;
@@ -11566,15 +11800,16 @@ let trail=[],following=false,prevStage=-1,stuck=0,nextCheck=0;
 function guide(){
  let j=target();trail=j&&!hero.perch&&!climb?pathTo(hero,j):[];prevStage=stage;nextCheck=clock+(j&&dist(j,hero)>35?4:.5)
 }
-function stopGuide(){following=false;stuck=0}
-function toggleGuide(){
+let guidedByPad28=false;
+function stopGuide(){guidedByPad28=false;following=false;stuck=0}
+function toggleGuide(fromPad=false){
  if(!target()){openMap13();return}
  if(following){stopGuide();tip('Wegführung beendet.');return}
  if(hero.air||hero.perch||!target()){tip(hero.perch?'Erst absteigen.':'Kein neues Ziel am Boden.');return}
  if(ready()){align();return}
  if(!waypoint&&dist(hero,target())<(pin13 ? .86 : 1.1)){tip('Du bist schon am Ziel.');return}
  guide();if(!trail.length){tip('Kein freier Weg. Einen Schritt zurückgehen.');return}
- following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
+ guidedByPad28=fromPad;following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
 let reach18=1,pace19=0,settle18=0,lift25=0,rise25=0;
 // Terrain between eye and animal lifts the eye until the line of sight to the middle of the
@@ -11802,7 +12037,7 @@ function mesh(packed=false,omitCat=false){
    if(i||packed)v(X,Y,Z,col)
   }
  }
- const gold=[1,.78,.16],lite=[1,.96,.55],j=photo?null:target();
+ const gold=[1,.78,.16],lite=[1,.96,.55],j=photo||check20?null:target();
  if(j){
   let {x,z}=j,y=floorAt(x,z)+1.4+(S.motionPaused?0:.13*Math.sin(clock*3));
   for(let i=0;i<8;i++){
@@ -11826,7 +12061,7 @@ function mesh(packed=false,omitCat=false){
   }
  }
  if(o>scratch.length)throw Error('Aareplay mesh budget');
- meshEnd=o/9;o=beasts23(o);
+ meshEnd=o/9;if(!check20)o=beasts23(o);
  return scratch.subarray(0,o)
 }
 // The picture of a dog: soft tubes along a skeleton that is posed anew for every frame, about 700 triangles.
@@ -11963,6 +12198,14 @@ const GRIP24=11,LATE24=17;
 // they grow suspicious, seconds of peace afterwards.
 const modes25={wach:{burst:15,rush:7,warn:1,see:.82,grow:.8,calm:15},scharf:{burst:15.6,rush:7,warn:.6,see:1,grow:1,calm:9},sanft:{burst:8.7,rush:11,warn:1,see:.82,grow:.8,calm:15}};
 const mode25=()=>modes25[dogMode23]||modes25.wach;
+const headStart29=m=>m.warn*mode25().warn+extra26;
+function preview29(){
+ const on=Object.hasOwn(modes25,dogMode23);
+ $('vorlauf26').disabled=!on;
+ label('hilfe29',on?'Nächste Jagd · Nigin '+num25(headStart29(able25[0]),2)+' s · Digi Cat '+num25(headStart29(able25[1]),2)+' s.'+
+  (dogs23.some(d=>d.state==='jagt')?' Die laufende Jagd behält ihren Vorsprung.':''):
+  'Keine Jagd in diesem Modus. Die Auswahl bleibt erhalten.')
+}
 // Caught again and again, they ease off a little. Shaking one off takes that back.
 const burst25=()=>mode25().burst*(1-.04*mercy25);
 let past24=[],shove25=0,nine25=0;
@@ -11997,7 +12240,11 @@ function bark23(d,n=1,gain=1){
  d.bark=clock+.16;const q=Math.hypot(hero.x-d.x,hero.z-d.z),b=breeds23[d.breed],pan=Math.sin(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw))*.8;
  for(let i=0;i<n;i++)woof23(i*.27,b.voice,gain*.34/(1+q/9),pan)
 }
-function set23(d,state,t=0){d.state=state;d.t=t;d.since=0;d.stuck=0;d.goal=null;d.plan=[]}
+// Capture once per pursuit. Changing animals cannot extend a running warning.
+let extra26=0;
+function set23(d,state,t=0){
+ d.warn26=state==='jagt'?headStart29(me25()):0;
+ d.hold=0;d.state=state;d.t=t;d.since=0;d.stuck=0;d.goal=null;d.plan=[]}
 const dogOk23=(x,z)=>valid(x,z,.22);
 // Without a reason a dog walks round bushes and tall grass. Inside one it may always leave.
 const shy23=(d,x,z)=>!hides23.some(t=>(t.kind==='busch'||!d.knows&&d.state!=='jagt')&&Math.abs(t.x-x)<3&&Math.abs(t.z-z)<3&&Math.hypot(t.x-x,t.z-z)<t.r+.45&&Math.hypot(t.x-d.x,t.z-d.z)>=Math.hypot(t.x-x,t.z-z));
@@ -12076,8 +12323,8 @@ function hunt23(d,q,dt){
  const m=mode25(),top=burst25(),low=Math.min(top,8.2);
  // Baffled by a great leap or pushed aside: it slides to a stop and looks.
  if(d.awe>0){d.awe-=dt;d.skid=d.speed>5;d.speed=Math.max(0,d.speed-26*dt);d.hold=0;const X=d.x+Math.sin(d.h)*d.speed*dt,Z=d.z-Math.cos(d.h)*d.speed*dt;if(d.speed>.4&&dogOk23(X,Z)){d.x=X;d.z=Z}else d.speed=0;return}
- if(t<me25().warn*m.warn&&q>2.4)face23to(d,hero.x,hero.z,dt);
- else trot23(d,to.x,to.z,t<m.rush?top:t<m.rush+3?lerp(top,low,(t-m.rush)/3):lerp(low,6,Math.min(1,(t-m.rush-3)/6)),dt);
+ if(t<d.warn26){d.hold=0;face23to(d,hero.x,hero.z,dt);return}
+ trot23(d,to.x,to.z,t<m.rush?top:t<m.rush+3?lerp(top,low,(t-m.rush)/3):lerp(low,6,Math.min(1,(t-m.rush-3)/6)),dt);
  if(d.stuck>1.4){set23(d,'bellt',3);return}
  // It has to get hold first: a heavy animal slips away from a short touch.
  if(q<1.5&&Math.abs(hero.y-d.y)<1&&!safe23()&&!held23s){d.hold=(d.hold||0)+dt;if(d.hold>=me25().grip)caught23(d)}else d.hold=Math.max(0,(d.hold||0)-2*dt)
@@ -12093,7 +12340,7 @@ function caught23(d){
   const s=Math.sign(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-hero.h))||1;d.slip={x:s*Math.cos(hero.h),z:s*Math.sin(hero.h),v:7};
   shove25=clock+15;d.speed=0;d.awe=1.6;bark23(d,1,.6);buzz23(35);puff24(d.x,d.y,d.z,10,.2,2);whoosh25(.6);tip('Rempler! '+b.name+' kugelt zur Seite.',1.8);return
  }
- let left=--hearts25[i];d.hot=false;mercy25=Math.min(3,mercy25+1);heal25=0;
+ let left=--hearts25[i];result27(d,'fang');mercy25=Math.min(3,mercy25+1);heal25[i]=0;
  if(left<1&&has25('neun')&&nine25<=clock){left=hearts25[i]=1;nine25=clock+90;tip('Neun Leben! '+b.name+' schleckt dich ab, das letzte Herz bleibt.',2.8)}
  else if(left>0)tip(b.name+' hat dich erwischt und schleckt dich ab! Noch '+(left>1?left+' Herzen.':'ein Herz.')+(left===1?' Ruhen und Verstecke heilen.':''),2.8);
  else{
@@ -12103,11 +12350,12 @@ function caught23(d){
  }
  held23s=me25().hold+(left>0?0:.9);hero.mx=hero.mz=0;hook25=null;stopWalk22();buzz23([30,50,30]);bark23(d,2,.7);
  for(let i=0;i<7;i++)hearts23.push({x:(hero.x+d.x)/2+.5*(dice23()-.5),y:hero.y+.7+.3*dice23(),z:(hero.z+d.z)/2+.5*(dice23()-.5),t:-.12*i,w:dice23()*6});
- for(const e of dogs23)if(e!==d&&e.state==='jagt'){e.hot=false;e.doubt=0;e.calm=9;set23(e,'heim')}
+ for(const e of dogs23)if(e!==d&&(e.hot||e.state==='jagt')){e.hot=false;e.knows=false;e.doubt=0;e.calm=9;set23(e,'heim')}
  set23(d,'froh',5);d.doubt=0;d.calm=mode25().calm+9;d.knows=false
 }
 function dogStep23(d,dt){
- const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';if(d.hot&&!d.far&&(d.state==='heim'||d.state==='streift'))shaken25(d);if(d.far){d.hot=false;
+ const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';
+ if(d.far){
   if(d.state!=='streift'||Math.hypot(d.x-d.hx,d.z-d.hz)>30){const f=free23(d.hx,d.hz);d.x=f.x;d.z=f.z;d.y=floorAt(d.x,d.z);d.air=false;d.doubt=0;d.knows=false;set23(d,'streift',1)}
   return
  }
@@ -12166,6 +12414,11 @@ function dogStep23(d,dt){
  d.dig=dig&&d.nod<-.8;d.blink=(d.time*.31+d.breed*.37)%1>.965;
  if(was!==d.state&&d.state==='heim')d.wag=.6
 }
+// Settle after all movement. A catch cancels concurrent pursuits in either array order.
+function settle27(d){
+ if(d.hot&&dogMode23!=='keine'&&(d.far||d.state==='heim'||d.state==='streift'))shaken25(d);
+ if(d.far)d.hot=false
+}
 function dogs23tick(dt){
  past24.push({x:hero.x,z:hero.z});if(past24.length>LATE24)past24.shift();
  // Trail of the hero for a dog that has no straight way.
@@ -12178,18 +12431,31 @@ function dogs23tick(dt){
  if(hero.fell>5.5&&!hero.sneak)noise23=Math.max(noise23,1+13*m.land);hero.fell=0;
  if(call23>0){noise23=Math.max(noise23,42);call23=0;for(const d of dogs23)if(!d.far&&Math.hypot(hero.x-d.x,hero.z-d.z)<42&&d.calm<=0&&dogMode23!=='zahm'){d.doubt=Math.max(d.doubt,.62);d.last={x:hero.x,z:hero.z}}}
  for(const d of dogs23)dogStep23(d,dt);
+ for(const d of dogs23)settle27(d);
  for(const h of hearts23)h.t+=dt;hearts23=hearts23.filter(h=>h.t<1.7)
 }
 let call23=0;
 // The most pressing dog, for the display.
 function alarm23(){
- const nose=has25('nase');let best=null,rank=0,near=70;
+ const nose=has25('nase');let best=null,rank=0,near=Infinity;
  for(const d of dogs23){
-  if(d.far)continue;const r=d.state==='jagt'?5:d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:d.state==='freund'||d.state==='froh'?1.2:d.doubt>.08?1:nose&&Math.hypot(hero.x-d.x,hero.z-d.z)<near?.5:0;
-  if(r>rank&&(r!==1.2||Math.hypot(hero.x-d.x,hero.z-d.z)<12)){rank=r;best=d}else if(r===.5&&rank===.5)best=d;
-  if(r===.5)near=Math.hypot(hero.x-d.x,hero.z-d.z)
+  if(d.far)continue;
+  const q=Math.hypot(hero.x-d.x,hero.z-d.z);
+  const r=d.state==='jagt'?(d.since<d.warn26?4.5:5):d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:
+   d.state==='freund'||d.state==='froh'?(q<12?1.2:0):d.doubt>.08?1:nose&&q<70?.5:0;
+  if(r>rank||(r>0&&r===rank&&q<near)){rank=r;near=q;best=d}
  }
  return best
+}
+function resetDogs26(){
+ for(const d of dogs23){
+  set23(d,'streift',.5);
+  d.far=dogMode23==='keine'||Math.hypot(hero.x-d.x,hero.z-d.z)>125;
+  d.calm=d.bark=0;d.yap=undefined;d.ende27=null;
+  d.doubt=d.speed=d.awe=d.way=d.check=d.lost=0;
+  d.knows=d.hot=d.sees=d.open=false;d.slip=d.last=null;
+ }
+ past24.length=crumbs23.length=0;call23=0;
 }
 // Butterflies to chase. They flutter in short bursts, settle on flowers, flee from anything that comes running
 // and tire after a few seconds. Caught ones fly along until they are safe: in a hiding place or high up they go into the book.
@@ -12285,10 +12551,15 @@ function voice23(set){
  audioStart();if(!enabled||!sound||sound.state!=='running')return;
  try{set(sound,sound.currentTime+.01)}catch{}
 }
+// Audio sample rate and sound settings must never influence gameplay.
 let hiss23=null;
+function fillNoise26(d){
+ let seed=26019;
+ for(let i=0;i<d.length;i++){seed=(Math.imul(1664525,seed)+1013904223)>>>0;d[i]=seed/2147483648-1}
+}
 function noiseOf23(s){
  if(hiss23?.sampleRate===s.sampleRate)return hiss23;
- hiss23=s.createBuffer(1,s.sampleRate/2,s.sampleRate);const d=hiss23.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=2*dice23()-1;return hiss23
+ hiss23=s.createBuffer(1,s.sampleRate/2,s.sampleRate);const d=hiss23.getChannelData(0);fillNoise26(d);return hiss23
 }
 function woof23(at,high,gain,pan){
  if(gain<.012)return;
@@ -12381,7 +12652,7 @@ function windMesh25(){
 }
 
 function beastTick23(dt){
- held23s=Math.max(0,held23s-dt);chase23(dt);beatTick25();dustTick24(dt);windTick25(dt);talentTick25(dt);dogs23tick(dt);flies23tick(dt);panel23()
+ held23s=Math.max(0,held23s-dt);chase23(dt);beatTick25();dustTick24(dt);windTick25(dt);talentTick25(dt);dogs23tick(dt);flies23tick(dt);rewards27();panel23()
 }
 const beast23near=(x,z,cam,far)=>{
  const dx=x-hero.x,dz=z-hero.z;return dx*dx+dz*dz<far*far&&(dx*Math.sin(yaw)-dz*Math.cos(yaw)>-zoom*1.5-3)
@@ -12429,17 +12700,25 @@ function beasts23(o){
 // Text and arrow under the bar. Changes are rare, so the DOM is touched rarely.
 let panelState23='';
 const count23=()=>book23.reduce((a,b)=>a+b,0);
+// One arrow on the screen, so its cache belongs to the display, not the dog.
+let arrow26=null,bar26=-1,cue26='';
 function panel23(){
- const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+' jagt dich!':d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':' wartet draussen'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':d.doubt>.08?name+' in der Nähe':name+' · '+Math.round(Math.hypot(d.x-hero.x,d.z-hero.z)/5)*5+' m';
- const mood=!d?'gut':d.state==='jagt'?'rot':d.state==='sucht'||d.state==='horcht'?'gelb':'gut',hidden=!!cover23&&!!d&&!d.knows&&d.state!=='jagt';
+ const d=alarm23(),name=d&&breeds23[d.breed].name,word=!d?cover23?'Versteckt':'':d.state==='jagt'?name+(d.since<d.warn26?' • Los!':' jagt dich!'):d.state==='bellt'?name+(highUp23(hero)?' kommt nicht hoch':bush23in()?' wartet draussen':' bellt'):d.state==='sucht'?name+' sucht dich':d.state==='horcht'?name+' horcht':d.state==='froh'||d.state==='freund'?name+' mag dich':d.doubt>.08?name+' in der Nähe':name+' · '+Math.round(Math.hypot(d.x-hero.x,d.z-hero.z)/5)*5+' m';
+ const mood=!d?'gut':d.state==='jagt'?(d.since<d.warn26?'start':'rot'):d.state==='sucht'||d.state==='horcht'?'gelb':'gut',hidden=!!cover23&&!!d&&!d.knows&&d.state!=='jagt';
  const total=count23(),near=flies23.some(b=>!(b.gone>0)&&Math.hypot(b.x-hero.x,b.z-hero.z)<20),flies=bag23.length?bag23.length+' dabei'+(total?' · '+total+' im Buch':''):total?total+' im Buch':near?'Falter in der Nähe':'';
- const text=word+(hidden?' · versteckt':''),state=text+'|'+mood+'|'+flies;
+ const hunt=d?.state==='jagt',left=hunt&&d.since<d.warn26?Math.ceil(40*(1-d.since/d.warn26)):0;
+ if(left!==bar26){bar26=left;$('wach23').style.setProperty('--zeit26',left*2.5+'%')}
+ const now=hunt&&!safe23()&&!held23s&&(!hero.air||hero.coy)&&ready25()&&
+  Math.hypot(d.x-hero.x,d.z-hero.z)<(cue26?6:5)&&move25();
+ const skill=now?(isCat?'Satz':'Haken'):'';
+ if(skill!==cue26){cue26=skill;$('ability').classList.toggle('jetzt26',!!skill)}
+ const text=skill?name+' · '+skill+'!':word+(hidden?' · versteckt':''),state=text+'|'+mood+'|'+flies;
  if(state!==panelState23){
   panelState23=state;$('wach23').hidden=!text;$('wach23').dataset.mood=mood;label('wachText23',text);$('wachPfeil23').style.display=d?'':'none';
   $('beute23').hidden=!flies;label('beuteText23',flies);$('beute23').setAttribute('aria-label',bag23.length+' Falter fliegen mit, '+total+' im Falterbuch')
  }
  showHearts25(d);
- if(d){const a=Math.round(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw)*180/pi/4)*4;if(d.arrow!==a){d.arrow=a;$('wachPfeil23').style.transform='rotate('+a+'deg)'}}
+ if(d){const a=Math.round(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw)*180/pi/4)*4;if(arrow26!==a){arrow26=a;$('wachPfeil23').style.transform='rotate('+a+'deg)'}}
 }
 let heartState25='';
 function showHearts25(d){
@@ -12452,7 +12731,8 @@ function showBook23(){
  const box=$('buch23');box.replaceChildren(...kinds23.map((k,i)=>{const li=document.createElement('li'),b=document.createElement('b'),t=document.createElement('span');b.textContent=book23[i]?k.name:'Noch unbekannt';t.textContent=book23[i]?book23[i]+'×':'–';li.className=book23[i]?'yes':'';li.style.setProperty('--falter','rgb('+k.a.map(v=>Math.round(v*255)).join(' ')+')');li.append(b,t);return li}));
  label('buchZahl23',book23.filter(Boolean).length+' von 6 Arten · '+count23()+' Falter')
 }
-$('hunde23').onchange=e=>{dogMode23=e.target.value;for(const d of dogs23){d.doubt=0;d.knows=d.hot=false;set23(d,'streift',.5)}mercy25=0};
+$('hunde23').onchange=e=>{dogMode23=e.target.value;resetDogs26();mercy25=0;panel23();showTalents25()};
+$('vorlauf26').onchange=e=>{extra26=Number(e.target.value)||0;showTalents25()};
 const buzzLabel23=()=>{const b=$('summ23');b.setAttribute('aria-pressed',String(buzzOn23));b.textContent=buzzOn23?'Vibration an':'Vibration aus'};buzzLabel23();
 $('summ23').hidden=!navigator.vibrate;$('summ23').onclick=()=>{buzzOn23=!buzzOn23;buzzLabel23();buzz23(20)};
 
@@ -12575,16 +12855,17 @@ function gamepad(){
  if(activePad!==p.index+'|'+p.id){activePad=p.index+'|'+p.id;oldButtons=[];padReady=false}
  let buttons=p.buttons.map(b=>b.pressed),axis=i=>{let a=p.axes[i]||0;return Math.sign(a)*Math.max(0,Math.abs(a)-.17)/.83};
  if(!padReady){padReady=!buttons.some(Boolean)&&p.axes.every(a=>Math.abs(a)<=.17);return idle}
- for(const [k,i] of [...padOf20,['p',9]])if(buttons[i]&&!oldButtons[i])act(k);
+ for(const [k,i] of [...padOf20,['p',9]])if(buttons[i]&&!oldButtons[i])act(k,true);
  oldButtons=buttons;if(dlg.open)dlg.classList.add('pad21');
  const walk=swapped21?2:0;return {x:axis(walk),y:axis(walk+1),rx:axis(2-walk),ry:axis(3-walk),run:!!buttons[padOf20.get('shift')]}
 }
 hud.addEventListener('click',e=>{if(e.target.closest('button')&&!dlg.open)c.focus({preventScroll:true})});
 let lookEl=$('apLook');
 function zero(){
- clearMapInput15();
- stopGuide();stopWalk22();oldButtons=[];
- releaseSticks();keys.clear();jump=0;padReady=false;nav21.down=null;nav21.way='';last=accumulator=0
+ long28.streak=0;armedLook32=false;clearMapInput15();
+ stopGuide();stopWalk22();oldButtons=[];drive22={x:0,z:0,run:false,pace:0};
+ sprint22=padSprint28=false;
+ releaseSticks();keys.clear();jump=0;padReady=false;nav21.down=null;nav21.way='';last=null;accumulator=0
 }
 function menu(win=false){
  if(dlg.open)return;if(check20){end20(lost?'Die Grafik wurde unterbrochen.':'Fenster oder App gewechselt.');return}finish10(false);returnFocus=document.activeElement;zero();resetPending=false;$('apRestart').textContent='Neu beginnen';
@@ -12597,7 +12878,8 @@ function close(){hideMap13();stopListen18();if(sound&&enabled)audioStart();forge
 function back(){
  pin13=null;quest13=false;
  clearDetour();
- flight=null;hook25=null;boost25=quick25=0;for(const d of dogs23)d.hot=false;
+ flight=null;hook25=null;boost25=quick25=surge25=held23s=0;twice25=false;
+ cover23=prey23=null;hearts23.length=0;resetDogs26();
  const z=station15(stage).z;
  hero=fresh(apRoad(z),z);trail=[];nextCheck=0;sense=clock+6;msg=0;climb=null;yaw=.09;pitch=.215;zero();refresh()
 }
@@ -12785,11 +13067,11 @@ function startWalk22(d,armed){
  stopGuide();hero.rest=false;stuck22=0;
  walk22={...d,armed};tip(hud.classList.contains('touch')?'Läuft weiter · Steuerfeld antippen hält an':'Läuft weiter · der Blick lenkt · '+hint18('b')+' hält an',2.4)
 }
-function toggleWalk22(){
+function toggleWalk22(fromPad=false){
  if(walk22){stopWalk22('Angehalten.');return}
  if(climb||hero.perch||hero.trunk){tip('Zum Laufen zuerst auf den Boden.');return}
  const own=Math.hypot(drive22.x,drive22.z)>.3;
- startWalk22(own?drive22:{x:0,z:1,run:false,pace:JOG23},!own)
+ startWalk22(own?drive22:{x:0,z:1,run:false,pace:JOG23},!own);walk22.fromPad=fromPad
 }
 // The player's own input goes in, what the animal does comes out. A direction still held when walking on
 // was chosen has to be let go once before the next one counts as taking over.
@@ -12818,13 +13100,43 @@ $('latch22').onclick=()=>setLatch22(!latch22);
 // stick moves the picture, LB and RB zoom and A takes the centre.
 let swapped21=false;
 const nav21={down:null,id:'',way:'',next:0,last:0};
-function padNow21(){try{return Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard')}catch{}}
+// A slot and model can be reused between frames. Observe events and polling gaps.
+let slot28=null,neutral28=true,padSprint28=false,padJump28=false;
+function detach28(){
+ if(!slot28)return;
+ slot28=null;neutral28=true;activePad=null;oldButtons=[];padReady=false;
+ Object.assign(nav21,{id:'',down:null,way:'',next:0,last:0});
+ const stopped=walk22?.fromPad||guidedByPad28;
+ if(padJump28){jump=0;padJump28=false}
+ if(walk22?.fromPad)stopWalk22();
+ if(stopped&&!dlg.open&&!check20)tip('Gamepad getrennt · Lauf angehalten.',2.5);
+ if(guidedByPad28)stopGuide();
+ if(padSprint28)sprint22=padSprint28=false;
+ if(waiting20!==null){waiting20=null;armed20=false;showPads20('Verbindung getrennt. Belegung unverändert.')}
+}
+addEventListener('gamepaddisconnected',e=>{
+ if(slot28&&e.gamepad?.index===slot28.index)detach28()
+});
+function padNow21(){
+ let p;
+ try{p=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.mapping==='standard'&&g.connected!==false)}catch{}
+ if(slot28&&(!p||p.index!==slot28.index||p.id!==slot28.id))detach28();
+ if(!p)return;
+ slot28??={index:p.index,id:p.id};
+ if(neutral28){
+  if(p.buttons.some(b=>b.pressed)||!p.axes.every(a=>Math.abs(a)<=.17))return;
+  neutral28=false
+ }
+ return p
+}
 // Buttons that went down since the last look. What is held while the menu opens has to be let go first.
 function pressed21(pad){
  const now=new Set(pad.buttons.flatMap((b,i)=>b.pressed?[i]:[])),old=nav21.id===pad.index+'|'+pad.id?nav21.down:null;
  nav21.down=now;nav21.id=pad.index+'|'+pad.id;return old?[...now].filter(i=>!old.has(i)):[]
 }
 function menuPad21(pad){
+ // Opening the menu mid-run must not scroll, move the focus or change a map.
+ if(nav21.down===null&&(pad.buttons.some(b=>b.pressed)||pad.axes.some(a=>Math.abs(a)>.17)))return;
  const press=pressed21(pad),now=performance.now(),dt=Math.min(.05,(now-nav21.last)/1000),map=dlg.classList.contains('mapOpen');nav21.last=now;
  if(capturePad20(pad)||lost||!document.hasFocus()){nav21.way='';return}
  const axis=i=>{const a=pad.axes[i]||0;return Math.abs(a)>.17?a:0},walk=swapped21?2:0,x=axis(walk),y=axis(walk+1),roll=axis((2-walk)+1),held=i=>!!pad.buttons[i]?.pressed;
@@ -12928,31 +13240,105 @@ window.apKey=e=>{
  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
  if(raw===' '&&e.target.matches?.('button:focus-visible')&&e.target===document.activeElement)return;
  if(!['m','g','b','w','a','s','d','shift','arrowleft','arrowright','arrowup','arrowdown',' ','e','x','q','r','f','c','t','h','1','2','3','4','v','p','escape'].includes(k))return;
- e.preventDefault();if(e.repeat)return;keys.add(k);act(k)
+ e.preventDefault();if(e.repeat)return;
+ if(stepLook32&&Object.hasOwn(lookKeys32,k)&&!keys.has(k))nudge32(...lookKeys32[k],false);
+ keys.add(k);act(k)
 };
+// One intentional deflection, one turn. The pad must pass through neutral
+// between two turns. Pointer input is committed only on a clean release.
+let stepLook32=0,armedLook32=false;
+const lookKeys32={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]};
+// The paused practice and the live camera use one filtered stick threshold.
+function gain33(x,y){return .32+.68*Math.hypot(x,y)}
+function stepAim33(x,y,invert){
+ if(!stepLook32||Math.hypot(x,y)<.32)return null;
+ return Math.abs(x)>=Math.abs(y)?[Math.sign(x)*stepLook32,0]:
+  [0,Math.sign(y)*(invert?-1:1)*stepLook32/2]
+}
+// The sandbox has no live camera. A live preview includes the pitch stops.
+function step34(x,y,invert,angle){
+ const a=stepAim33(x,y,invert);
+ if(!a||a[0]||angle===null)return a;
+ return [0,clamp(angle+a[1],.04,.95)-angle]
+}
+function preview33(el,x,y){
+ if(!stepLook32||(el.id!=='apCam'&&el.id!=='right17'))return;
+ const factor=gain33(x,y),a=step34(x*factor,y*factor,invertY,el.id==='apCam'?pitch:null);
+ const text=a&&!a[0]&&Math.abs(a[1])<1e-9?'Grenze':a?(a[0]?(a[0]>0?'→':'←'):(a[1]>0?'↓':'↑'))+' '+
+  (Math.abs(a[0]||a[1])*180/pi).toFixed(1).replace(/\.0$/,'').replace('.',',')+'°':'Stopp';
+ if(el.dataset.blick!==text)el.dataset.blick=text
+}
+function nudge32(x,y,stick=true){
+ if(!stepLook32||dlg.open||lost||check20)return;
+ const a=step34(x,y,stick&&invertY,pitch);
+ if(!a)return;
+ if(a[0])yaw=wrap(yaw+a[0]);else pitch=clamp(pitch+a[1],.04,.95)
+}
+function padLook32({rx,ry}){
+ const strength=Math.hypot(rx,ry);
+ if(!padReady){armedLook32=false;return}
+ if(strength<=.2)armedLook32=true;
+ if(strength>=.55&&armedLook32){armedLook32=false;nudge32(rx,ry)}
+}
+$('blick32').onchange=e=>{
+ const v=Number(e.target.value);
+ stepLook32=[15,30,45].includes(v)?v*pi/180:0;
+ armedLook32=false;
+ $('camSpeed').disabled=!!stepLook32;
+ $('hilfe32').textContent=stepLook32?
+ 'Blicktaste kurz drücken oder den Kamera-Stick am Gamepad auslenken und zurückführen. Auf dem Bildschirm den äusseren Ring antippen. Zur Mitte ziehen bricht ab. Die Blickhöhe ändert sich um höchstens '+String(v/2).replace('.',',')+'°. Im Spiel zeigt die Vorschau den noch möglichen Winkel.':
+ 'Halte eine Blicktaste oder lenke den Kamera-Stick aus. Mit Schritten genügt ein kurzes Antippen.'
+};
+
 let edge23=false;
+// Hysteresis only for the pulse and ring. Movement still uses the continuous stick value.
+function edge28(pace,wasFast){return pace>JOG23+(wasFast?.55:1)}
 // One pointer per stick. The camera holds an angular velocity until release.
 function stickDriver(el,base,apply,practice=false){
- let owner=null;
+ const mouse28=Symbol('mouse');
+ let owner=null,lastTouch28=-Infinity;
  function reset(id=owner){
   if(owner===null||owner!==id)return;
-  owner=null;apply(0,0);el.classList.remove('pressed');el.firstElementChild.style.transform='';
-  if(el.hasPointerCapture(id))el.releasePointerCapture(id)
+  owner=null;delete el.dataset.blick;apply(0,0);el.classList.remove('pressed');el.firstElementChild.style.transform='';
+  if(id===mouse28){
+   removeEventListener('mousemove',moveMouse28,true);
+   removeEventListener('mouseup',upMouse28,true);
+   removeEventListener('mouseout',leaveMouse28,true)
+  }else if(el.hasPointerCapture(id))el.releasePointerCapture(id)
  }
- function update(e){
-  if(e.pointerId!==owner)return;
+ function update(e,id=e.pointerId){
+  if(id!==owner)return;
   const r=el.getBoundingClientRect(),radius=.4*Math.min(r.width,r.height);
   if(radius<=0){reset();return}
   const x=(e.clientX-r.left-r.width*.5)/radius,y=(e.clientY-r.top-r.height*.5)/radius;
   const dead=Number($('dead17').value)/100||base;
   const len=Math.hypot(x,y),amount=clamp((len-dead)/(1-dead),0,1);
   const u=x/(len||1),v=y/(len||1);
-  apply(u*amount,v*amount);
+  apply(u*amount,v*amount);preview33(el,u*amount,v*amount);
   const travel=radius*Math.min(len,1);
   el.firstElementChild.style.transform='translate('+u*travel+'px,'+v*travel+'px)'
   if(practice)inspect17(e)
  }
+ // Some hybrid contexts deliver mouse events without a matching pointer stream.
+ // Never let a synthetic compatibility mouse event claim a touch or a second stick.
+ function moveMouse28(e){
+  if(!(e.buttons&1)){reset(mouse28);return}
+  update(e,mouse28)
+ }
+ function upMouse28(e){if(e.button===0)finish28(mouse28,true,e)}
+ function leaveMouse28(e){if(!e.relatedTarget)reset(mouse28)}
+ if(!practice)el.onmousedown=e=>{
+  if(owner!==null||lost||dlg.open||e.button!==0||e.sourceCapabilities?.firesTouchEvents||performance.now()-lastTouch28<700)return;
+  e.preventDefault();
+  if(el.id==='apPad')stopWalk22();
+  owner=mouse28;el.classList.add('pressed');
+  addEventListener('mousemove',moveMouse28,true);
+  addEventListener('mouseup',upMouse28,true);
+  addEventListener('mouseout',leaveMouse28,true);
+  update(e,mouse28);c.focus({preventScroll:true})
+ };
  el.onpointerdown=e=>{
+  if(e.pointerType==='touch')lastTouch28=performance.now();
   if(owner!==null||lost||e.button!==0)return;
   if(practice){
    if(!dlg.open||!training17.open||$('sheet1').hidden||e.pointerType!=='touch')return
@@ -12962,23 +13348,38 @@ function stickDriver(el,base,apply,practice=false){
   if(el.id==='apPad')stopWalk22();
   owner=e.pointerId;el.classList.add('pressed');update(e);if(!practice)c.focus({preventScroll:true})
  };
- el.onpointermove=update;
+ el.onpointermove=e=>{
+  if(e.pointerType==='mouse'&&!(e.buttons&1)){reset(e.pointerId);return}
+  update(e)
+ };
+ function finish28(id,released,e){
+  if(owner!==id)return;
+  if(released&&el.id==='apCam'&&stepLook32){
+   update(e,id);
+   if(owner===id)nudge32(cx,cy)
+  }
+  const len=Math.hypot(sx,sy),go=latch22&&el.id==='apPad'&&released&&len>=.5&&{x:sx/len,z:-sy/len,run:pace23(len)>JOG23+1,pace:pace23(len)};
+  reset(id);if(practice)inspect17(e);if(go)startWalk22(go,true)
+ }
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
-  if(owner!==e.pointerId)return;
-  const len=Math.hypot(sx,sy),go=latch22&&el.id==='apPad'&&e.type==='pointerup'&&len>=.5&&{x:sx/len,z:-sy/len,run:pace23(len)>JOG23+1,pace:pace23(len)};
-  reset(e.pointerId);if(practice)inspect17(e);if(go)startWalk22(go,true)
+  if(e.pointerType==='touch')lastTouch28=performance.now();
+  finish28(e.pointerId,e.type==='pointerup',e)
  };
  el.oncontextmenu=e=>e.preventDefault();
- return {reset,get active(){return owner!==null}}
+ return {reset,get active(){return owner!==null},owns:id=>owner===id}
 }
 const walkStick=stickDriver($('apPad'),.135,(x,y)=>{
- sx=x;sy=y;const fast=pace23(Math.hypot(x,y))>JOG23+1;
+ sx=x;sy=y;const fast=edge28(pace23(Math.hypot(x,y)),edge23);
  if(fast!==edge23){edge23=fast;$('apPad').classList.toggle('sprint',fast);if(fast)buzz23(9)}
 });
 const cameraStick=stickDriver($('apCam'),.14,(x,y)=>{
- const factor=.32+.68*Math.hypot(x,y);
+ const factor=gain33(x,y);
  cx=x*factor;cy=y*factor
 });
+$('ring35').onchange=e=>{
+ cameraStick.reset();
+ $('apCam').classList.toggle('quiet35',e.target.value==='touch')
+};
 $('camSpeed').onchange=e=>cameraSpeed=Number(e.target.value);
 $('inverted').onclick=e=>{
  invertY=!invertY;
@@ -13035,12 +13436,37 @@ for(const b of hud.querySelectorAll('[data-ap]')){
 // Practice uses the gameplay radial mapping, before camera acceleration.
 // A pass needs two distinct concurrent touch contacts and two normal releases.
 const training17=$('practice17'),levels17=[0,0];
-let phase17='idle';
+let phase17='idle',thirdId30=null,three30=false;
+const third30=$('third30');
+function drop30(){
+ const id=thirdId30;thirdId30=null;
+ third30.classList.remove('contact');
+ if(id!==null&&third30.hasPointerCapture(id))third30.releasePointerCapture(id)
+}
+function done30(){
+ if(thirdId30===null&&testPads17.every(p=>!p.active)){
+  status17(three30?'three':'ok');three30=false
+ }
+}
+third30.onpointerdown=e=>{
+ if(e.pointerType!=='touch'||e.button!==0||!dlg.open||!training17.open||$('sheet1').hidden||lost)return;
+ e.preventDefault();
+ if(three30||thirdId30!==null||phase17!=='release'||!testPads17.every(p=>p.active&&!p.owns(e.pointerId))||!levels17.every(v=>v>=.5-1e-10))return;
+ try{third30.setPointerCapture(e.pointerId)}catch{stopTest17('abort');return}
+ thirdId30=e.pointerId;three30=true;third30.classList.add('contact');status17('held')
+};
+third30.onpointerup=third30.onpointercancel=third30.onlostpointercapture=e=>{
+ if(e.pointerId!==thirdId30)return;
+ if(e.type!=='pointerup'){stopTest17('abort');return}
+ drop30();done30()
+};
 function status17(step){
  if(phase17===step)return;
  phase17=step;
  const out=$('status17');out.dataset.step=step;
- out.textContent=({idle:'Bereit für zwei Finger',move:'Beide auf mindestens 50 % ziehen',release:'Jetzt beide loslassen',ok:'Beide erkannt und losgelassen',abort:'Unterbrochen · bitte neu beginnen'})[step]
+ third30.classList.toggle('armed',step==='release');
+ third30.classList.toggle('confirmed',step==='three');
+ out.textContent=({idle:'Bereit für zwei Finger',move:'Beide auf mindestens 50 % ziehen',release:'Loslassen oder die 3 berühren',held:'Drei Kontakte · jetzt loslassen',three:'Drei Finger erkannt und losgelassen',ok:'Beide erkannt und losgelassen',abort:'Unterbrochen · bitte neu beginnen'})[step]
 }
 function practicePad17(i,id,readout,base){
  return stickDriver($(id),base,(x,y)=>{
@@ -13050,18 +13476,19 @@ function practicePad17(i,id,readout,base){
 }
 const testPads17=[practicePad17(0,'left17','walk17',.135),practicePad17(1,'right17','look17',.14)];
 function stopTest17(step='idle'){
+ drop30();three30=false;
  for(const pad of testPads17)pad.reset();
  status17(step)
 }
 function inspect17(e){
  if(e.type==='pointercancel'||e.type==='lostpointercapture'){stopTest17('abort');return}
- if(e.type==='pointerdown'&&phase17==='release'){stopTest17('abort');return}
+ if(e.type==='pointerdown'&&(phase17==='release'||phase17==='held')){stopTest17('abort');return}
  if(e.type==='pointerup'){
-  if(phase17!=='release')stopTest17('abort');
-  else if(testPads17.every(p=>!p.active))status17('ok');
+  if(phase17!=='release'&&phase17!=='held')stopTest17('abort');
+  else done30();
   return
  }
- if(phase17!=='release')status17(levels17.every(v=>v>=.5-1e-10)?'release':'move')
+ if(phase17!=='release'&&phase17!=='held')status17(levels17.every(v=>v>=.5-1e-10)?'release':'move')
 }
 training17.ontoggle=()=>{if(!training17.open)stopTest17();
  else if(dlg.open&&!$('sheet1').hidden&&innerHeight<=440)training17.querySelector('.pads17').scrollIntoView({block:'center'})};
@@ -13356,19 +13783,60 @@ applyType();
 $('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;badge25();window.apReady=true;
 if(window.__AP_TEST__===true){
  window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
- window.qa={talente:{level:level25,set:set25,free:free25,earned:earned25,me:()=>me25(),hearts:hearts25,has:has25,rest:rest25,ready:()=>ready25(),base:base25,perks:perks25,plus:plus25,count:()=>flights25,wind:()=>wind25.length,noise:()=>noise23,held:()=>held23s,mercy:()=>mercy25},tail23,dust:()=>dust24.length,dogs:dogs23,flies:flies23,bag:()=>bag23,book:book23,dogMode:m=>{$('hunde23').value=m;$('hunde23').onchange({target:{value:m}})},hero:()=>hero,cover:()=>cover23,alarm:alarm23,floor:floorAt,sole:(x,z,y)=>{level23=y;return sole23(x,z)},climbs:climbs23,hides:hides23,tops:tops23,spots:spots23,world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
+ // Dedicated disposable test page. Keep the map and simulation, isolate one pursuit.
+ const homes27=dogs23.map(d=>[d.hx,d.hz]);
+ function trial27({hund,seed,katze,x,z,X,Z}){
+  clock=stage=0;isCat=katze;logsCleared.clear();book23.fill(0);bag23=[];flies23.length=0;
+  rnd23=seed>>>0;
+  const d=newDog23(hund,...homes27[hund]);dogs23.splice(0,dogs23.length,d);
+  set25();back();hero=fresh(x,z);yaw=0;refresh();
+  Object.assign(d,{x:X,z:Z,y:floorAt(X,Z),h:Math.atan2(x-X,Z-z),t:9,far:false});
+  return d
+ }
+ window.qa={probe31:()=>({windClock:S.time,rush:rush23,level:level23,markers,active:!!check20}),homes27,trial27,talente:{level:level25,set:set25,free:free25,earned:earned25,me:()=>me25(),hearts:hearts25,has:has25,rest:rest25,ready:()=>ready25(),base:base25,perks:perks25,plus:plus25,count:()=>flights25,wind:()=>wind25.length,noise:()=>noise23,held:()=>held23s,mercy:()=>mercy25},tail23,dust:()=>dust24.length,dogs:dogs23,flies:flies23,bag:()=>bag23,book:book23,dogMode:m=>{$('hunde23').value=m;$('hunde23').onchange({target:{value:m}})},hero:()=>hero,cover:()=>cover23,alarm:alarm23,floor:floorAt,sole:(x,z,y)=>{level23=y;return sole23(x,z)},climbs:climbs23,hides:hides23,tops:tops23,spots:spots23,world18:()=>master,veil18:()=>veil18,faded18,fades18,snapshot10:()=>record10,parts11:()=>phases11,raster10:(ref,w,t,classic=false)=>{
   classic17=classic;
   reference10=ref;bypassCache=true;S.motionPaused=false;S.wind=w;S.time=t;
   return softDraw(camera(0))
- },lens14:()=>({...lens14,pointers:fingers14.size,selected:selected13,meters:routePreview13.reduce((sum,p,i)=>sum+dist(p,i?routePreview13[i-1]:hero),0)}),place14:p=>{choose13(p);if(!$('mark13').disabled)$('mark13').click()},world13:()=>({places:places13,pin:pin13,quest:quest13,trail,spans:spans13,walls:walls13,region:region13(hero)}),visible13,decode13,save13,padOf20,mapping20,useMapping20,span20:v=>span20=v,cpuStats:()=>cpuStats,skipCache:v=>bypassCache=v,skinStats,prepare9,skipSkin:v=>skipSkin=v,cpuOnly,stream:streamInfo,pose,encode8,decode8,body8,layout,fox:r95FoxRig,draw,selectTab,reportTimes,timeSample,resetTimes,run:n=>{for(let i=0;i<n;i++)step(1/60)},jobs,act,keys,valid,logs:apLogs,gl,mesh,camera,obstacles,pathTo,catBase,catIndices:cat.f,road:xaRoadMid,soleLists,aim:(a)=>yaw=a,here:(x,z)=>{hero=fresh(x,z);climb=null;stopGuide();refresh()},height:floorAt,referenceHeight:(x,z)=>r94bSurface(x,z)+(Math.abs(x-xaRoadMid(z))<1.4?.04:0)};
+ },lens14:()=>({...lens14,pointers:fingers14.size,selected:selected13,meters:routePreview13.reduce((sum,p,i)=>sum+dist(p,i?routePreview13[i-1]:hero),0)}),place14:p=>{choose13(p);if(!$('mark13').disabled)$('mark13').click()},world13:()=>({places:places13,pin:pin13,quest:quest13,trail,spans:spans13,walls:walls13,region:region13(hero)}),visible13,decode13,save13,padOf20,mapping20,useMapping20,span20:v=>span20=v,cpuStats:()=>cpuStats,skipCache:v=>bypassCache=v,skinStats,prepare9,skipSkin:v=>skipSkin=v,cpuOnly,stream:streamInfo,pose,encode8,decode8,body8,layout,fox:r95FoxRig,draw,selectTab,reportTimes,timeSample,resetTimes,run:n=>{for(let i=0;i<n;i++)step(1/60)},jobs,act,keys,valid,logs:apLogs,gl,mesh,camera,obstacles,pathTo,catBase,catIndices:cat.f,road:xaRoadMid,soleLists,aim:(a)=>yaw=a,here:(x,z)=>{for(const d of dogs23)d.hot=false;hero=fresh(x,z);climb=null;stopGuide();refresh()},height:floorAt,referenceHeight:(x,z)=>r94bSurface(x,z)+(Math.abs(x-xaRoadMid(z))<1.4?.04:0)};
 }
 let dropped=0;
+// Full run distribution, independent of the bounded frame trace. Bins are (previous, upper].
+const bounds28=[1000/60,20,1000/30,50,100,250];
+function freshTimes28(){return {bins:Array(bounds28.length+1).fill(0),peakMs:null,streak:0,maxStreak50:0}}
+let long28=freshTimes28();
+function record28(ms){
+ let i=0;while(i<bounds28.length&&ms>bounds28[i])i++;
+ long28.bins[i]++;
+ if(ms>long28.peakMs)long28.peakMs=ms;
+ long28.streak=ms>50?long28.streak+1:0;
+ long28.maxStreak50=Math.max(long28.maxStreak50,long28.streak)
+}
+function summary28(){
+ const {bins:b,peakMs,maxStreak50}=long28;
+ return {schema:'aareplay.intervals.v1',upperMs:[...bounds28,null],bins:[...b],peakMs,maxStreak50,
+  over20:b[2]+b[3]+b[4]+b[5]+b[6],over50:b[4]+b[5]+b[6],over100:b[5]+b[6],over250:b[6]}
+}
+function showRun28(d){
+ const box=$('lauf28'),r=d.session28;box.hidden=!d.frames;
+ if(box.hidden){label('laufText28','');label('laufPeak28','');$('laufBars28').replaceChildren();return}
+ const fmt=n=>n.toLocaleString('de-CH'),ms=n=>n.toFixed(1).replace('.',','),pct=(n,k)=>ms(100*n/k)+' %';
+ label('laufText28',fmt(r.over50)+' von '+fmt(d.frames)+' Abständen über 50 ms.');
+ label('laufPeak28','Längster Abstand '+ms(r.peakMs)+' ms. Längste Serie über 50 ms am Stück · '+fmt(r.maxStreak50)+'.');
+ const bars=$('laufBars28');bars.replaceChildren();
+ for(const [name,n,count] of [['Gesamt',r.over50,d.frames],['Letzte '+fmt(d.windowSize),d.over50Window,d.windowSize]]){
+  const item=document.createElement('div'),val=document.createElement('b'),track=document.createElement('i');
+  val.textContent=pct(n,count);track.setAttribute('aria-hidden','true');track.style.setProperty('--share',100*n/count+'%');
+  item.append(name,val,track);bars.append(item)
+ }
+}
+
 // Intervals between actual animation callbacks. Exclude the first frame after a pause.
 const cadence={all:[],next:0,seconds:0,total:0,changes:0,large:0};
 let pictureURL='',photoSerial=0;
 function percentile(arr,q){return arr[Math.ceil(arr.length*q)-1]}
 function timeSample(ms){
  if(!Number.isFinite(ms)||ms<=0)return;
+ record28(ms);
  let t=cadence;
  t.total++;t.seconds+=ms/1000;if(ms>250)t.large++;
  t.all[t.next]=ms;t.next=(t.next+1)%3600;
@@ -13381,20 +13849,21 @@ function timeSample(ms){
 }
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
- return {cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R25',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
+ return {session28:summary28(),cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R35',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
 }
 function showTimes(){
- const d=reportTimes();$('apPurge').disabled=!!trial10||!(record10||d.frames);
+ const d=reportTimes();showRun28(d);$('apPurge').disabled=!!trial10||!(record10||d.frames);
  $('apTimes').textContent=(d.windowSize?d.activeSeconds.toFixed(1)+' s aktiv · letzte '+d.windowSize+' Bildabstände · Median '+d.medianMs.toFixed(1)+' ms · '+(d.windowSize>=600?'P95 '+d.p95Ms.toFixed(1)+' ms · P99 '+d.p99Ms.toFixed(1)+' ms':'Kurzprobe, für P95 mindestens 600 Abstände sammeln')+' · '+d.over250ms+' über 250 ms im Lauf.':'Laufe ein Stück, um Bildzeiten zu messen.')+' Aktuell '+Math.round(S.quality*100)+' % · '+d.autoChanges+' automatische Anpassungen.'
 }
 function resetTimes(){
- Object.assign(cadence,{all:[],next:0,seconds:0,total:0,changes:0,large:0});renderSwaps=0;dropped=0;last=accumulator=0;showTimes()
+ long28=freshTimes28();
+ Object.assign(cadence,{all:[],next:0,seconds:0,total:0,changes:0,large:0});renderSwaps=0;dropped=0;last=null;accumulator=0;showTimes()
 }
 $('apClearTime').onclick=resetTimes;
 $('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
 function downloadTimes(r,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,r.fullIntervalsMs?0:2)],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download='Aareplay_R25_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ a.href=url;a.download='Aareplay_R35_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
 // A timed run has its own snapshot. It survives reconfiguration and continued play.
 // Keep the ordered samples only for a manual run. The regular JSON stays bounded.
@@ -13423,6 +13892,13 @@ function trace12(){
  p.textContent='Spitze '+t.all.maxMs.toFixed(1)+' ms. Balken relativ zur langsamsten Minute.'+(t.all.cpu?' CPU-Szene im Mittel '+t.all.meanCPU[2].toFixed(1)+' ms.':'');
  el.append(p)
 }
+// Elapsed target and sample coverage are independent.
+function quality29(raw,done,blocks){
+ let over34=0,over50=0,late=0;
+ for(const ms of raw){if(ms>34)over34++;if(ms>50){over50++;late+=ms}}
+ return {stop:done?'target':raw.length===maxTrace16?'limit':'interrupted',over34,over50,
+   lateMs:+late.toFixed(3),sparseMinutes:blocks.filter(b=>b.frames<600).length}
+}
 function panel10(){
  trace12();
  const available=!!record10?.frames&&raw16?.length===record10.frames&&!trial10;
@@ -13439,8 +13915,11 @@ function panel10(){
   return
  }
  const r=record10,t=r.trial;
- msg.textContent=(t.complete?'Abgeschlossen':'Unterbrochen')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.frames+' Abstände · '+t.metres.toFixed(1)+' m · '+t.turnDegrees+'° Drehung.'+
+ const q=t.quality29;
+ msg.textContent=(t.complete?'Abgeschlossen':q.stop==='limit'?'Messgrenze erreicht · Teillauf':'Unterbrochen')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.frames+' Abstände · '+t.metres.toFixed(1)+' m · '+t.turnDegrees+'° Drehung.'+
   (r.frames?' Median '+t.all.medianMs.toFixed(1)+' ms · P95 '+t.all.p95Ms.toFixed(1)+' ms im gesamten Lauf.':' Kein Messwert.')+
+  (r.frames?' Über 34 ms · '+q.over34+' von '+r.frames+'. Über 50 ms · '+q.over50+' von '+r.frames+' ('+num25(100*q.over50/r.frames,1)+' %). Anteil an der Messzeit · '+num25(100*q.lateMs/Math.max(t.all.ms,.001),1)+' %.':'')+
+  (t.complete&&q.sparseMinutes?' Achtung, '+q.sparseMinutes+' von '+t.blocks.length+' Minuten mit weniger als 600 Werten.':'')+
   (t.variable?' Die Bildbedingungen waren variabel.':'')+' Ein neuer Lauf ersetzt diese Messung.'
 }
 function summary11(b){
@@ -13460,7 +13939,8 @@ function finish10(done){
   all.ms+=b.ms;all.large+=b.large;all.cpu+=b.cpu;
   for(let i=0;i<6;i++)all.parts[i]+=b.parts[i]
  }
- r.trial={complete:done,target:t.target,blocks:t.blocks.map(summary11),all:summary11(all),metres:+t.metres.toFixed(2),turnDegrees:Math.round(t.angle*180/Math.PI),start:t.start,animal:t.animal,switched:t.switched,wind:t.wind,day:t.day,variable:!!(t.variable||r.changes||r.autoChanges||automatic||renderer==='auto')};
+ const blocks=t.blocks.map(summary11);
+ r.trial={complete:done,target:t.target,blocks,quality29:quality29(raw16,done,blocks),all:summary11(all),metres:+t.metres.toFixed(2),turnDegrees:Math.round(t.angle*180/Math.PI),start:t.start,animal:t.animal,switched:t.switched,wind:t.wind,day:t.day,variable:!!(t.variable||r.changes||r.autoChanges||automatic||renderer==='auto')};
  record10=r;trial10=null;panel10();
  if(done)tip('Lauf beendet · Bild & Ton → Bildzeiten messen',3)
 }
@@ -13532,18 +14012,23 @@ const views20=[['Kiesweg',apRoad(144),144,.09,.215,6.3],['Atelierhaus',XA31.home
 const modes20=[['light','Leicht'],['full','Detail'],['cpu','CPU']];
 let check20=null,span20=1;
 const text20=(v,n=1)=>v.toFixed(n).replace('.',',');
+if(cpuOnly){$('mode31').value='cpu';$('mode31').disabled=true}
 function begin20(){
  if(!dlg.open||check20||lost)return;
+ const scope=cpuOnly?'cpu':$('mode31').value;
+ if(!['all','light','full','cpu'].includes(scope))return;
  const list=[];
- for(const [mode,name] of modes20)if(!cpuOnly||mode==='cpu')for(const view of views20)list.push({mode,name,view:view[0],spot:view,work:[],used:''});
+ for(const [mode,name] of modes20)if(scope==='all'||mode===scope)for(const view of views20)list.push({mode,name,view:view[0],spot:view,work:[],used:''});
  close();
- check20={list,at:0,phase:'rest',since:0,seen:0,tick:0,turn:0,gaps:[],pixel:new Uint8Array(4),
-  keep:{hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic}};
+ check20={profile30:{animal:isCat?'cat':'fox',scope,body:isCat?sc:FOX19.sc,light:S.day,wind:S.motionPaused?0:S.wind,motion:!S.motionPaused,
+  quality:S.quality,width:innerWidth,height:innerHeight,scale:span20},list,at:0,phase:'rest',since:0,seen:0,tick:0,turn:0,gaps:[],pixel:new Uint8Array(4),
+  keep:{windClock:S.time,rush23,level23,hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic,reach18,pace19,lift25,rise25,settle18}};
  climb=null;automatic=false;hud.hidden=true;$('check20').hidden=false;place20();$('stop20').focus({preventScroll:true})
 }
 function place20(){
  const t=check20,q=t.list[t.at],[,x,z,a,b,far]=q.spot;
- hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;lift25=0;rise25=0;
+ hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;lift25=0;rise25=0;settle18=0;
+ rush23=0;S.time=0;S.velocity=[0,0];S.heading=a;level23=hero.y;
  S.p=[hero.x,hero.y,hero.z];Object.assign(t,{phase:'rest',since:0,seen:0,tick:0,turn:a});
  label('step20','Gerät wird geprüft · '+(t.at+1)+' von '+t.list.length)
 }
@@ -13583,18 +14068,18 @@ function shown20(){
 }
 function end20(broken){
  const t=check20;if(!t)return;
- check20=null;({hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic}=t.keep);
- S.p=[hero.x,hero.y,hero.z];S.velocity=[0,0];S.heading=yaw;
- $('check20').hidden=true;hud.hidden=false;last=accumulator=0;
- const r=report20(t,broken);menu();selectTab(2);
+ check20=null;S.time=t.keep.windClock;({rush23,level23,hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic,reach18,pace19,lift25,rise25,settle18}=t.keep);
+ S.p=[hero.x,hero.y,hero.z];S.velocity=[hero.vx,hero.vz];S.heading=yaw;
+ $('check20').hidden=true;hud.hidden=false;last=null;accumulator=0;
+ const r=report20(t,broken);menu();selectTab(2);finishPair30(t,broken);
  $('result20').hidden=false;label('verdict20',r.verdict);$('text20').value=r.text;$('text20').rows=r.text.split('\n').length;label('copied20','');
  $('result20').focus({preventScroll:true});$('result20').scrollIntoView({block:'nearest'})
 }
 function report20(t,broken){
  const rows=t.list.filter(q=>q.work.length>=3).map(q=>{const a=q.work.slice().sort((x,y)=>x-y);return {...q,n:a.length,mid:percentile(a,.5),slow:percentile(a,.95)}});
  const gaps=t.gaps.sort((a,b)=>a-b),beat=gaps.length>8?percentile(gaps,.5):0;
- const lines=['Aareplay R25 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
- lines.push(beat?'Bildschirm rund '+Math.round(1000/beat)+' Bilder pro Sekunde':'Bildschirmtakt nicht gemessen','Zeit bis zum fertigen Bild in ms, Median / 95 % der Bilder (Anzahl)');
+ const lines=['Aareplay R35 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
+ lines.push(beat?'Ruhephase rund '+Math.round(1000/beat)+' Animationsaufrufe/s':'Ruhetakt nicht gemessen','Testszene · Zeit in ms inkl. Grafikabfrage, Median / P95 (Anzahl)');
  for(const [mode,name] of modes20){
   const own=t.list.filter(q=>q.mode===mode);if(!own.length)continue;
   const ok=rows.filter(q=>q.mode===mode&&q.used===mode&&q.mid>0);
@@ -13606,12 +14091,12 @@ function report20(t,broken){
   if(ok.length===own.length)best.push({name,slow:Math.max(...ok.map(q=>q.slow)),rank:{full:0,light:1,cpu:2}[mode]})
  }
  best.sort((a,b)=>a.rank-b.rank);
- const smooth=best.find(b=>b.slow<=16.7),fair=best.slice().sort((a,b)=>a.slow-b.slow)[0];
+ const fair=best.sort((a,b)=>a.slow-b.slow)[0];
  let verdict=broken?'Die Prüfung ist unvollständig. '+broken:!fair?'Hier liess sich nichts messen.':
-  smooth?'«'+smooth.name+'» läuft flüssig, auch die langsamen Bilder sind in '+text20(smooth.slow)+' ms fertig.':
-  fair.slow<=33.4?'Am schnellsten ist «'+fair.name+'», gut für rund 30 Bilder pro Sekunde.':
-  'Am schnellsten ist «'+fair.name+'», aber mit '+text20(fair.slow)+' ms je Bild ruckelt es. Eine kleinere Auflösung hilft.';
- if(beat>28)verdict+=' Der Browser zeichnet nur rund '+Math.round(1000/beat)+'-mal pro Sekunde, oft liegt das am Stromsparmodus.';
+  '«'+fair.name+'» · höchster P95 der drei Ansichten '+text20(fair.slow)+' ms.'+
+  (best.length>1?' Das ist der niedrigste dieser Vergleichswerte.':'')+' Die Prüfung misst keine Bildschirmfrequenz.';
+ if(rows.some(q=>q.n<20))verdict+=' Kurzprobe. Bei weniger als 20 Bildern entspricht P95 dem Maximum.';
+
  lines.push('Ergebnis: '+verdict,'Gerät und Browser: ');
  return {verdict,text:lines.join('\n')}
 }
@@ -13621,6 +14106,91 @@ $('copy20').onclick=async()=>{
  const el=$('text20');let ok=false;
  try{await navigator.clipboard.writeText(el.value);ok=true}catch{el.focus();el.select();try{ok=document.execCommand('copy')}catch{}}
  label('copied20',ok?'Kopiert. Ergänze noch Gerät und Browser.':'Kopieren ist hier gesperrt. Der Text ist markiert.')
+};
+addEventListener('resize',()=>{
+ const p=check20?.profile30;
+ if(p&&(p.width!==innerWidth||p.height!==innerHeight))end20('Fenstergrösse geändert.')
+});
+
+// Compare completed device probes only. No storage, clock, device identity or network.
+function capture30(list,profile,broken){
+ const scope=profile.scope??(list?.length===3?'cpu':'all');
+ if(!['all','light','full','cpu'].includes(scope)||list?.length!==(scope==='all'?9:3))return null;
+ if(broken||!Array.isArray(list)||![3,9].includes(list.length))return null;
+ const rows=[];
+ for(const [mode,name] of modes20){
+  if(scope!=='all'&&mode!==scope)continue;
+  for(const [view] of views20){
+   const q=list.find(v=>v?.mode===mode&&v.view===view);
+   if(!q||q.used!==mode||!/^[1-9]\d* × [1-9]\d*$/.test(q.size)||!Array.isArray(q.work)||q.work.length<3||
+      !q.work.every(v=>Number.isFinite(v)&&v>0))return null;
+   const work=q.work.slice(),a=work.slice().sort((x,y)=>x-y);
+   rows.push({mode,view,size:q.size,work,median:percentile(a,.5),p95:percentile(a,.95)})
+  }
+ }
+ return {profile:{...profile},rows}
+}
+function compare30(a,b){
+ const fail=reason=>({reason,rows:[]});
+ for(const [k,name] of [['animal','Tier'],['scope','Prüfumfang'],['body','Tiergrösse'],['light','Licht'],['wind','Wind'],['motion','Bewegung'],['quality','Auflösung'],['width','Fensterbreite'],['height','Fensterhöhe'],['scale','Testdauer']]){
+  if(a.profile[k]!==b.profile[k])return fail(name)
+ }
+ if(a.rows.length!==b.rows.length)return fail('Grafikmodi');
+ const rows=[];
+ for(const [i,x] of a.rows.entries()){
+  const y=b.rows[i];
+  if(x.mode!==y.mode||x.view!==y.view||x.size!==y.size)return fail('Grafikmodus oder Bildgrösse');
+  rows.push({mode:x.mode,view:x.view,before:x.median,after:y.median,
+   deltaPct:100*(y.median-x.median)/x.median,short:Math.min(x.work.length,y.work.length)<20})
+ }
+ return {reason:'',rows}
+}
+let reference30=null,latest30=null;
+function showPair30(reason=''){
+ const root=$('pair30'),host=$('rows30');
+ root.hidden=!reference30&&!reason;
+ host.replaceChildren();
+ $('save30').disabled=!latest30;
+ $('clear30').disabled=!reference30;
+ $('use30').disabled=!latest30||latest30===reference30;
+ let note=reason;
+ if(!note&&reference30&&reference30===latest30)note='Erster Lauf gemerkt. Spiele eine Weile und prüfe das Gerät dann nochmals mit denselben Einstellungen.';
+ if(!note&&reference30&&latest30&&reference30!==latest30){
+  const result=compare30(reference30,latest30);
+  if(result.reason)note='Kein Vergleich · '+result.reason+' geändert. Der erste Lauf bleibt erhalten.';
+  else{
+   note='Median in ms · kürzer ist besser. Die Prozentzahl zeigt die Änderung gegenüber dem ersten Lauf.';
+   if(result.rows.some(r=>r.short))note+=' Kurzprobe · mindestens eine Ansicht hat weniger als 20 Bilder.';
+   let mode='';
+   for(const row of result.rows){
+    if(row.mode!==mode){
+     mode=row.mode;const h=document.createElement('h4');h.textContent=modes20.find(v=>v[0]===mode)[1];host.append(h)
+    }
+    const li=document.createElement('div'),value=document.createElement('strong'),diff=document.createElement('span');
+    value.textContent=text20(row.before)+' → '+text20(row.after)+' ms';
+    const d=+row.deltaPct.toFixed(1);
+    diff.textContent=(d>0?'+':'')+text20(d)+' %';
+    li.append(row.view,value,diff);host.append(li)
+   }
+  }
+ }
+ label('message30',note)
+}
+function finishPair30(t,broken){
+ latest30=capture30(t.list,t.profile30,broken);
+ if(!reference30&&latest30)reference30=latest30;
+ showPair30(latest30?'':'Kein vollständiger Lauf.'+(reference30?' Der erste Lauf bleibt erhalten.':''))
+}
+$('use30').onclick=()=>{if(latest30){reference30=latest30;showPair30()}};
+$('clear30').onclick=()=>{
+ reference30=latest30=null;showPair30();$('text20').value='';label('copied20','');label('verdict20','');
+ $('result20').hidden=true;$('start20').focus()
+};
+$('save30').onclick=()=>{
+ if(!latest30||!reference30)return;
+ const second=latest30!==reference30?latest30:null;
+ downloadTimes({schema:'aareplay.device.v2',version:'R35',first:reference30,second,
+  comparison:second?compare30(reference30,second):null},'Geraetepruefung')
 };
 
 function forgetPhoto(){
@@ -13637,7 +14207,7 @@ $('apTake').onclick=()=>{
 function present(now,hadLast,elapsed){
  if(check20){shown20();return}
  if(photo){
-  photo=false;last=accumulator=0;
+  photo=false;last=null;accumulator=0;
   const serial=photoSerial,done=blob=>{
    if(serial!==photoSerial||!dlg.open)return;
    $('apTake').disabled=false;
@@ -14066,11 +14636,18 @@ if(cpuOnly){
  const choose=$('apRenderer');choose.value='cpu';choose.disabled=true;updateMode()
 }
 
-function cap(dt){if(photo)return 0;let t=Math.min(dt,7*FIXED);dropped+=dt-t;return t}
+// Round absolute timestamps once per boundary. Same first step and catch-up cap as before.
+function cap(previous,now){
+ if(photo)return 0;
+ if(previous===null)return 1000000;
+ const us=Math.round(now*1000)-Math.round(previous*1000);
+ if(us>116666){dropped+=us/1000000-7*FIXED;return 7000000}
+ return us*60
+}
 function light(next){
  active9=next.program;
  if(!('apLight' in next)){next.apLight=gl.getUniformLocation(next.program,'uApOne');next.apDog=gl.getUniformLocation(next.program,'uApTwo')}
- if(next.apDog){let d=null,q=1600;for(const e of dogs23)if(!e.far){const m=(e.x-hero.x)**2+(e.z-hero.z)**2;if(m<q){q=m;d=e}}gl.uniform4f(next.apDog,d?.x??0,d?.z??0,d?.h??0,d?.air?.5:d?1:0)}
+ if(next.apDog){let d=null,q=1600;if(!check20)for(const e of dogs23)if(!e.far){const m=(e.x-hero.x)**2+(e.z-hero.z)**2;if(m<q){q=m;d=e}}gl.uniform4f(next.apDog,d?.x??0,d?.z??0,d?.h??0,d?.air?.5:d?1:0)}
  if(!('sight18' in next)){next.sight18=gl.getUniformLocation(next.program,'uSight');next.veil18=gl.getUniformLocation(next.program,'uVeil')}
  if(next.sight18){gl.uniform3f(next.sight18,veil18.x,veil18.y,veil18.z);gl.uniform2f(next.veil18,veil18.leaves,veil18.bark)}
  gl.uniform4f(next.apLight,hero.x,hero.z,hero.h,1-.8*clamp((hero.y-shade23(hero))/1.6,0,1))
