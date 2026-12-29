@@ -11,6 +11,14 @@ const GRIP24=11,LATE24=17;
 // they grow suspicious, seconds of peace afterwards.
 const modes25={wach:{burst:15,rush:7,warn:1,see:.82,grow:.8,calm:15},scharf:{burst:15.6,rush:7,warn:.6,see:1,grow:1,calm:9},sanft:{burst:8.7,rush:11,warn:1,see:.82,grow:.8,calm:15}};
 const mode25=()=>modes25[dogMode23]||modes25.wach;
+const headStart29=m=>m.warn*mode25().warn+extra26;
+function preview29(){
+ const on=Object.hasOwn(modes25,dogMode23);
+ $('vorlauf26').disabled=!on;
+ label('hilfe29',on?'Nächste Jagd · Nigin '+num25(headStart29(able25[0]),2)+' s · Digi Cat '+num25(headStart29(able25[1]),2)+' s.'+
+  (dogs23.some(d=>d.state==='jagt')?' Die laufende Jagd behält ihren Vorsprung.':''):
+  'Keine Jagd in diesem Modus. Die Auswahl bleibt erhalten.')
+}
 // Caught again and again, they ease off a little. Shaking one off takes that back.
 const burst25=()=>mode25().burst*(1-.04*mercy25);
 let past24=[],shove25=0,nine25=0;
@@ -45,7 +53,11 @@ function bark23(d,n=1,gain=1){
  d.bark=clock+.16;const q=Math.hypot(hero.x-d.x,hero.z-d.z),b=breeds23[d.breed],pan=Math.sin(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-yaw))*.8;
  for(let i=0;i<n;i++)woof23(i*.27,b.voice,gain*.34/(1+q/9),pan)
 }
-function set23(d,state,t=0){d.state=state;d.t=t;d.since=0;d.stuck=0;d.goal=null;d.plan=[]}
+// Capture once per pursuit. Changing animals cannot extend a running warning.
+let extra26=0;
+function set23(d,state,t=0){
+ d.warn26=state==='jagt'?headStart29(me25()):0;
+ d.hold=0;d.state=state;d.t=t;d.since=0;d.stuck=0;d.goal=null;d.plan=[]}
 const dogOk23=(x,z)=>valid(x,z,.22);
 // Without a reason a dog walks round bushes and tall grass. Inside one it may always leave.
 const shy23=(d,x,z)=>!hides23.some(t=>(t.kind==='busch'||!d.knows&&d.state!=='jagt')&&Math.abs(t.x-x)<3&&Math.abs(t.z-z)<3&&Math.hypot(t.x-x,t.z-z)<t.r+.45&&Math.hypot(t.x-d.x,t.z-d.z)>=Math.hypot(t.x-x,t.z-z));
@@ -124,8 +136,8 @@ function hunt23(d,q,dt){
  const m=mode25(),top=burst25(),low=Math.min(top,8.2);
  // Baffled by a great leap or pushed aside: it slides to a stop and looks.
  if(d.awe>0){d.awe-=dt;d.skid=d.speed>5;d.speed=Math.max(0,d.speed-26*dt);d.hold=0;const X=d.x+Math.sin(d.h)*d.speed*dt,Z=d.z-Math.cos(d.h)*d.speed*dt;if(d.speed>.4&&dogOk23(X,Z)){d.x=X;d.z=Z}else d.speed=0;return}
- if(t<me25().warn*m.warn&&q>2.4)face23to(d,hero.x,hero.z,dt);
- else trot23(d,to.x,to.z,t<m.rush?top:t<m.rush+3?lerp(top,low,(t-m.rush)/3):lerp(low,6,Math.min(1,(t-m.rush-3)/6)),dt);
+ if(t<d.warn26){d.hold=0;face23to(d,hero.x,hero.z,dt);return}
+ trot23(d,to.x,to.z,t<m.rush?top:t<m.rush+3?lerp(top,low,(t-m.rush)/3):lerp(low,6,Math.min(1,(t-m.rush-3)/6)),dt);
  if(d.stuck>1.4){set23(d,'bellt',3);return}
  // It has to get hold first: a heavy animal slips away from a short touch.
  if(q<1.5&&Math.abs(hero.y-d.y)<1&&!safe23()&&!held23s){d.hold=(d.hold||0)+dt;if(d.hold>=me25().grip)caught23(d)}else d.hold=Math.max(0,(d.hold||0)-2*dt)
@@ -141,7 +153,7 @@ function caught23(d){
   const s=Math.sign(wrap(Math.atan2(d.x-hero.x,hero.z-d.z)-hero.h))||1;d.slip={x:s*Math.cos(hero.h),z:s*Math.sin(hero.h),v:7};
   shove25=clock+15;d.speed=0;d.awe=1.6;bark23(d,1,.6);buzz23(35);puff24(d.x,d.y,d.z,10,.2,2);whoosh25(.6);tip('Rempler! '+b.name+' kugelt zur Seite.',1.8);return
  }
- let left=--hearts25[i];d.hot=false;mercy25=Math.min(3,mercy25+1);heal25=0;
+ let left=--hearts25[i];result27(d,'fang');mercy25=Math.min(3,mercy25+1);heal25[i]=0;
  if(left<1&&has25('neun')&&nine25<=clock){left=hearts25[i]=1;nine25=clock+90;tip('Neun Leben! '+b.name+' schleckt dich ab, das letzte Herz bleibt.',2.8)}
  else if(left>0)tip(b.name+' hat dich erwischt und schleckt dich ab! Noch '+(left>1?left+' Herzen.':'ein Herz.')+(left===1?' Ruhen und Verstecke heilen.':''),2.8);
  else{
@@ -151,11 +163,12 @@ function caught23(d){
  }
  held23s=me25().hold+(left>0?0:.9);hero.mx=hero.mz=0;hook25=null;stopWalk22();buzz23([30,50,30]);bark23(d,2,.7);
  for(let i=0;i<7;i++)hearts23.push({x:(hero.x+d.x)/2+.5*(dice23()-.5),y:hero.y+.7+.3*dice23(),z:(hero.z+d.z)/2+.5*(dice23()-.5),t:-.12*i,w:dice23()*6});
- for(const e of dogs23)if(e!==d&&e.state==='jagt'){e.hot=false;e.doubt=0;e.calm=9;set23(e,'heim')}
+ for(const e of dogs23)if(e!==d&&(e.hot||e.state==='jagt')){e.hot=false;e.knows=false;e.doubt=0;e.calm=9;set23(e,'heim')}
  set23(d,'froh',5);d.doubt=0;d.calm=mode25().calm+9;d.knows=false
 }
 function dogStep23(d,dt){
- const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';if(d.hot&&!d.far&&(d.state==='heim'||d.state==='streift'))shaken25(d);if(d.far){d.hot=false;
+ const q=Math.hypot(hero.x-d.x,hero.z-d.z);d.far=q>125||dogMode23==='keine';
+ if(d.far){
   if(d.state!=='streift'||Math.hypot(d.x-d.hx,d.z-d.hz)>30){const f=free23(d.hx,d.hz);d.x=f.x;d.z=f.z;d.y=floorAt(d.x,d.z);d.air=false;d.doubt=0;d.knows=false;set23(d,'streift',1)}
   return
  }
@@ -214,6 +227,11 @@ function dogStep23(d,dt){
  d.dig=dig&&d.nod<-.8;d.blink=(d.time*.31+d.breed*.37)%1>.965;
  if(was!==d.state&&d.state==='heim')d.wag=.6
 }
+// Settle after all movement. A catch cancels concurrent pursuits in either array order.
+function settle27(d){
+ if(d.hot&&dogMode23!=='keine'&&(d.far||d.state==='heim'||d.state==='streift'))shaken25(d);
+ if(d.far)d.hot=false
+}
 function dogs23tick(dt){
  past24.push({x:hero.x,z:hero.z});if(past24.length>LATE24)past24.shift();
  // Trail of the hero for a dog that has no straight way.
@@ -226,16 +244,29 @@ function dogs23tick(dt){
  if(hero.fell>5.5&&!hero.sneak)noise23=Math.max(noise23,1+13*m.land);hero.fell=0;
  if(call23>0){noise23=Math.max(noise23,42);call23=0;for(const d of dogs23)if(!d.far&&Math.hypot(hero.x-d.x,hero.z-d.z)<42&&d.calm<=0&&dogMode23!=='zahm'){d.doubt=Math.max(d.doubt,.62);d.last={x:hero.x,z:hero.z}}}
  for(const d of dogs23)dogStep23(d,dt);
+ for(const d of dogs23)settle27(d);
  for(const h of hearts23)h.t+=dt;hearts23=hearts23.filter(h=>h.t<1.7)
 }
 let call23=0;
 // The most pressing dog, for the display.
 function alarm23(){
- const nose=has25('nase');let best=null,rank=0,near=70;
+ const nose=has25('nase');let best=null,rank=0,near=Infinity;
  for(const d of dogs23){
-  if(d.far)continue;const r=d.state==='jagt'?5:d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:d.state==='freund'||d.state==='froh'?1.2:d.doubt>.08?1:nose&&Math.hypot(hero.x-d.x,hero.z-d.z)<near?.5:0;
-  if(r>rank&&(r!==1.2||Math.hypot(hero.x-d.x,hero.z-d.z)<12)){rank=r;best=d}else if(r===.5&&rank===.5)best=d;
-  if(r===.5)near=Math.hypot(hero.x-d.x,hero.z-d.z)
+  if(d.far)continue;
+  const q=Math.hypot(hero.x-d.x,hero.z-d.z);
+  const r=d.state==='jagt'?(d.since<d.warn26?4.5:5):d.state==='bellt'?4:d.state==='sucht'?3:d.state==='horcht'?2:
+   d.state==='freund'||d.state==='froh'?(q<12?1.2:0):d.doubt>.08?1:nose&&q<70?.5:0;
+  if(r>rank||(r>0&&r===rank&&q<near)){rank=r;near=q;best=d}
  }
  return best
+}
+function resetDogs26(){
+ for(const d of dogs23){
+  set23(d,'streift',.5);
+  d.far=dogMode23==='keine'||Math.hypot(hero.x-d.x,hero.z-d.z)>125;
+  d.calm=d.bark=0;d.yap=undefined;d.ende27=null;
+  d.doubt=d.speed=d.awe=d.way=d.check=d.lost=0;
+  d.knows=d.hot=d.sees=d.open=false;d.slip=d.last=null;
+ }
+ past24.length=crumbs23.length=0;call23=0;
 }

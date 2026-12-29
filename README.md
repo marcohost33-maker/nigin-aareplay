@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/nigin-aareplay/blob/main/NIGIN_Aareplay_R25.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R25 · Vorschau</p>
+<p align="center"><b><a href="NIGIN_Aareplay_R35.html">Offline-Spiel öffnen</a></b> &nbsp;·&nbsp; Version R35 · Lokale Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
@@ -49,7 +49,7 @@ Mit dem Gamepad bewegst du dich im Menü per Steuerkreuz oder linkem Stick. **A*
 
 Alle Tasten in dieser Tabelle ausser **P** und **Esc** kannst du unter *Uferpause → Steuerung → Tasten umbelegen* ändern. Ein Knopf stellt um auf Laufen mit den Pfeiltasten, einer stellt den Standard wieder her. Direkt darunter liegt *Gamepad umbelegen* für alle Knöpfe ausser Start, dort tauschst du auch Laufen und Blick, am Gamepad und bei den Steuerfeldern zugleich. Das Spiel speichert nichts im Browser: Die Belegung gilt bis zum Neuladen und steht im Spielstand, wenn du ihn unter *Uferpause → Spielstand* sicherst.
 
-Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone der beiden Steuerfelder ist, und probierst sie bei *Beide Daumen testen* aus. Ruckelt das Bild, verkleinert das Spiel die Auflösung von selbst und behält das nur bei, wenn die Bilder dadurch wirklich schneller kommen. Unter *Bild & Ton* kannst du Auflösung und Grafikmodus auch fest wählen. Welcher Modus auf deinem Gerät am schnellsten ist, misst dort *Gerät prüfen* in rund 25 Sekunden. Ohne WebGL oder mit sehr langsamer Grafik zeichnet das Spiel auf dem Prozessor; auf langsamen Geräten kann das ruckeln.
+Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone der beiden Steuerfelder ist, und probierst sie bei *Zwei oder drei Finger testen* aus. Ruckelt das Bild, verkleinert das Spiel die Auflösung von selbst und behält das nur bei, wenn die Bilder dadurch wirklich schneller kommen. Unter *Bild & Ton* kannst du Auflösung und Grafikmodus auch fest wählen. *Gerät prüfen* vergleicht drei feste Ansichten pro verfügbarem Grafikmodus. Dauer und Stichprobengrösse hängen vom Gerät ab. Ohne WebGL oder mit sehr langsamer Grafik zeichnet das Spiel auf dem Prozessor; auf langsamen Geräten kann das ruckeln.
 
 ## Talente
 
@@ -79,12 +79,108 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 | Digi Cat: Doppelsprung | Sprungkraft 10 | springt in der Luft nochmals |
 | Digi Cat: Neun Leben | Gesundheit 7 | verliert das letzte Herz höchstens alle 90 Sekunden |
 
+## Neu in R35
+
+In der Uferpause unter **Steuerung → Rechtes Blickfeld** kannst du **Steuerring nur bei Berührung** wählen. Das Auge markiert weiterhin das Blickfeld. Der ganze Bereich reagiert auch bei unsichtbarem Ring. Die Wahl gilt bis zum Neuladen.
+
+Digi Cat setzt bei einer engen Wende die nächste Pfote früher und begrenzt die Drehung für kurze Zeit. Eine zweite Standpfote muss bereits gesetzt sein, bevor die Drehhilfe die erste löst. Eine Hilfsfläche am Abgrund dient nur der Reichweite. Die Kollision der stehenden Sohle rechnet mit der tatsächlichen Oberfläche. Bleiben an einer Stufe mehr als 15 mm Abstand, darf die Beinkette einmal zusätzlich nachführen.
+
+Die Testfolgen 3923, 6401 und 7352 prüfen Übergabe, Stillstand auf einer Stufe und Steilhang. Für die vollständige Auswertung mit 530 Läufen pro Version siehe die lokale Prüfanleitung im R35-Paket.
+
+## Neu in R34
+
+**Umsehen.** Wähle unter Uferpause → Steuerung einen Blickschritt. Beim Berühren des rechten Feldes erscheint der geplante Winkel ausserhalb des Steuerfeldes. Ist weniger Platz bis zur oberen oder unteren Kameragrenze, zeigt die Vorschau den noch möglichen Schritt, gerundet auf 0,1°. Am Anschlag erscheint «Grenze». Zur Mitte ziehen verwirft die Drehung. Die Übung zeigt weiterhin die gewählte Schrittweite.
+
+**Digi Cat.** Wenn die Katze eine Stufe verlässt, bekommen die Pfoten über der oberen Kante mehr Luft. Bei einem kurzen Schritt nach dem Aufkommen bremst die Katze die Pfote bis zum unmittelbar folgenden Aufsetzen. Die Wende wird vor dem nächsten Aufsetzen bis zu 3,5 Takte im Voraus geschätzt. Das Drehmaximum bleibt bei 45°.
+
+**Prüfen.** Die Tests in r34.test.mjs prüfen die beiden Anschläge und die ersten beiden Takte an der Stufenkante. tests/diagnose33.mjs zeichnet drei Folgen ohne Quelltextumschreibung auf. Für R34 bei tools/bilanz33.py und tools/faelle33.py den Schalter `--r34` verwenden. Zusätzlich zur R33-Auswahl laufen beide Spiele mit `AARE_PROBE=blind`. Die Eingaben heissen oldblind.jsonl und newblind.jsonl. Das Prüfarchiv enthält eine Offline-Ansicht für alle 24 markierten Kontakte und drei Messfolgen.
+
+## Aus R33
+
+**Drehung vor dem Loslassen prüfen.** Öffne Uferpause → Steuerung → Umsehen und wähle 15°, 30° oder 45°. Am rechten Steuerfeld zeigen Pfeil und Gradzahl die geplante Richtung und Schrittweite an. Ziehe den Finger zurück, bis «Stopp» erscheint, um abzubrechen. In der Übung bleibt die Welt stehen. Die Blickhöhe bewegt sich in halben Schritten, bis sie ihre Grenze erreicht. Stufenlos bleibt die Vorgabe.
+
+Digi Cat richtet eine freie Pfote in eine begonnene Kurve aus. Bei der Landung bleibt diese Vorausdrehung aus. Am Steilhang kann sie das Bein weiter unter den Körper strecken. Beim Sprung über eine Kante korrigiert sie eine zu tiefe Pose einmal pro Berechnung. Die Laufbahn bleibt unabhängig von der grafischen Korrektur.
+
+### R33 lokal nachprüfen
+
+- Mit installierten Prüfabhängigkeiten führt `node --test tests/r33.test.mjs` die Hang-, Stufen- und Vorschauprüfung aus. Die Dateiauswahl folgt dem Prüfverzeichnis. `AARE_BROWSER=firefox` wählt Firefox.
+- `node tests/sohle33.mjs > new.jsonl` prüft die Grössen 4 und 10. `AARE_PROBE=neu AARE_STUFEN=4,7,10 node tests/sohle33.mjs > newextra.jsonl` prüft drei Grössen auf weiteren Strecken. Wiederhole beide mit `AARE_FILE=/pfad/zur/Archivkopie.html` und schreibe old.jsonl und oldextra.jsonl. Alle vier Dateien gehören zusammen. Verwende dieselbe Browserfassung. `python3 -B tools/bilanz33.py .` liefert die Bilanz.
+- `AARE_BROWSER=chromium node tests/webgl33.mjs` vergleicht die Positionen und Normalen des Katzenmodells mit dem ausgelesenen Shader in einem separaten WebGL-2-Durchlauf. Dieser Test braucht WebGL 1 und 2. Die Messung fehlt bewusst im Spielbetrieb.
+
+## Aus R32
+
+**Uferpause → Steuerung → Umsehen.** Stufenlos bleibt voreingestellt. Wähle 15°, 30° oder 45° für eine Drehung mit einem einzigen Tipp. Die Blickhöhe ändert sich um den halben Winkel. Tippe auf den äusseren Ring des Blicksticks und lasse los. Zur Mitte ziehen bricht ab. Blicktasten wirken beim ersten Drücken. Am Gamepad für den nächsten Schritt neutral stellen. Die Maus bleibt beim Ziehen stufenlos. Die Schrittweite gilt bis zum Neuladen der Datei.
+
+Digi Cats Pfoten halten beim Wenden länger ihre Ausrichtung am Boden. Beim Abheben lösen sie sich wieder. Die 391 Sohlenpunkte folgen dem Pfotengelenk. Der Übergang zum Unterschenkel ist weich. Die Schrittplanung und die Steuerung der Laufrichtung bleiben gleich.
+
+Für den Vergleich mit R31 misst `node tests/sohle32.mjs` dieselben Netzpunkte in zwei aufeinanderfolgenden Takten. `AARE_PROBE=extra` aktiviert die zweite Serie. `tools/bilanz32.py` prüft, ob Bahnen und Kontaktpaare zusammenpassen. Das Prüfprogramm ist für die Standardgrösse der Katze ausgelegt. Die Erfassung läuft ausschliesslich im Test.
+
+## Neu in R31
+
+In der Uferpause unter **Bild & Ton** wählst du den Prüfumfang. Für einen kurzen Vergleich genügt ein Grafikmodus mit den drei Ansichten Kiesweg, Atelierhaus und Weitblick. Die Geräteprüfung setzt die Sprintkamera und die Winduhr vorübergehend zurück und blendet Tiere der Umgebung, ihre Schatten und Wegmarken aus. Nach dem Test gelten die bisherigen Einstellungen wieder. Nutze für beide Durchgänge dieselbe Figur, Grösse, Ansichtskonfiguration und Testdauer. Die neue Vergleichsdatei erfasst auch Prüfumfang und Tiergrösse. Die Messwerte gelten nur für diese Prüfszene.
+
+Bei Digi Cat begrenzt das Spiel auch extreme Pfotenziele auf die Reichweite der beiden Beinsegmente. Die Testserie liest die endgültigen Gelenkpositionen nach allen Korrekturen aus. Sie erfasst den Versatz zwischen zwei Standphasen-Schritten separat.
+
+```sh
+node tests/serie31.mjs > gelenke.jsonl
+node tests/gegenprobe.mjs R31:
+```
+
+## Neu in R30
+
+**Dritter Finger.** Unter *Uferpause → Steuerung → Zwei oder drei Finger testen* beide Sticks auf mindestens 50 % ziehen. Für einen Zweifingertest beide loslassen. Für drei Finger zusätzlich das mittlere Feld berühren und erst dann alle Finger in beliebiger Reihenfolge lösen. Die Uhr im Spiel steht dabei still. Wird eine Berührung unterbrochen, den Test von vorn beginnen.
+
+**Zwei Durchläufe vergleichen.** Unter *Bild & Ton → Gerät prüfen* mit fester Auflösung einmal messen. Nach dem Spielen mit demselben Tier, Licht, Wind und derselben Fenstergrösse wiederholen. Eine positive Prozentzahl bedeutet eine längere Zeit. Wechselnde Auflösungen und Grafikmodi verhindern den Vergleich. Bei Abbruch bleibt der erste vollständige Durchlauf erhalten. *Als Basis nehmen* ersetzt ihn. *Vergleich löschen* entfernt den Vergleich und den Ergebnistext aus dem Spiel. Bereits heruntergeladene Dateien bleiben erhalten.
+
+**Rohdaten.** *JSON sichern* exportiert den ersten und gegebenenfalls den letzten vollständigen Lauf samt Einstellungen und Rohzeiten. Mit `python3 -B tools/vergleich30.py DATEI.json` nachrechnen. P50 und P95 verwenden den aufgerundeten Rang, bei gerader Anzahl für P50 also den unteren der beiden mittleren Werte. Bei weniger als 20 Werten ist P95 das Maximum. WebGL wartet bei dieser Diagnose auf das Zurücklesen eines Pixels. Die Werte enthalten diesen Aufwand. Der reguläre Messlauf unter *Bildzeiten messen* erfasst dagegen die Abstände zwischen Bildern beim Spielen.
+
+## Neu in R29
+
+**Wie viel Zeit bleibt vor einer Jagd?** Unter Uferpause → Bild & Ton stehen die Zeiten von Nigin und Digi Cat für den nächsten Jagdstart. Die Werte hängen von der Reaktion des Tiers, vom Hundemodus und von deiner Auswahl ab. Bei zahmen oder abgeschalteten Hunden bleibt der gewählte Zusatz erhalten und der Regler ist inaktiv. Ein laufender Warnbalken behält seine ursprüngliche Dauer.
+
+**Steuerung.** Beim Öffnen des Menüs erst den Stick und gehaltene Tasten loslassen. Ein abgebrochener Mauszug ohne linke Taste beendet die Bewegung am Steuerfeld.
+
+**Messlauf.** Der Bericht nennt die Zahl der Abstände über 34 und über 50 ms. Zusätzlich steht dort, wie viel der gesamten Messzeit auf Abstände über 50 ms entfällt. Im Beispiel mit zehn Abständen zu je 10 ms und einem zu 100 ms betrifft das einen von elf Abständen, aber die Hälfte der Zeit. Wenig belegte Minuten werden bei abgeschlossenen Läufen markiert. Ein Lauf an der Grenze von 200’000 Werten kann ein Teillauf sein.
+
+**Nachweis.** Das Prüfprogramm in tools/zeiten28.py liest beide Versionen. Für R29 kontrolliert es zusätzlich die Klasse des Abschlusses und die zeitliche Gewichtung. Die Beispiele im R29-Prüfpaket verwenden synthetische Zeitreihen.
+
+## Neu in R28
+
+**Die Spieluhr** rechnet mit ganzzahligen Zeitanteilen. Bei 60 Simulationsschritten pro Sekunde bleibt der Rest bis zum nächsten Bild erhalten. Auch bei einem langen Aussetzer holt das Spiel pro Bild höchstens sieben Schritte nach. Beim ersten Bild und nach einer Pause bleibt es beim bisherigen Startschritt.
+
+**Bei einem Gamepad-Wechsel** enden die vom Gerät ausgelösten Lauf- und Sprintbefehle, ein vorgemerkter Sprung und die automatische Wegführung. Drücke nach dem Verbinden erst wieder eine Taste, wenn alle Sticks und Knöpfe in Ruhe sind. Ein von der Tastatur gestarteter Dauerlauf bleibt bei der Trennung aktiv. Eine offene Knopfzuweisung wird abgebrochen. Eine Pause beendet auch den eingerasteten Sprint.
+
+**Auf dem Steuerfeld** funktionieren Ziehen und Loslassen auch in Browsern, die beim Ziehen nur Mausereignisse liefern. Verliert der Browser den Kontakt, soll der Lauf nicht einrasten. Für den Rand und die kurze Vibration beim Sprint gelten zwei Schaltgrenzen, damit ein zitternder Finger die Rückmeldung nicht fortwährend auslöst. Die Geschwindigkeitskurve ist unverändert.
+
+**Uferpause → Bild & Ton → Bildzeiten messen** zeigt zwei Anteile. Oben siehst du alle Abstände über 50 ms seit Messbeginn, darunter dieselbe Kennzahl für die letzten bis zu 3 600 Abstände. Eine lange ruhige Phase kann einen älteren Aussetzer aus dem unteren Fenster verdrängen. Die Gesamtzahl, der längste Abstand und die längste Serie bleiben oben erhalten. Beim manuellen Lauf zeigt «Lauf sichern» die Zusammenfassung. Unter «Alle Intervalle prüfen» bekommst du die Prüfdatei.
+
+- Die Messung verwendet die Abstände zwischen den Animationsaufrufen in der sichtbaren, fokussierten Ansicht. Die erste Anzeige nach der Pause hat keinen Vorgänger. Ein Abstand über 50 ms sagt noch nichts über die genaue Ursache aus.
+- `session28` beschreibt die gesamte laufende Messung. Die sieben Klassen reichen einschliesslich bis 1000/60, 20, 1000/30, 50, 100 und 250 Millisekunden. Die letzte Klasse ist nach oben offen. Bei genau 50 ms bleibt der Zähler für mehr als 50 ms unverändert. Für Median und Perzentile im normalen Export gilt weiterhin das jüngste Fenster. Im manuellen Messlauf enthält `trial.all` die exakten Kennzahlen für den Lauf.
+- Eine externe Prüfung ist mit `python3 -B tools/zeiten28.py --nur-vollstaendig DATEI.json` lokal möglich. Nur die Prüfdatei mit `fullIntervalsMs` enthält alle Werte. Unterbrechungen werden ohne den Schalter als prüfbare Teilläufe ausgewiesen. Ein vollständiger 60-Sekunden-Lauf mit künstlichen Testwerten belegt die Rechnung. Er ist keine Leistungsmessung eines Telefons.
+
+## Neu in R27
+
+Unter **Uferpause → Talente** kannst du zwischen Nigin und Digi Cat umschalten. Die Fluchtbilanz zeigt dir für das ausgewählte Tier, wie viele Hunde es abgehängt hat und wie oft es erwischt wurde. Du siehst, welcher Hund zuletzt aufgegeben, den Anschluss verloren oder dich erwischt hat.
+
+- Eine Begegnung zählt für das Tier, das beim Ausgang der Jagd aktiv war. Zwei abgehängte Hunde zählen einzeln. Fängt dich im selben Spielschritt ein Hund, enden die übrigen laufenden Jagden ohne Bonus. Ein Rempler ist kein Fang. «Neun Leben» rettet ein Herz, der Fang zählt trotzdem.
+- Abgehängte Hunde bringen wie bisher bei 1, 3, 6, 10 und 15 gemeinsamen Erfolgen je einen Talentpunkt für beide Tiere. Die kleine Zahl am Menü zeigt den neuen Stand sofort. Der gemeinsame Fortschritt reist in der Speicherdatei mit. Die persönliche Bilanz beginnt beim Laden oder Neustart wieder bei null.
+- Der Richtungspfeil zeigt zuerst auf einen Hund, der schon fangen kann. Ein anderer Hund, der noch wartet, kann die rote Warnung nicht verdecken.
+- Zwei Messwege sind getrennt. Für neue Vergleiche dient `node tests/paare27.mjs > paare.jsonl`, danach `node tests/bilanz27.mjs paare.jsonl` und `node tests/nachlauf27.mjs paare.jsonl`. Die letzte Prüfung verlängert nur die offenen Versuche. `vergleich26.mjs` reproduziert die frühere Messweise und dient dem historischen Vergleich. Bei der isolierten Messung von `messen.mjs flucht` ist `davonDistanz` bereits in `sicher` enthalten. In historischen Ergebnissen ist es eine Teilmenge von `offen`.
+
+## Neu in R26
+
+- Unter **Uferpause → Bild & Ton → Vorsprung** kannst du für die nächste Jagd zusätzlich eine halbe oder eine ganze Sekunde wählen. Normal bleibt voreingestellt. Deine Auswahl gilt bis zum Neuladen.
+- Der Pfeil zeigt zum Hund. Bei gleich dringenden Warnungen hat der nähere Hund Vorrang. Solange der goldene Balken sichtbar ist, kann dieser Hund dich auch im direkten Kontakt noch nicht fangen.
+- Loslaufen und sprinten. **Haken!** oder **Satz!** meldet ein günstiges Zeitfenster. Drücke die goldene Taste, am PC standardmässig **E**. Der Hinweis erscheint nur bei verfügbarer Aktion. Du steuerst die Bewegung selbst.
+- Beide Tiere behalten ihre eigene Erholungszeit beim Wechsel. Auch eine Flucht über die Aktivitätsgrenze des Hundes zählt einmal. Ein Menüwechsel gibt keine Gutschrift.
+- Alle Einstellungen und der Ton bleiben lokal. R26 behält das bisherige Spielstandformat.
+
 ## Hunde, Verstecke, Schmetterlinge
 
 - **Tempo:** Gehen 4 m/s, im Sprint rennt Nigin 13 und Digi Cat 12 m/s. Bis zum goldenen Ring des Steuerfelds gehst du, darüber wird es immer schneller, das Höchste liegt ganz aussen.
 - **Hinauf:** Beide Tiere springen auf Strohballen, Felsen, Holzstapel, Kisten, Tische, Mauern und Stämme und ziehen sich an Kanten hoch. Im Sprint nehmen sie niedrige Hindernisse von selbst. Lässt du oben los, finden sie Halt.
 - **Bäume:** Digi Cat klettert mit **E** oder hält sich im Sprung und im Sprint selbst am Stamm fest. *Vor* und *Zurück* klettern, die Seiten führen um den Stamm, *Sprung* stösst sich ab. Nigin hat keine Kletterkrallen und braucht Schwung: Ab etwa vier Metern Anlauf im Sprint rennt der Fuchs den Stamm hinauf, mit weniger stösst er sich wieder ab. Oben trägt beide ein Ast. Hinunter klettert Digi Cat, Nigin springt.
-- **Hunde:** Sie sehen, was vor ihnen liegt, und hören schnelle Schritte und den Ruf. Erst werden sie aufmerksam, dann suchen oder jagen sie. Vor der Jagd starren sie dich knapp eine Sekunde an, dann sind sie rund sieben Sekunden lang schneller als du. Einfach davonrennen reicht Nigin meistens, Digi Cat selten. Im Busch, auf Ballen, Fels oder Baum bist du sicher. Hohes Gras hilft nur, wenn dich keiner hineingehen sah.
+- **Hunde:** Sie sehen, was vor ihnen liegt, und hören schnelle Schritte und den Ruf. Erst werden sie aufmerksam, dann suchen oder jagen sie. Vor der Jagd warten sie abhängig von Talent, Hundestufe und gewähltem Vorsprung kurz ab, dann sind sie rund sieben Sekunden lang schneller als du. Einfach davonrennen reicht Nigin meistens, Digi Cat selten. Im Busch, auf Ballen, Fels oder Baum bist du sicher. Hohes Gras hilft nur, wenn dich keiner hineingehen sah.
 - **Haken und Riesensatz:** Im vollen Lauf kann ein Hund nur weite Bögen rennen. Drück im Sprint auf den goldenen Knopf, wenn er dicht hinter dir ist. Du kannst auch selbst scharf abbiegen, sobald er auf fünf bis sechs Meter heran ist: Er schiesst vorbei und muss bremsen.
 - **Herzen:** Jeder Fang kostet ein Herz, mehr passiert nicht. Ruhen und Verstecke heilen dreimal so schnell. Erst beim letzten Herz entwischen bis zu drei Falter, dann sind alle Herzen wieder voll. Nach jedem Fang rennen die Hunde 4 % langsamer, höchstens 12 %; hängst du einen ab, wieder schneller.
 - **Schmetterlinge:** Heisst der Sprungknopf *Haschen*, ist ein Falter in Reichweite. Gefangene fliegen mit, bis du sie in ein Versteck oder nach oben bringst; dann stehen sie im *Falterbuch* (sechs Arten, *Uferpause → Spielstand*).
@@ -100,12 +196,12 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 - **Kamera:** drei Geschwindigkeiten, senkrechte Achse umkehrbar. Bei reduzierter Bewegung bleibt das Blickfeld im Sprint gleich.
 - **Ohne Zeitdruck:** Hunde lassen sich verlangsamen, zähmen oder abstellen, die Vibration ist abschaltbar.
 - **Ohne Dauerdruck und mit einer Hand:** Laufen und Sprinten gehen mit einzelnen Drücken, an Tastatur, Gamepad und Steuerfeld. Beim Weiterlaufen lenkt ein einziger Daumen, und die Steuerfelder lassen sich tauschen.
-- **Noch nicht:** Umsehen braucht weiterhin eine gehaltene Taste, einen Stick oder einen Finger.
+- **Umsehen mit einem Tipp** lässt sich unter Steuerung einschalten. Gedrückthalten ist dann für die Blickrichtung nicht erforderlich.
 
 ## Was es ist und was (noch) nicht
 
 - Die Landschaft ist an die Aare angelehnt, aber frei modelliert. Es sind keine Geodaten, Fotos oder fremden Bilder eingebaut.
-- **Keine Gerätetests:** R25 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt; die automatische Auflösung ist an nachgebildeten Geräten erprobt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
+- **Keine Gerätetests auf echter Hardware.** R34 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt; die automatische Auflösung ist an nachgebildeten Geräten erprobt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
 - **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. Im Sprint galoppieren beide Tiere: Zusammen mit Gehen und Wenden berührt in 5 bis 10 % der Bilder keine Pfote den Boden (R22: 2 bis 7 %).
 - **Hang:** Der Rumpf neigt sich in Laufrichtung zu drei Vierteln (am Steilhang fast ganz) und quer dazu zur Hälfte mit, den Rest gleichen die Beine aus. Ab etwa 17° ducken sich beide Tiere etwas. Die Pfoten legen sich an den Boden, bei Digi Cat bleibt am Steilhang ein Winkel von rund 10°. Beim Stehenbleiben hängt dort vereinzelt eine Pfote bis 3 cm über dem Boden (Nigin: in 1 von 1000 Fällen, wie in R24), und eine tragende Katzenpfote rückt in 15 von 1000 Takten um 10 bis 13 mm (R24: in 5 von 1000), weil Digi Cat schneller rennt. An einer senkrechten Stufe kann eine Sohle seitlich hineinragen.
 - **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Das gilt auch für Hecken und Blumen am Atelierhaus. Über Gelände, Ballen, Felsen und Holz steigt die Kamera hinweg. Dicht an Häusern verdecken Hausteile das Tier noch selten: in 2 von 12 000 zufälligen Lagen zu mehr als der Hälfte.
@@ -123,7 +219,7 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-55513f7be9ec1b7e0280b45f3999c2f95b84da6ead70cba883c41133c67fe0e6  NIGIN_Aareplay_R25.html
+ff22ab245329e31f990753ec2686c25f88d547e9c39d46aff02b3d0f6a6f9fe0  NIGIN_Aareplay_R35.html
 ```
 
 ## Bauen und prüfen
@@ -134,8 +230,15 @@ Die Spieldatei entsteht aus den Quellen in `quelle/`. Der Bau braucht nur Python
 python quelle/build.py --pruefen          # Neubau ist Byte für Byte gleich, schreibt nichts
 node tools/pruefen.mjs                    # Content-Security-Policy, Prüfsumme und die Angaben in dieser Datei
 node --test "tests/module/test_*.mjs"     # Rechenmodule, ohne Browser
-node --test tests/browser.test.mjs        # Spieldatei im Browser (braucht die Pakete playwright und axe-core)
-node tests/gegenprobe.mjs                 # baut Fehler ein und prüft, ob die Browsertests sie finden
+node --test --test-concurrency=1 tests/browser.test.mjs tests/r28.test.mjs tests/r29.test.mjs tests/r30.test.mjs tests/r31.test.mjs tests/r32.test.mjs  # Browser mit Playwright und axe-core
+node tests/vergleich26.mjs                # zwei Startfolgen mit 96 Begegnungen pro Reihe
+node tests/sicht26.mjs messbilder          # fünf Ansichten, Ausgabeordner lokal
+node tests/gegenprobe.mjs                 # 99 vorbereitete Fälle
+node tests/gegenprobe.mjs R28:            # sechs Fälle aus R28
+node tests/gegenprobe.mjs R29:            # vier Fälle aus R29
+node tests/gegenprobe.mjs R30:            # drei Fälle aus R30
+node tests/mehrfinger30.mjs              # Chromium mit simulierten Berührungen
+AARE_LISTE=1 node tests/gegenprobe.mjs    # nur Einbaustellen und Auswahl prüfen
 ```
 
 - Nach einer Änderung in `quelle/` schreibt `python quelle/build.py` die Spieldatei samt Policy neu, danach erneuert `node tools/pruefen.mjs schreiben` die Prüfsumme, auch hier und auf der Startseite. Der Stand (`R24`) steht nur in `quelle/build.py`; ändert er sich, gibt man der Spieldatei zuerst den neuen Namen.
@@ -163,6 +266,8 @@ Je zehn Minuten auf nachgebildeten Telefonen mit 60 Bildern pro Sekunde, beide F
 Der Preis steht in der vierten Spalte: Wo die Grafik bremst, wird das Bild unschärfer als in R21, dafür flüssiger. Wer lieber scharf spielt, wählt die Auflösung unter *Bild & Ton* fest.
 
 ### Flucht vor den Hunden
+
+**Einordnung ab R26.** Die folgende historische Tabelle rechnete auch jede am Ende des Beobachtungsfensters unentschiedene Jagd zu den Fluchten. Für die erste Folge bestätigt R25 bei Digi Cat 19 Rückzüge der Hunde, 65 Fänge und 3 Jagden ohne beobachteten Ausgang. Für Nigin sind es 62, 19 und 8. Neue Läufe weisen diese Fälle getrennt aus. Das Messprogramm beobachtet die Rückkehr des betreffenden Hundes (Zustand `heim`) und seinen Fangerfolg (`froh`). Es misst keine menschliche Spielstärke.
 
 Ein einfacher Spieler, von einem Programm gesteuert, trifft je 96-mal auf einen Hund, der ihn aus 9 bis 18 m sieht. Er reagiert langsam: Erst eine ganze Sekunde nach dem Beginn der Jagd läuft er los, dann ändert er seinen Plan nicht mehr (`node tests/messen.mjs flucht busch 1 wach fuchs`; beide Fassungen mit denselben Begegnungen, die Hunde auf *Wachsam*, keine Punkte verteilt). Der Rest auf 96 wurde gar nicht erst gejagt.
 

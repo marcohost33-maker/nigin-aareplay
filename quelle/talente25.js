@@ -3,7 +3,7 @@
 // The menu shows the very numbers the movement works with: one function gives both.
 const names25=['Stärke','Gewicht','Grösse','Antritt','Geschwindigkeit','Agilität','Reaktion','Sprungkraft','Gesundheit','Balance'];
 const base25=[[6,6,6,4,7,4,4,4,6,3],[3,3,4,7,4,7,5,7,3,7]],TOP25=10,GIFT25=5;
-let add25=[names25.map(()=>0),names25.map(()=>0)],flights25=0,hearts25=[4,3],heal25=0,mercy25=0;
+let add25=[names25.map(()=>0),names25.map(()=>0)],flights25=0,hearts25=[4,3],heal25=[0,0],mercy25=0;
 const FLEE25=[1,3,6,10,15],FLY25=[10,25,50];
 const level25=(i,k)=>base25[i][k]+add25[i][k];
 // What a set of levels means in metres, seconds and hearts. i = 0 fox, 1 cat.
@@ -33,7 +33,7 @@ const perks25=[[
  {id:'satz',name:'Riesensatz',text:()=>'Im Sprint '+press24('e','Satz')+' drücken: Digi Cat springt rund 14 Meter weit. Hunde bleiben kurz stehen und staunen.'},
  {id:'samt',name:'Samtpfoten',k:9,at:10,text:()=>'Laufen macht kein Geräusch, der Sprint nur halb so viel. Schmetterlinge fliehen später.'},
  {id:'doppel',name:'Doppelsprung',k:7,at:10,text:()=>'In der Luft nochmals springen.'},
- {id:'neun',name:'Neun Leben',k:8,at:7,text:()=>'Das letzte Herz geht höchstens alle 90 Sekunden verloren.'}
+ {id:'neun',name:'Neun Leben',k:8,at:7,text:()=>'Rettet dein letztes Herz einmal in 90 Sekunden.'}
 ]];
 const has25=id=>{const i=+isCat,p=perks25[i].find(p=>p.id===id);return !!p&&(p.k===undefined||level25(i,p.k)>=p.at)};
 // Points: a gift to begin with, then marks, log leaps, every new kind of butterfly, many butterflies and dogs left behind.
@@ -49,9 +49,24 @@ function apply25(){
  if(size!==[FOX19.sc,GAIT18.sc].join())hero.paws=null;
  badge25()
 }
+// One terminal event per dog. Only the shared escape count belongs in the save.
+const empty27=()=>({heim:0,distanz:0,fang:0,last:null});
+const runs27=[empty27(),empty27()];
+function result27(d,art){
+ const i=+isCat,r=runs27[i];
+ r[art]++;r.last=d.ende27=Object.freeze({art,tier:i,hund:d.breed,zeit:clock});
+ d.hot=false
+}
+function showRuns27(i){
+ const r=runs27[i],e=r.last;
+ label('bilanz27',animal25[i]+' · '+(r.heim+r.distanz)+' abgehängt · '+r.fang+' Mal erwischt');
+ label('ende27',e?breeds23[e.hund].name+({heim:' hat aufgegeben.',distanz:' hat den Anschluss verloren.',fang:' hat dich erwischt.'})[e.art]:'Noch keine Jagd beendet.')
+}
 function set25(talents,flights){
+ runs27[0]=empty27();runs27[1]=empty27();
+ for(const d of dogs23)d.ende27=null;
  add25=talents?talents.map(l=>[...l]):[names25.map(()=>0),names25.map(()=>0)];flights25=flights||0;able25=[0,1].map(i=>body25(i,names25.map((_,k)=>level25(i,k))));
- able25.forEach((a,i)=>{hearts25[i]=a.hearts});heal25=mercy25=0;rest25.fill(0);known25=earned25();news25=false;apply25()
+ able25.forEach((a,i)=>{hearts25[i]=a.hearts});heal25.fill(0);mercy25=shove25=nine25=0;rest25.fill(0);known25=earned25();news25=false;apply25()
 }
 function badge25(){
  const n=Math.max(free25(0),free25(1)),b=$('punkte25');label('punkte25',String(n));b.hidden=n<1;
@@ -100,16 +115,19 @@ function talentTick25(dt){
  surge25=hero.air?Math.max(0,surge25-dt):0;if(!hero.air)twice25=false;
  const i=+isCat,m=me25();
  if(hearts25[i]<m.hearts){
-  const hunted=dogs23.some(d=>!d.far&&d.state==='jagt');heal25+=hunted?0:dt*(hero.rest||cover23?3:1);
-  if(heal25>=m.heal){heal25=0;hearts25[i]++}
- }else heal25=0;
+  const hunted=dogs23.some(d=>!d.far&&d.state==='jagt');heal25[i]+=hunted?0:dt*(hero.rest||cover23?3:1);
+  if(heal25[i]>=m.heal){heal25[i]=0;hearts25[i]++}
+ }else heal25[i]=0;
+}
+function rewards27(){
+ const i=+isCat;
  const all=earned25();if(all>known25){known25=all;news25=true;badge25()}
  if(news25&&clock>msg+.3){news25=false;tip('Neuer Talentpunkt für beide Tiere! Verteile ihn im Menü unter «Talente».',3.2);chime23(3)}
  else if(!told25&&clock>14&&clock>msg+1&&!following&&!alarm23()){told25=true;if(free25(i)>0)tip('Du hast '+free25(i)+' Talentpunkte. Verteile sie im Menü unter «Talente».',3.4)}
 }
 // A dog gave up: that counts.
 function shaken25(d){
- d.hot=false;flights25++;mercy25=Math.max(0,mercy25-1);tip(breeds23[d.breed].name+' abgehängt! '+(flights25===1?'Dein erster Hund.':'Schon '+flights25+' Hunde.'),2)
+ result27(d,d.far?'distanz':'heim');flights25++;mercy25=Math.max(0,mercy25-1);tip(breeds23[d.breed].name+' abgehängt! '+(flights25===1?'Dein erster Hund.':'Schon '+flights25+' Hunde.'),2)
 }
 
 // The menu page. It is built once and then only updated, so that the focus stays on the button just pressed.
@@ -121,7 +139,7 @@ const works25=[
  (m,i)=>'in '+num25((m.top-JOG23)/m.start,2)+' s im vollen Sprint',
  (m,i)=>'sprintet '+num25(3.6*m.top)+' km/h',
  (m,i)=>'engste Kurve im Sprint '+num25(m.top*m.top/m.steer)+' m Radius, '+(i?'Satz':'Haken')+' alle '+num25(m.wait)+' s',
- (m,i)=>num25(m.warn,2)+' s Vorsprung vor Hunden, hascht ab '+num25(m.spot)+' m',
+ (m,i)=>(Object.hasOwn(modes25,dogMode23)?num25(headStart29(m),2)+' s Vorsprung bei Jagd, ':'Keine Jagd, ')+'hascht ab '+num25(m.spot)+' m',
  (m,i)=>'springt aus dem Stand '+num25(m.jump*(m.jump/UP23-1/60)/2,2)+' m hoch',
  (m,i)=>m.hearts+' Herzen, eines heilt in '+num25(m.heal,0)+' s',
  (m,i)=>'behält in Kurven '+cent25(m.keep)+' des Tempos, harte Landung bremst bis '+cent25(m.land)
@@ -144,6 +162,8 @@ for(let k=0;k<10;k++){
 }
 const left25=i=>{const n=free25(i);return n===1?'Noch 1 Punkt frei.':n?'Noch '+n+' Punkte frei.':'Alle Punkte verteilt.'};
 function showTalents25(i=+isCat){
+ preview29();
+ showRuns27(i);
  shown25=i;const o=1-i,m=body25(i,names25.map((_,k)=>level25(i,k)));
  [0,1].forEach(n=>{$('tier25'+n).setAttribute('aria-pressed',n===i)});
  label('talentFrei25',left25(i));label('talentArt25',i?'Leicht, wendig, sprungstark. Setzt über alles hinweg.':'Schnell, stark, kräftig gebaut. Rennt schneller als Digi Cat.');

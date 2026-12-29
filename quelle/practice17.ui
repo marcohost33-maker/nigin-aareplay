@@ -1,9 +1,15 @@
 <div id="tune17">
+<label for="blick32">Umsehen</label>
+<select id="blick32" autocomplete="off" aria-describedby="hilfe32"><option value="0" selected>Stufenlos</option><option value="15">Fein · 15° pro Tipp</option><option value="30">Mittel · 30° pro Tipp</option><option value="45">Weit · 45° pro Tipp</option></select>
+<p id="hilfe32" role="status">Halte eine Blicktaste oder lenke den Kamera-Stick aus. Mit Schritten genügt ein kurzes Antippen.</p>
+<label for="ring35">Rechtes Blickfeld</label>
+<select id="ring35" autocomplete="off" aria-describedby="ringHelp35"><option value="always" selected>Steuerring immer sichtbar</option><option value="touch">Steuerring nur bei Berührung</option></select>
+<p id="ringHelp35">Das kleine Auge markiert die Mitte. Die ganze Fläche bleibt bedienbar. Die Auswahl gilt bis zum Neuladen.</p>
 <label for="dead17">Ruhezone beider Sticks</label>
 <select id="dead17" autocomplete="off"><option value="8">Fein · 8 %</option><option value="0" selected>Standard · 13,5 / 14 %</option><option value="22">Ruhig · 22 %</option></select>
 <p>Eine grössere Ruhezone fängt kleine Bewegungen in der Mitte ab. Das Spiel speichert diese Wahl nicht.</p>
-<details id="practice17"><summary>Beide Daumen testen</summary>
-<p>Ziehe beide Punkte gleichzeitig nach aussen, bis beide Werte 50 % erreichen. Lass dann los. Das Spiel bleibt pausiert.</p>
-<div class="pads17"><div><div class="knob17" id="left17"><i></i></div>Gehen <span id="walk17">0 %</span></div><div><div class="knob17" id="right17"><i></i></div>Blick <span id="look17">0 %</span></div>
+<details id="practice17"><summary>Zwei oder drei Finger testen</summary>
+<p>Ziehe beide Punkte auf mindestens 50 %. Für den Dreifingertest berührst du jetzt zusätzlich das mittlere Feld. Lass alle Finger los. Bei Blickschritten zeigt das rechte Feld Richtung und Winkel vor dem Loslassen. Zur Mitte ziehen bricht ab. Das Spiel bleibt pausiert.</p>
+<div class="pads17"><div><div class="knob17" id="left17"><i></i></div>Gehen <span id="walk17">0 %</span></div><div id="third30" role="img" aria-label="Optionales Testfeld für den dritten Finger"><span>3</span><small>Antippen</small></div><div><div class="knob17" id="right17"><i></i></div>Blick <span id="look17">0 %</span></div>
 <p role="status" id="status17">Bereit für zwei Finger</p></div>
 </details></div>

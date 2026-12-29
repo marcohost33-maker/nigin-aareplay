@@ -17,3 +17,11 @@
 #buch23 li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;color:#c7dcd5;overflow-wrap:anywhere}
 #buch23 li.yes{border-left-color:var(--falter);color:#f4fff9}
 .readable #lage23{flex-wrap:wrap}
+
+#wach23[data-mood=start]{position:relative;background:#442e16f5;color:#fff7df;border-color:#ffd082;overflow:hidden}
+#wach23[data-mood=start]::after{content:"";position:absolute;inset:auto 0 0;height:3px;width:var(--zeit26);background:#ffd15d}
+#ability.schnell25.jetzt26{outline:3px solid #fff8cf;outline-offset:3px;box-shadow:0 0 0 8px #60361ee6}
+@media(max-width:400px),(max-height:340px){
+ #lage23:has(#wach23:not([hidden])[data-mood=start],#wach23:not([hidden])[data-mood=rot]) #beute23{display:none}
+}
+@media(max-width:460px){#lage23{gap:4px;flex-wrap:wrap}#herz25{gap:2px;padding:3px 6px}#beute23,#wach23{font-size:.75rem;gap:3px;padding:3px 7px}}

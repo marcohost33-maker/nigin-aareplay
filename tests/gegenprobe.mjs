@@ -2,6 +2,8 @@
 //   node tests/gegenprobe.mjs [Suchwort]     alle Fehler oder nur die mit passendem Namen
 // Bestanden heisst: genau dieser Test wird rot, und zwar durch eine Zusicherung. Absturz, Zeitgrenze oder ein Test, der gar
 // nicht lief, zaehlen nicht. AARE_PARALLEL setzt, wie viele nebeneinander laufen (Vorgabe: halb so viele wie Kerne).
+import {wertung} from './wertung28.mjs';
+import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {availableParallelism, tmpdir} from 'node:os';
@@ -31,7 +33,7 @@ const FEHLER = [
   ['Geraetetest hoert vor drei Bildern auf', 'Geraet pruefen: auch bei sieben', 'if(q.work.length<3||(', 'if(('],
   ['Geraetetest laesst langsame Geraete aus', 'Geraet pruefen: auch bei dreieinhalb', 'q=>q.work.length>=3', 'q=>q.work.length>=5'],
   ['Geraetetest misst ohne Ruhe davor', 'Geraet pruefen: misst', 'if(now-t.since<300*span20)return true;', ''],
-  ['Geraetetest verstellt die Kamera', 'Geraet pruefen: misst', '({hero,yaw,pitch,zoom,', '({hero,yaw,zoom,'],
+  ['Geraetetest verstellt die Kamera', 'Geraet pruefen: misst', '({rush23,level23,hero,yaw,pitch,zoom,', '({rush23,level23,hero,yaw,zoom,'],
   ['Belegung aus der Datei gilt nicht', 'Gamepad umbelegen', 'if(r.map)useMapping20(r.map);', ''],
   ['Doppelte Taste in der Datei bleibt unbemerkt', 'Gamepad umbelegen', 'raws.size!==keys.size||', ''],
   ['Reiter mit Text laesst sich nicht betreten', 'Gamepad im Menue: jedes', 'inside.length&&!seen.length?', 'false?'],
@@ -57,8 +59,8 @@ const FEHLER = [
   ['Katze greift immer nach dem ersten Baum', 'Klettern: ', '{d=score;best=t}', '{best??=t}'],
   ['Ast traegt nicht', 'Klettern: ', 'tops23.push(top);climbs23.push({', 'climbs23.push({'],
   ['Katze klettert kopfueber', 'Klettern: ', 'sp=Math.sin(1.18*(p.up||0));', 'sp=-Math.sin(1.18*(p.up||0));'],
-  ['Busch schuetzt nicht', 'Hunde', 'const bush23in=()=>cover23?.kind===\'busch\',', 'const bush23in=()=>false,'],
-  ['Zahme Hunde jagen', 'Hunde', 'const tame=dogMode23===\'zahm\';', 'const tame=false;'],
+  ['Busch schuetzt nicht', 'Hunde: sie jagen', 'const bush23in=()=>cover23?.kind===\'busch\',', 'const bush23in=()=>false,'],
+  ['Zahme Hunde jagen', 'Hunde: sie jagen', 'const tame=dogMode23===\'zahm\';', 'const tame=false;'],
   ['Hunde wieder zu schwer', 'Hunde: Spezial', 'wach:{burst:15,', 'wach:{burst:18,'],
   ['Hunde keine Gefahr mehr', 'Hunde: Spezial', 'wach:{burst:15,', 'wach:{burst:8.7,'],
   ['Hund dreht auch im Ansprint auf der Stelle', 'Hunde: Spezial', 'GRIP24=11,', 'GRIP24=1e3,'],
@@ -88,36 +90,70 @@ const FEHLER = [
   ['Doppelsprung ohne Talent', 'Spezialfaehigkeiten', "has25('doppel')", 'isCat'],
   ['Letztes Herz ist nie verloren', 'Spezialfaehigkeiten', "has25('neun')&&nine25<=clock", 'isCat'],
   ['Punktzahl macht den Menueknopf breiter', 'Bedienung passt', 'top:-5px;right:0;', 'top:-5px;right:-5px;'],
-  ['Namen der Spezialfaehigkeiten zerfallen', 'Bedienung passt', '#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;flex-wrap:wrap;', '#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;']
+  ['Namen der Spezialfaehigkeiten zerfallen', 'Bedienung passt', '#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;flex-wrap:wrap;', '#gaben25 li{padding:9px 12px;border-radius:12px;background:#143b39;border-left:5px solid #6b8f86;display:flex;'],
+  ['R28: Dauerlauf bleibt nach Trennung','Padwechsel und Loslassen','if(walk22?.fromPad)stopWalk22();','','r28'],
+  ['R28: Gleicher Anschluss übernimmt gehaltenen Knopf','Padwechsel und Loslassen','if(slot28&&e.gamepad?.index===slot28.index)detach28()','if(false)detach28()','r28'],
+  ['R28: Kurzes Fenster ersetzt den Gesamtwert','Langer Lauf','over50:b[4]+b[5]+b[6]','over50:0','r28'],
+  ['R28: Zusammenhang über die Pause hinweg','Pausengrenze','long28.streak=0;armedLook32=false;','armedLook32=false;','r28'],
+  ['R28: Belegung bleibt beim Trennen scharf','Neutrale Sticks','if(waiting20!==null){waiting20=null;armed20=false;', 'if(false){waiting20=null;armed20=false;','r28'],
+  ['R28: Ein Schritt zu wenig am Sekundenrand','Spieluhr','return us*60','return Math.max(0,us*60-1)','r28'],
+  ['R29: Gehaltener Stick verschiebt den Fokus','Menue wartet','if(nav21.down===null&&(pad.buttons.some','if(false&&(pad.buttons.some','r29'],
+  ['R29: Maustaste bleibt unten','Verlorene linke',"if(e.pointerType==='mouse'&&!(e.buttons&1))",'if(false)','r29'],
+  ['R29: Talentvorschau verwechselt die Tiere','Vorsprung fuer','headStart29(able25[1])','headStart29(able25[0])','r29'],
+  ['R29: Gleichheit am Grenzwert zaehlt mit','Zeitanteil','if(ms>34)over34++','if(ms>=34)over34++','r29'],
+  ['R30: Bereits verwendete Kontakt-ID wird erneut verwendet','Drei Kontakte','p.active&&!p.owns(e.pointerId)','p.active','r30'],
+  ['R30: Abbruch des dritten Kontakts als Erfolg','Drei Kontakte',"if(e.type!=='pointerup'){stopTest17('abort');return}","if(false){stopTest17('abort');return}",'r30'],
+  ['R30: Freigabe vor dem dritten Loslassen','Drei Kontakte','if(thirdId30===null&&testPads17.every','if(testPads17.every','r30'],
+  ['R31: Sprintkamera wirkt in die Messung','Pruefszene ohne Marker','rush23=0;S.time=0;','S.time=0;','r31'],
+  ['R31: Markierung im Messbild','Pruefszene ohne Marker','j=photo||check20?null:target()','j=photo?null:target()','r31'],
+  ['R31: Tiere im Messbild','Pruefszene ohne Marker','if(!check20)o=beasts23(o)','o=beasts23(o)','r31'],
+  ['R32: Abbruch dreht Kamera','Blickschritte','released&&el.id===\'apCam\'&&stepLook32','el.id===\'apCam\'&&stepLook32','r32'],
+  ['R32: Stick wiederholt Drehen','Blickschritte','strength>=.55&&armedLook32','strength>=.55','r32'],
+  ['R32: Pfote dreht mit','Sohlenpunkte','plantYaw32(f,p.h,lead);','void 0;','r32'],
+  ['R32: Unterschenkel zieht Sohle mit','Sohlenpunkte','soleWeights32(cat);','void 0;','r32'],
+  ['R33: falscher Radius am Hang','Digi Cat an Hang','g===GAIT18?.055**2:.01','.01','r33'],
+  ['R33: Stufenkante in der Luft ignoriert','Digi Cat an Hang','contactReport.raw.some(y=>y<-.0001)','false','r33'],
+  ['R33: Vorschau verschweigt Abbruch','Digi Cat an Hang',"+'°':'Stopp'","+'°':'Weiter'",'r33'],
+  ['R34: Folgetakt der Landung vergessen','Stufenabstieg und vertikale Blickgrenze','foot.catch34&&landed','false','r34'],
+  ['R34: Bodenreserve im Flug fehlt','Stufenabstieg und vertikale Blickgrenze','.00035+room34-y','.00035-y','r34'],
+  ['R34: Vollwinkel am Anschlag','Stufenabstieg und vertikale Blickgrenze',"el.id==='apCam'?pitch:null",'null','r34'],
+  ['R35: Hilfsfläche als Boden','Pfotenwechsel und reduziertes Blickfeld','const guard=!stance[i];','const guard=true;','r35'],
+  ['R35: Stufenkorrektur fehlt','Pfotenwechsel und reduziertes Blickfeld','const edge35=swingPass===2','const edge35=swingPass===5','r35'],
+  ['R35: Transfer gesperrt','Pfotenwechsel und reduziertes Blickfeld','n<2||!pick','n<5||!pick','r35'],
+  ['R35: Drehreserve ignoriert','Pfotenwechsel und reduziertes Blickfeld','Math.max(0,reserve)+.033','Math.max(0,reserve)+.15','r35'],
+  ['R35: Steuerring bleibt eingeblendet','Pfotenwechsel und reduziertes Blickfeld',"'quiet35',e.target.value==='touch'","'quiet35',false",'r35']
 ];
 
 // AARE_TEIL=1/2 nimmt jeden zweiten Fehler, 2/2 die uebrigen: so laufen auf GitHub zwei Rechner nebeneinander.
-const [teil, teile] = (process.env.AARE_TEIL || '1/1').split('/').map(Number); if (!(teil >= 1 && teil <= teile)) throw Error('AARE_TEIL: zum Beispiel 1/2');
+const [teil, teile] = (process.env.AARE_TEIL || '1/1').split('/').map(Number); if (!(Number.isSafeInteger(teil) && Number.isSafeInteger(teile) && teil >= 1 && teil <= teile)) throw Error('AARE_TEIL: zum Beispiel 1/2');
 const wort = (process.argv[2] || '').toLowerCase(), wahl = FEHLER.filter((f, i) => i % teile === teil - 1 && f[0].toLowerCase().includes(wort));
 if (!wahl.length) throw Error('Kein Fehler heisst so.');
 const spiel = readFileSync(join(ROOT, GAME), 'utf8');
 // Zuerst alle Stellen suchen: eine verschobene soll nicht erst nach Minuten auffallen.
 const weg = FEHLER.filter(([, , stelle]) => spiel.split(stelle).length !== 2).map(([name]) => name);
 if (weg.length) throw Error('Stelle nicht genau einmal im Spiel: ' + weg.join(', '));
+console.log('Basis',GAME,createHash('sha256').update(spiel).digest('hex'),'Auswahl',wahl.length,'von',FEHLER.length);
+if(process.env.AARE_LISTE==='1'){for(const f of wahl)console.log(FEHLER.indexOf(f)+1,f[0],f[1]);process.exit(0)}
 const ordner = mkdtempSync(join(tmpdir(), 'aare-'));
 let offen = 0;
-function laufen([name, zeuge, stelle, ersatz], nr) {
+function laufen([name, zeuge, stelle, ersatz, suite='browser'], nr) {
   let html = spiel.replace(stelle, () => ersatz);
   for (const tag of ['script', 'style']) html = html.replace(new RegExp(`${tag}-src '[^;]*'`), `${tag}-src ${inline(html, tag).join(' ')}`);
   const datei = join(ordner, nr + '.html'); writeFileSync(datei, html);
   return new Promise(fertig => {
-    const kind = spawn(process.execPath, ['--test', '--test-reporter=tap', '--test-name-pattern=' + zeuge, 'tests/browser.test.mjs'], {cwd: ROOT, env: {...process.env, AARE_FILE: datei}}); let aus = '';
+    const kind = spawn(process.execPath, ['--test', '--test-reporter=tap', '--test-name-pattern=^' + zeuge, 'tests/'+suite+'.test.mjs'], {cwd: ROOT, env: {...process.env, AARE_FILE: datei}}); let aus = '';
     kind.stdout.on('data', d => { aus += d; }); kind.stderr.on('data', d => { aus += d; });
-    kind.on('close', () => {
-      const rot = new RegExp('^not ok \\d+ - ' + zeuge, 'm').test(aus) && /code: 'ERR_ASSERTION'/.test(aus), text = rot ? 'gefunden ' : /^# pass [1-9]/m.test(aus) ? 'UEBERSEHEN' : 'KEIN BEFUND';
+    kind.on('close', (status,signal) => {
+      const text=wertung(aus,zeuge,status,signal),rot=text==='gefunden ';
       if (!rot) { offen++; console.log(aus.split('\n').filter(z => /error|not ok|code:/.test(z)).slice(0, 4).join('\n')); }
       console.log(`${text}  ${name}  (${zeuge.replace(/\\/g, '')})`); fertig();
     });
   });
 }
 try {
-  const reihe = wahl.map((f, i) => [f, i]), zahl = Number(process.env.AARE_PARALLEL) || Math.max(1, availableParallelism() >> 1);
-  await Promise.all(Array.from({length: zahl}, async () => { for (let q; (q = reihe.shift());) await laufen(...q); }));
+  const reihe = wahl.map(f => [f, FEHLER.indexOf(f)]), zahl = Number(process.env.AARE_PARALLEL ?? Math.max(1, availableParallelism() >> 1));
+  if(!Number.isSafeInteger(zahl)||zahl<1)throw Error('AARE_PARALLEL muss positiv und ganzzahlig sein');
+  await Promise.all(Array.from({length: Math.min(zahl,wahl.length)}, async () => { for (let q; (q = reihe.shift());) await laufen(...q); }));
 } finally { rmSync(ordner, {recursive: true, force: true}); }
 console.log(offen ? `FEHLER   ${offen} von ${wahl.length} eingebauten Fehlern nicht gefunden` : `ok       alle ${wahl.length} eingebauten Fehler gefunden`);
 process.exitCode = offen ? 1 : 0;

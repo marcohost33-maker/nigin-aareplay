@@ -1,6 +1,7 @@
 <section class="sheet" id="sheet4" tabindex="0" role="tabpanel" aria-labelledby="tab4" hidden><div class="row"><h2>Talente</h2><strong id="talentFrei25"></strong></div>
 <div class="tiere25" role="group" aria-label="Tier wählen"><button id="tier250" aria-pressed="true">Nigin</button><button id="tier251" aria-pressed="false">Digi Cat</button></div>
 <p id="talentArt25"></p>
+<div class="bilanz27"><small>Fluchtbilanz seit Start oder Laden</small><strong id="bilanz27"></strong><span id="ende27"></span></div>
 <p class="zeichen25"><span><i class="eigen" aria-hidden="true"></i> angeboren</span><span><i class="dazu" aria-hidden="true"></i> von dir verteilt</span><span><i class="anderes" aria-hidden="true"></i> das andere Tier</span></p>
 <ul id="werte25" aria-label="Zehn Talente"></ul>
 <div class="apSettings"><button id="vorschlag25">Vorschlag übernehmen</button><button id="leer25">Punkte zurücknehmen</button></div><p id="talentInfo25" role="status"></p>

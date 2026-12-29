@@ -5,18 +5,23 @@ const views20=[['Kiesweg',apRoad(144),144,.09,.215,6.3],['Atelierhaus',XA31.home
 const modes20=[['light','Leicht'],['full','Detail'],['cpu','CPU']];
 let check20=null,span20=1;
 const text20=(v,n=1)=>v.toFixed(n).replace('.',',');
+if(cpuOnly){$('mode31').value='cpu';$('mode31').disabled=true}
 function begin20(){
  if(!dlg.open||check20||lost)return;
+ const scope=cpuOnly?'cpu':$('mode31').value;
+ if(!['all','light','full','cpu'].includes(scope))return;
  const list=[];
- for(const [mode,name] of modes20)if(!cpuOnly||mode==='cpu')for(const view of views20)list.push({mode,name,view:view[0],spot:view,work:[],used:''});
+ for(const [mode,name] of modes20)if(scope==='all'||mode===scope)for(const view of views20)list.push({mode,name,view:view[0],spot:view,work:[],used:''});
  close();
- check20={list,at:0,phase:'rest',since:0,seen:0,tick:0,turn:0,gaps:[],pixel:new Uint8Array(4),
-  keep:{hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic}};
+ check20={profile30:{animal:isCat?'cat':'fox',scope,body:isCat?sc:FOX19.sc,light:S.day,wind:S.motionPaused?0:S.wind,motion:!S.motionPaused,
+  quality:S.quality,width:innerWidth,height:innerHeight,scale:span20},list,at:0,phase:'rest',since:0,seen:0,tick:0,turn:0,gaps:[],pixel:new Uint8Array(4),
+  keep:{windClock:S.time,rush23,level23,hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic,reach18,pace19,lift25,rise25,settle18}};
  climb=null;automatic=false;hud.hidden=true;$('check20').hidden=false;place20();$('stop20').focus({preventScroll:true})
 }
 function place20(){
  const t=check20,q=t.list[t.at],[,x,z,a,b,far]=q.spot;
- hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;lift25=0;rise25=0;
+ hero=fresh(x,z);hero.gait=isCat?GAIT18:FOX19;yaw=hero.h=a;pitch=b;zoom=far;renderer=q.mode;autoSlow=false;reach18=1;pace19=0;lift25=0;rise25=0;settle18=0;
+ rush23=0;S.time=0;S.velocity=[0,0];S.heading=a;level23=hero.y;
  S.p=[hero.x,hero.y,hero.z];Object.assign(t,{phase:'rest',since:0,seen:0,tick:0,turn:a});
  label('step20','Gerät wird geprüft · '+(t.at+1)+' von '+t.list.length)
 }
@@ -56,10 +61,10 @@ function shown20(){
 }
 function end20(broken){
  const t=check20;if(!t)return;
- check20=null;({hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic}=t.keep);
- S.p=[hero.x,hero.y,hero.z];S.velocity=[0,0];S.heading=yaw;
- $('check20').hidden=true;hud.hidden=false;last=accumulator=0;
- const r=report20(t,broken);menu();selectTab(2);
+ check20=null;S.time=t.keep.windClock;({rush23,level23,hero,yaw,pitch,zoom,climb,renderer,autoSlow,automatic,reach18,pace19,lift25,rise25,settle18}=t.keep);
+ S.p=[hero.x,hero.y,hero.z];S.velocity=[hero.vx,hero.vz];S.heading=yaw;
+ $('check20').hidden=true;hud.hidden=false;last=null;accumulator=0;
+ const r=report20(t,broken);menu();selectTab(2);finishPair30(t,broken);
  $('result20').hidden=false;label('verdict20',r.verdict);$('text20').value=r.text;$('text20').rows=r.text.split('\n').length;label('copied20','');
  $('result20').focus({preventScroll:true});$('result20').scrollIntoView({block:'nearest'})
 }
@@ -67,7 +72,7 @@ function report20(t,broken){
  const rows=t.list.filter(q=>q.work.length>=3).map(q=>{const a=q.work.slice().sort((x,y)=>x-y);return {...q,n:a.length,mid:percentile(a,.5),slow:percentile(a,.95)}});
  const gaps=t.gaps.sort((a,b)=>a-b),beat=gaps.length>8?percentile(gaps,.5):0;
  const lines=['Aareplay @STAND@ · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
- lines.push(beat?'Bildschirm rund '+Math.round(1000/beat)+' Bilder pro Sekunde':'Bildschirmtakt nicht gemessen','Zeit bis zum fertigen Bild in ms, Median / 95 % der Bilder (Anzahl)');
+ lines.push(beat?'Ruhephase rund '+Math.round(1000/beat)+' Animationsaufrufe/s':'Ruhetakt nicht gemessen','Testszene · Zeit in ms inkl. Grafikabfrage, Median / P95 (Anzahl)');
  for(const [mode,name] of modes20){
   const own=t.list.filter(q=>q.mode===mode);if(!own.length)continue;
   const ok=rows.filter(q=>q.mode===mode&&q.used===mode&&q.mid>0);
@@ -79,12 +84,12 @@ function report20(t,broken){
   if(ok.length===own.length)best.push({name,slow:Math.max(...ok.map(q=>q.slow)),rank:{full:0,light:1,cpu:2}[mode]})
  }
  best.sort((a,b)=>a.rank-b.rank);
- const smooth=best.find(b=>b.slow<=16.7),fair=best.slice().sort((a,b)=>a.slow-b.slow)[0];
+ const fair=best.sort((a,b)=>a.slow-b.slow)[0];
  let verdict=broken?'Die Prüfung ist unvollständig. '+broken:!fair?'Hier liess sich nichts messen.':
-  smooth?'«'+smooth.name+'» läuft flüssig, auch die langsamen Bilder sind in '+text20(smooth.slow)+' ms fertig.':
-  fair.slow<=33.4?'Am schnellsten ist «'+fair.name+'», gut für rund 30 Bilder pro Sekunde.':
-  'Am schnellsten ist «'+fair.name+'», aber mit '+text20(fair.slow)+' ms je Bild ruckelt es. Eine kleinere Auflösung hilft.';
- if(beat>28)verdict+=' Der Browser zeichnet nur rund '+Math.round(1000/beat)+'-mal pro Sekunde, oft liegt das am Stromsparmodus.';
+  '«'+fair.name+'» · höchster P95 der drei Ansichten '+text20(fair.slow)+' ms.'+
+  (best.length>1?' Das ist der niedrigste dieser Vergleichswerte.':'')+' Die Prüfung misst keine Bildschirmfrequenz.';
+ if(rows.some(q=>q.n<20))verdict+=' Kurzprobe. Bei weniger als 20 Bildern entspricht P95 dem Maximum.';
+
  lines.push('Ergebnis: '+verdict,'Gerät und Browser: ');
  return {verdict,text:lines.join('\n')}
 }
@@ -95,3 +100,7 @@ $('copy20').onclick=async()=>{
  try{await navigator.clipboard.writeText(el.value);ok=true}catch{el.focus();el.select();try{ok=document.execCommand('copy')}catch{}}
  label('copied20',ok?'Kopiert. Ergänze noch Gerät und Browser.':'Kopieren ist hier gesperrt. Der Text ist markiert.')
 };
+addEventListener('resize',()=>{
+ const p=check20?.profile30;
+ if(p&&(p.width!==innerWidth||p.height!==innerHeight))end20('Fenstergrösse geändert.')
+});

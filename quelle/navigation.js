@@ -69,15 +69,16 @@ let trail=[],following=false,prevStage=-1,stuck=0,nextCheck=0;
 function guide(){
  let j=target();trail=j&&!hero.perch&&!climb?pathTo(hero,j):[];prevStage=stage;nextCheck=clock+(j&&dist(j,hero)>35?4:.5)
 }
-function stopGuide(){following=false;stuck=0}
-function toggleGuide(){
+let guidedByPad28=false;
+function stopGuide(){guidedByPad28=false;following=false;stuck=0}
+function toggleGuide(fromPad=false){
  if(!target()){openMap13();return}
  if(following){stopGuide();tip('Wegführung beendet.');return}
  if(hero.air||hero.perch||!target()){tip(hero.perch?'Erst absteigen.':'Kein neues Ziel am Boden.');return}
  if(ready()){align();return}
  if(!waypoint&&dist(hero,target())<(pin13 ? .86 : 1.1)){tip('Du bist schon am Ziel.');return}
  guide();if(!trail.length){tip('Kein freier Weg. Einen Schritt zurückgehen.');return}
- following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
+ guidedByPad28=fromPad;following=true;hero.rest=false;hero.sneak=false;sense=clock+14;tip(pin13&&!waypoint?'Zum Ziel · selbst laufen zum Stoppen.':waypoint?'Zum Absprung · selbst laufen zum Stoppen.':'Bis zum Zeichen · selbst laufen zum Stoppen.',1.7)
 }
 let reach18=1,pace19=0,settle18=0,lift25=0,rise25=0;
 // Terrain between eye and animal lifts the eye until the line of sight to the middle of the

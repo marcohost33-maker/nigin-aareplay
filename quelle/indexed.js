@@ -50,6 +50,8 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
  for(let i=0;i<4;i++){
   stance[i]=pawStands(p,i);
   let v=Infinity;
+  // A reach guard for hanging paws is not a collision surface.
+  const guard=!stance[i];
   for(let o of soleLists[i]){
    const i=o/3,j=o/9*4,x=vtx[i],y=vtx[i+1],z=vtx[i+2];
    let ax=0,ay=0,az=0;
@@ -61,7 +63,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
     az+=w[k]*(r[8]*x+r[9]*y+r[10]*z+r[11])
    }
    const X=Math.fround(ax)*sc,Y=(Math.fround(ay)-.43)*sc,Z=Math.fround(az)*sc,lz=Y*sp+Z*cp;
-   const level=elevated?p.y:sole23(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs));
+   const level=elevated?p.y:sole23(Math.fround(p.x+X*cs-lz*sn),Math.fround(p.z+X*sn+lz*cs),guard);
    v=Math.min(v,Math.fround(p.y+.43*sc+Y*cp-Z*sp)-level)
   }
   values[i]=v;

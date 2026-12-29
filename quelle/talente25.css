@@ -40,3 +40,8 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 #quellen25 b{text-align:right}
 .readable .tiere25,.readable #quellen25 li{display:block}.readable .tiere25 button{width:100%;margin:0 0 6px}
 @media(max-width:530px){nav button{flex:1 1 auto}}
+
+.bilanz27{display:grid;gap:.18rem;border-inline-start:3px solid #ffca75;border-radius:4px 12px 12px 4px;background:#0003;padding:.55rem .75rem;margin-block:.6rem;line-height:1.32;overflow-wrap:anywhere}
+.bilanz27 small{color:#ffda9a;font-weight:700}
+.bilanz27 span{font-size:.9em}
+.bilanz27 strong{white-space:normal;text-wrap:balance}

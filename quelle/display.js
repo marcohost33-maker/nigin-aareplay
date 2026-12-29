@@ -4,6 +4,7 @@ let pictureURL='',photoSerial=0;
 function percentile(arr,q){return arr[Math.ceil(arr.length*q)-1]}
 function timeSample(ms){
  if(!Number.isFinite(ms)||ms<=0)return;
+ record28(ms);
  let t=cadence;
  t.total++;t.seconds+=ms/1000;if(ms>250)t.large++;
  t.all[t.next]=ms;t.next=(t.next+1)%3600;
@@ -16,14 +17,15 @@ function timeSample(ms){
 }
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
- return {cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-@STAND@',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
+ return {session28:summary28(),cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-@STAND@',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
 }
 function showTimes(){
- const d=reportTimes();$('apPurge').disabled=!!trial10||!(record10||d.frames);
+ const d=reportTimes();showRun28(d);$('apPurge').disabled=!!trial10||!(record10||d.frames);
  $('apTimes').textContent=(d.windowSize?d.activeSeconds.toFixed(1)+' s aktiv · letzte '+d.windowSize+' Bildabstände · Median '+d.medianMs.toFixed(1)+' ms · '+(d.windowSize>=600?'P95 '+d.p95Ms.toFixed(1)+' ms · P99 '+d.p99Ms.toFixed(1)+' ms':'Kurzprobe, für P95 mindestens 600 Abstände sammeln')+' · '+d.over250ms+' über 250 ms im Lauf.':'Laufe ein Stück, um Bildzeiten zu messen.')+' Aktuell '+Math.round(S.quality*100)+' % · '+d.autoChanges+' automatische Anpassungen.'
 }
 function resetTimes(){
- Object.assign(cadence,{all:[],next:0,seconds:0,total:0,changes:0,large:0});renderSwaps=0;dropped=0;last=accumulator=0;showTimes()
+ long28=freshTimes28();
+ Object.assign(cadence,{all:[],next:0,seconds:0,total:0,changes:0,large:0});renderSwaps=0;dropped=0;last=null;accumulator=0;showTimes()
 }
 $('apClearTime').onclick=resetTimes;
 $('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
@@ -47,7 +49,7 @@ $('apTake').onclick=()=>{
 function present(now,hadLast,elapsed){
  if(check20){shown20();return}
  if(photo){
-  photo=false;last=accumulator=0;
+  photo=false;last=null;accumulator=0;
   const serial=photoSerial,done=blob=>{
    if(serial!==photoSerial||!dlg.open)return;
    $('apTake').disabled=false;

@@ -2,9 +2,20 @@
 #step20{font-variant-numeric:tabular-nums}
 #stop20{flex:none;max-width:60%}
 #result20{margin-top:12px}
+#mode31{display:block;width:100%;max-width:100%;min-height:44px;margin:5px 0 10px}
 #result20:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
 #verdict20{color:var(--paper);font-weight:650}
 #text20{width:100%;margin-bottom:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#092625;color:var(--paper);font:0.8125rem/1.5 ui-monospace,Consolas,monospace;resize:vertical;user-select:text;-webkit-user-select:text}
 #text20:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* High contrast mode drops backgrounds, and with them every sign of what is chosen. */
 @media(forced-colors:active){button[aria-selected=true],button[aria-pressed=true],button.on,button.waits{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;transition:none}}
+#pair30{border:1px solid #498078;background:#0c292a;border-radius:14px;padding:12px;margin:10px 0 14px;overflow-wrap:anywhere}
+#pair30 h3,#pair30 h4{margin:0 0 6px}
+#pair30 p{font-size:.9em;line-height:1.45}
+#rows30{font-variant-numeric:tabular-nums}
+#rows30 h4{color:#ffe1a3;margin-top:12px}
+#rows30 div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.15em .6em;padding:6px 0;border-top:1px solid #476260;font-size:.87em}
+#rows30 strong{margin-inline-start:auto;font-weight:550}
+#rows30 span{font-weight:700;color:#ffda8c;min-width:4.8em;text-align:right}
+#pair30 footer{display:flex;flex-wrap:wrap;gap:8px}
+#pair30 footer button{max-width:100%;min-height:44px;flex:1 1 125px}

@@ -1,26 +1,52 @@
 let edge23=false;
+// Hysteresis only for the pulse and ring. Movement still uses the continuous stick value.
+function edge28(pace,wasFast){return pace>JOG23+(wasFast?.55:1)}
 // One pointer per stick. The camera holds an angular velocity until release.
 function stickDriver(el,base,apply,practice=false){
- let owner=null;
+ const mouse28=Symbol('mouse');
+ let owner=null,lastTouch28=-Infinity;
  function reset(id=owner){
   if(owner===null||owner!==id)return;
-  owner=null;apply(0,0);el.classList.remove('pressed');el.firstElementChild.style.transform='';
-  if(el.hasPointerCapture(id))el.releasePointerCapture(id)
+  owner=null;delete el.dataset.blick;apply(0,0);el.classList.remove('pressed');el.firstElementChild.style.transform='';
+  if(id===mouse28){
+   removeEventListener('mousemove',moveMouse28,true);
+   removeEventListener('mouseup',upMouse28,true);
+   removeEventListener('mouseout',leaveMouse28,true)
+  }else if(el.hasPointerCapture(id))el.releasePointerCapture(id)
  }
- function update(e){
-  if(e.pointerId!==owner)return;
+ function update(e,id=e.pointerId){
+  if(id!==owner)return;
   const r=el.getBoundingClientRect(),radius=.4*Math.min(r.width,r.height);
   if(radius<=0){reset();return}
   const x=(e.clientX-r.left-r.width*.5)/radius,y=(e.clientY-r.top-r.height*.5)/radius;
   const dead=Number($('dead17').value)/100||base;
   const len=Math.hypot(x,y),amount=clamp((len-dead)/(1-dead),0,1);
   const u=x/(len||1),v=y/(len||1);
-  apply(u*amount,v*amount);
+  apply(u*amount,v*amount);preview33(el,u*amount,v*amount);
   const travel=radius*Math.min(len,1);
   el.firstElementChild.style.transform='translate('+u*travel+'px,'+v*travel+'px)'
   if(practice)inspect17(e)
  }
+ // Some hybrid contexts deliver mouse events without a matching pointer stream.
+ // Never let a synthetic compatibility mouse event claim a touch or a second stick.
+ function moveMouse28(e){
+  if(!(e.buttons&1)){reset(mouse28);return}
+  update(e,mouse28)
+ }
+ function upMouse28(e){if(e.button===0)finish28(mouse28,true,e)}
+ function leaveMouse28(e){if(!e.relatedTarget)reset(mouse28)}
+ if(!practice)el.onmousedown=e=>{
+  if(owner!==null||lost||dlg.open||e.button!==0||e.sourceCapabilities?.firesTouchEvents||performance.now()-lastTouch28<700)return;
+  e.preventDefault();
+  if(el.id==='apPad')stopWalk22();
+  owner=mouse28;el.classList.add('pressed');
+  addEventListener('mousemove',moveMouse28,true);
+  addEventListener('mouseup',upMouse28,true);
+  addEventListener('mouseout',leaveMouse28,true);
+  update(e,mouse28);c.focus({preventScroll:true})
+ };
  el.onpointerdown=e=>{
+  if(e.pointerType==='touch')lastTouch28=performance.now();
   if(owner!==null||lost||e.button!==0)return;
   if(practice){
    if(!dlg.open||!training17.open||$('sheet1').hidden||e.pointerType!=='touch')return
@@ -30,23 +56,38 @@ function stickDriver(el,base,apply,practice=false){
   if(el.id==='apPad')stopWalk22();
   owner=e.pointerId;el.classList.add('pressed');update(e);if(!practice)c.focus({preventScroll:true})
  };
- el.onpointermove=update;
+ el.onpointermove=e=>{
+  if(e.pointerType==='mouse'&&!(e.buttons&1)){reset(e.pointerId);return}
+  update(e)
+ };
+ function finish28(id,released,e){
+  if(owner!==id)return;
+  if(released&&el.id==='apCam'&&stepLook32){
+   update(e,id);
+   if(owner===id)nudge32(cx,cy)
+  }
+  const len=Math.hypot(sx,sy),go=latch22&&el.id==='apPad'&&released&&len>=.5&&{x:sx/len,z:-sy/len,run:pace23(len)>JOG23+1,pace:pace23(len)};
+  reset(id);if(practice)inspect17(e);if(go)startWalk22(go,true)
+ }
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
-  if(owner!==e.pointerId)return;
-  const len=Math.hypot(sx,sy),go=latch22&&el.id==='apPad'&&e.type==='pointerup'&&len>=.5&&{x:sx/len,z:-sy/len,run:pace23(len)>JOG23+1,pace:pace23(len)};
-  reset(e.pointerId);if(practice)inspect17(e);if(go)startWalk22(go,true)
+  if(e.pointerType==='touch')lastTouch28=performance.now();
+  finish28(e.pointerId,e.type==='pointerup',e)
  };
  el.oncontextmenu=e=>e.preventDefault();
- return {reset,get active(){return owner!==null}}
+ return {reset,get active(){return owner!==null},owns:id=>owner===id}
 }
 const walkStick=stickDriver($('apPad'),.135,(x,y)=>{
- sx=x;sy=y;const fast=pace23(Math.hypot(x,y))>JOG23+1;
+ sx=x;sy=y;const fast=edge28(pace23(Math.hypot(x,y)),edge23);
  if(fast!==edge23){edge23=fast;$('apPad').classList.toggle('sprint',fast);if(fast)buzz23(9)}
 });
 const cameraStick=stickDriver($('apCam'),.14,(x,y)=>{
- const factor=.32+.68*Math.hypot(x,y);
+ const factor=gain33(x,y);
  cx=x*factor;cy=y*factor
 });
+$('ring35').onchange=e=>{
+ cameraStick.reset();
+ $('apCam').classList.toggle('quiet35',e.target.value==='touch')
+};
 $('camSpeed').onchange=e=>cameraSpeed=Number(e.target.value);
 $('inverted').onclick=e=>{
  invertY=!invertY;

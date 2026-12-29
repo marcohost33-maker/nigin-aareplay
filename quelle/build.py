@@ -6,7 +6,7 @@ from pathlib import Path
 import re,base64,hashlib,json,sys
 if sys.argv[1:] not in ([],['--pruefen']):sys.exit('Aufruf: build.py [--pruefen]')
 D=Path(__file__).resolve().parent
-STAND='R25' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
+STAND='R35' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
 read=lambda f:(D/f).read_text(encoding='utf-8')
 a=read('aarewelt.html')
 cat=read('katze.js')
@@ -67,8 +67,15 @@ js=edit(js,'if(leaf.a<.39)discard;','if(leaf.a<.39||veil18(vWorld,0.))discard;')
 js=edit(js,'  vec3 houseColor=x31Shade();','  if((abs(vMaterial-17.)<.5||abs(vMaterial-19.)<.5)&&veil18(vWorld,0.))discard;\n  vec3 houseColor=x31Shade();')
 js=edit(js,'// R61 local display-referred',read('grade')+'// R61 local display-referred')
 js=edit(js,'gl.useProgram(next.program);','gl.useProgram(next.program);AP.light(next);')
-js=edit(js,'accumulator+=Math.min(elapsed,.12);','accumulator+=AP.cap(elapsed);')
-js=edit(js,'if(accumulator>=FIXED)accumulator=0;if(r59Benchmark)','if(accumulator>=FIXED)accumulator%=FIXED;if(r59Benchmark)')
+# Keep a zero timestamp distinct from a fresh clock. One fixed step costs 1,000,000 credits.
+js=edit(js,'let last=0,dtSum=0','let last=null,dtSum=0')
+js=js.replace('last=0;accumulator=0','last=null;accumulator=0')
+js=edit(js,'xa25HadLast=last>0','xa25HadLast=last!==null')
+js=edit(js,'let elapsed=last?Math.max(0,(now-last)/1000):FIXED;last=now;',
+ 'if(!Number.isFinite(now)||now<0||!Number.isSafeInteger(Math.round(now*1000))||(xa25HadLast&&now<=last))return;const previous28=last,elapsed=xa25HadLast?(now-last)/1000:FIXED;last=now;')
+js=edit(js,'accumulator+=Math.min(elapsed,.12);for(let steps=0;accumulator>=FIXED&&steps<7;steps++,accumulator-=FIXED){',
+ 'accumulator+=AP.cap(previous28,now);while(accumulator>=1000000){accumulator-=1000000;')
+js=edit(js,'if(accumulator>=FIXED)accumulator=0;if(r59Benchmark)','if(r59Benchmark)')
 js=edit(js,'gl.drawArrays(gl.TRIANGLES,0,ch.length/VERTEX_STRIDE);drawCount++','AP.draw(ch)')
 js=edit(js,'document.body.appendChild(root);',"""$('legacy').appendChild(root);""")
 js=edit(js,'S.frame++;if(xaTrail)xa25Sample(now,xa25StartTime);','S.frame++;AP.present(now,xa25HadLast,elapsed);if(xaTrail)xa25Sample(now,xa25StartTime);')
@@ -122,7 +129,8 @@ js=edit(js,'    if(!paw&&p.pitch!==0){const dy=ly-p.pivot,oldz=lz','    if(ear){
 exec(read('backend9.py'))
 exec(read('fast10.py'))
 exec(read('fast17.py'))
-ap=read('ap.js').replace('/*SKIN9*/',skin9).replace('/*SAVE8*/',read('save8.js')).replace('/*TWIN*/',read('twin.js')+'\n'+read('practice17.js')).replace('/*JOURNEY*/',read('journey.js')+'\n'+read('detour.js')).replace('/*STRIDE*/',read('stride.js')).replace('/*DISPLAY*/',read('display.js').replace('/*MINUTE10*/',read('trial12.js'))+'\n'+raster17(raster10(read('soft11.js')))).replace('/*NAVIGATION*/',read('navigation.js')).replace('/*INDEXED*/',read('indexed.js')).replace('/*RECORD*/',read('record.js')).replace('/*RIG*/','const skinAsset='+json.dumps(s,separators=(',',':'))+';\n'+rig)
+ap=read('ap.js').replace('/*SKIN9*/',skin9).replace('/*SAVE8*/',read('save8.js')).replace('/*TWIN*/',read('twin.js')+'\n'+read('practice17.js')).replace('/*JOURNEY*/',read('journey.js')+'\n'+read('detour.js')).replace('/*STRIDE*/',read('stride.js')).replace('/*DISPLAY*/',read('zeiten28.js')+'\n'+read('display.js').replace('/*MINUTE10*/',read('trial12.js'))+'\n'+raster17(raster10(read('soft11.js')))).replace('/*NAVIGATION*/',read('navigation.js')).replace('/*INDEXED*/',read('indexed.js')).replace('/*RECORD*/',read('record.js')).replace('/*RIG*/','const skinAsset='+json.dumps(s,separators=(',',':'))+';\n'+rig)
+ap=edit(ap,'/*BLICK32*/',read('blick32.js'))
 for tag,module in [('MAP13','atlas13.js'),('WORLD13','world13.js'),('ROUTE13','route13.js')]:ap=edit(ap,'/*'+tag+'*/',read(module))
 ap=edit(ap,'/*LENS14*/',read('lens14.js'))
 ap=edit(ap,'/*SCHWANZ23*/',read('schwanz23.js'))
@@ -139,7 +147,8 @@ ap=edit(ap,'/*TEMPO22*/',read('tempo22.js'))
 ap=edit(ap,'/*LAUF22*/',read('lauf22.js'))
 ap=edit(ap,'/*LINK15*/',read('connection15.js'))
 ap=edit(ap,'/*BRIEF15*/',read('brief15.js'))
-ap=edit(ap,'/*PRUEF20*/',read('pruef20.js'))
+ap=edit(ap,'/*BEIN31*/',read('bein31.js')+'\n'+read('sohle32.js'))
+ap=edit(ap,'/*PRUEF20*/',read('pruef20.js')+'\n'+read('vergleich30.js'))
 net=json.loads(read('edges14.json'))
 if len(net['sizes'])!=1 or sum(net['runs'][::2])!=397*377:raise ValueError('invalid topology')
 ap=edit(ap,'/*EDGE14*/',json.dumps(net['runs'],separators=(',',':')))
