@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="NIGIN_Aareplay_R35.html">Offline-Spiel öffnen</a></b> &nbsp;·&nbsp; Version R35 · Lokale Vorschau</p>
+<p align="center"><b><a href="https://nigin-aareplay.pages.dev/">Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="NIGIN_Aareplay_R35.html">Offline-Spiel öffnen</a></b> &nbsp;·&nbsp; Version R35 · Lokale Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
@@ -18,6 +18,10 @@ Sei **Nigin**, der Fuchs, oder **Digi Cat**, die Katze, und streife frei durch e
 *English summary:* Roam a small 3D river landscape as Nigin the fox or as Digi Cat. Both sprint, jump onto rocks and hay bales and chase butterflies; the cat climbs trees, the fox runs up them with a run-up and follows tracks. Each animal has ten talents to build up with points and four special moves. Six dogs roam the valley and outrun you, so hide in a bush, get up high or use your special move, or switch them off. A river map shows eight places and six optional trail signs. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German.
 
 ## So startest du
+
+**Im Browser oder als App:** [nigin-aareplay.pages.dev](https://nigin-aareplay.pages.dev/) öffnen. Auf Android in Chrome über das Menü *App installieren* wählen, auf iPhone und iPad in Safari über *Teilen* und *Zum Home-Bildschirm*. Nach dem ersten vollständigen Laden startet sie auch ohne Netz. Die Webfassung ist die Spieldatei von hier, ergänzt um Icon (Ordner `app/`), App-Angaben und Offline-Speicher.
+
+**Als einzelne Datei:**
 
 1. *HTML herunterladen* öffnen und dort den Knopf *Download raw file* drücken.
 2. Die Datei mit Chrome, Edge, Firefox oder Safari öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein.

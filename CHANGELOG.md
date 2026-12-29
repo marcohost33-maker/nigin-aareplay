@@ -10,6 +10,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### R35 · lokale Vorschau vom 29.12.2026
 
+- Icon und App-Angaben im Ordner `app/`: Die Webfassung lässt sich auf Android und iPhone als App installieren. Die Spieldatei bleibt unverändert.
 - Optionaler Steuerring bei Berührung mit gleichbleibender Bedienfläche.
 - Digi Cat verteilt die Drehung über den Pfotenwechsel und hebt die freie Sohle im Schrittbogen an.
 - Kollision am Hang und Standkorrektur an Stufenkanten nachgebessert.

@@ -126,6 +126,18 @@ for (const tier of ['katze', 'fuchs']) test(`Pfoten an zufaelligen Orten (${tier
   assert.deepEqual(problems, []); await close();
 });
 
+// Seltene Stellen als Zeugen, eigener Test wegen der Laufzeit. 'springen' 153 am Steilhang: eine Pfote haengt dort im Original einen Takt lang
+// 97 mm ueber dem Boden (bekannte Grenze, darum genau eine erlaubt) und darf die anderen nicht mitnehmen. 'wenden' 112 bis 116 an Stufen:
+// eine zu wenig gehobene Pfote bliebe 8 mm ueber dem Boden (richtig sind 2 mm).
+test('Pfoten an seltenen Orten (katze): eine haengende Pfote nimmt die anderen nicht mit, an der Stufe reicht der Hub', opt, async () => {
+  const {page, problems, close} = await open();
+  for (const [wo, art, von, bis, daneben, grenze] of [['steil', 'springen', 153, 154, 1, 15], ['stufe', 'wenden', 112, 116, 0, 5]]) {
+    const m = await page.evaluate(gang, {art, von, bis, tier: 'katze', wo}), text = art + ' ' + JSON.stringify(m);
+    assert.ok(m.kontakt.paare > 20, text); assert.ok(m.daneben <= daneben, text); assert.ok(m.spaltMm[1] > -8 && m.spaltMm[3] < grenze, text);
+  }
+  assert.deepEqual(problems, []); await close();
+});
+
 test('Ausruhen: beide Tiere legen sich sanft tiefer, die Pfoten bleiben am Boden', opt, async () => {
   const {page, problems, close} = await open();
   for (const cat of [false, true]) {
