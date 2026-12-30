@@ -535,4 +535,4 @@ function light(next){
  if(next.sight18){gl.uniform3f(next.sight18,veil18.x,veil18.y,veil18.z);gl.uniform2f(next.veil18,veil18.leaves,veil18.bark)}
  gl.uniform4f(next.apLight,hero.x,hero.z,hero.h,1-.8*clamp((hero.y-shade23(hero))/1.6,0,1))
 }
-return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera,mesh,paused,draw,present}
+return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera,mesh,paused,draw,present,fit39}
