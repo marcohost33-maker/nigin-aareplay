@@ -1,4 +1,4 @@
-"""Unabhängige lokale Prüfung einer vollständigen oder unterbrochenen Prüfdatei aus R28 bis R38."""
+"""Unabhängige lokale Prüfung einer vollständigen oder unterbrochenen Prüfdatei aus R28 bis R39."""
 import argparse
 from bisect import bisect_left
 from decimal import Decimal, ROUND_HALF_UP
@@ -65,7 +65,7 @@ def block(d,rows):
             require(d[k] is None,k)
 
 def verify(d):
-    v29=d['version'] in ('Aareplay-R29','Aareplay-R30','Aareplay-R31','Aareplay-R32','Aareplay-R33','Aareplay-R34','Aareplay-R35','Aareplay-R36','Aareplay-R37','Aareplay-R38')
+    v29=d['version'] in ('Aareplay-R29','Aareplay-R30','Aareplay-R31','Aareplay-R32','Aareplay-R33','Aareplay-R34','Aareplay-R35','Aareplay-R36','Aareplay-R37','Aareplay-R38','Aareplay-R39')
     require(v29 or d['version']=='Aareplay-R28','Version')
     require(('quality29' in d['trial'])==v29,'Daten passen nicht zur Version')
     require('fullIntervalsMs' in d,'Prüfdatei mit allen Intervallen erforderlich')

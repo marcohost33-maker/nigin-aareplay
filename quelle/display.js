@@ -1,6 +1,6 @@
 // Intervals between actual animation callbacks. Exclude the first frame after a pause.
 const cadence={all:[],next:0,seconds:0,total:0,changes:0,large:0};
-let pictureURL='',photoSerial=0;
+let pictureURL='',photoSerial=0,resize39=false;
 function percentile(arr,q){return arr[Math.ceil(arr.length*q)-1]}
 function timeSample(ms){
  if(!Number.isFinite(ms)||ms<=0)return;
@@ -10,11 +10,13 @@ function timeSample(ms){
  t.all[t.next]=ms;t.next=(t.next+1)%3600;
  track10(ms);
  const next=pace22.add(ms,{q:S.quality,top:top22(),floor:floor22(),soft:autoSlow,res:automatic,cpu:renderer==='auto'&&!cpuOnly&&!cpuFailure});
- if(next?.q!==undefined&&next.q!==S.quality){S.quality=next.q;t.changes++;resize()}
+ // A new size clears the canvas, and this runs after drawing. So the size follows right before the next picture is drawn.
+ if(next?.q!==undefined&&next.q!==S.quality){S.quality=next.q;t.changes++;resize39=true}
  if(next?.soft!==undefined){autoSlow=next.soft;renderSwaps++;updateMode()}
  if(!autoSlow)told22=false;
  else if(!told22&&!pace22.trying){told22=true;tip('CPU-Ansicht aktiv · Grafikmodus im Menü',2.1)}
 }
+function fit39(){const due=resize39;resize39=false;return due}
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
  return {session28:summary28(),cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-@STAND@',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}

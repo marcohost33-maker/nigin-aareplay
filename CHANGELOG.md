@@ -6,7 +6,17 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, inzwischen `NIGIN_Aareplay_R38.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, inzwischen `NIGIN_Aareplay_R39.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R39 · 30.12.2026
+
+**Behoben**
+
+- Passt die automatische Auflösung die Bildgrösse an, blitzt das Bild nicht mehr kurz leer auf. Die neue Grösse wurde bisher nach dem Zeichnen gesetzt und löschte das fertige Bild. Jetzt folgt sie direkt vor dem nächsten.
+
+**Prüfungen**
+
+- `r39.test.mjs` liest nach jedem Bild die Bildpunkte, während die Automatik die Auflösung zweimal wechselt. Dazu ein eingebauter Fehler in der Gegenprobe.
 
 ### R38 · 30.12.2026
 

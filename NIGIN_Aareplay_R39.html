@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-sNnCuYrcmQLjF3vmlCP7CNpAuBeslcKADx/QVU979T0='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R38 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-uwQJi735ug5AU5WS6SB1laNJgnLDqTbP/j+uMfiiU98='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R39 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -963,7 +963,7 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 
 <h2>Falterbuch</h2><p id="buchZahl23"></p><ul id="buch23"></ul>
 <h2>Neue Runde</h2><p>Beim Neustart geht der ungesicherte Fortschritt verloren.</p><button id="apRestart">Neu beginnen</button>
-<small>AAREPLAY &nbsp; R38 &nbsp; / &nbsp; OFFLINE</small></section>
+<small>AAREPLAY &nbsp; R39 &nbsp; / &nbsp; OFFLINE</small></section>
 <footer><button id="apGo"><svg aria-hidden="true" class="ico play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg> Weiterspielen</button></footer></dialog><div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);
 'use strict';
 // NIGIN portable 2D fallback: explicitly an orientation aid, not a 3D or GIS renderer.
@@ -5058,7 +5058,7 @@ function render(now){
 function r97Frame(now){const xa25StartTime=performance.now(),xa25HadLast=last!==null;requestAnimationFrame(render);if(document.hidden||lost||r96TickFault){last=null;accumulator=0;xa5QualityFrames.length=0;return}if(AP.paused()){last=null;accumulator=0;return;}if(!Number.isFinite(now)||now<0||!Number.isSafeInteger(Math.round(now*1000))||(xa25HadLast&&now<=last))return;const previous28=last,elapsed=xa25HadLast?(now-last)/1000:FIXED;last=now;if(r59Benchmark&&r63PoseKey()!==r59Benchmark.pose)r59BenchCancel('Messung ungültig: Kamera verändert.');if(r59Benchmark&&(!Number.isFinite(elapsed)||elapsed<=0||elapsed>=1))r59BenchCancel('Messung ungültig: Frame-Unterbrechung über 1000 ms.');if(!S.started){accumulator=0;return}accumulator+=AP.cap(previous28,now);while(accumulator>=1000000){accumulator-=1000000;if(!S.motionPaused)S.time+=FIXED;try{AP.step(FIXED)}catch(e){r96TickFault=true;accumulator=0;r100bLifecycleStop();r93ClearInputs();if(r59Benchmark)r59BenchCancel('Simulation unterbrochen.');if(r62LabRun)r62FinishLab('Simulation unterbrochen.');$('error').hidden=false;$('error').querySelector('p').textContent='Simulation gestoppt. Bitte Datei neu öffnen.';window.apFail();console.error(e);return;}}if(r59Benchmark){
   const bc=r59Benchmark.benchCamera;S.mode='drone';S.droneTarget=bc.target.slice();S.zoom=bc.zoom;S.orbit=bc.orbit;S.pitch=bc.pitch;
   // Rendering remains active; locomotion and time are held while benchmark records frame pacing.
- }if(vqDpr!==(window.devicePixelRatio||1))resize();r62TourTick(now);r64CheckReference();if(xaTrail){if(!xaTrailValid())xaLeave();else xaRefresh()}const camera=AP.camera(elapsed);r100bFrame(camera);if(!AP.software(camera,elapsed)){r94cSync(camera);r94cBound=null;const dusk=[[.69,.79,.80],[.81,.77,.67],[.28,.36,.47]][S.day];const [renderW,renderH]=vqBufferSize();if(renderW<1||renderH<1)return;gl.viewport(0,0,renderW,renderH);gl.clearColor(...dusk,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);const r94eGpuActive=r94eGpuGate();if(r94eGpuActive){r90GpuTimer.collect();r90GpuTimer.begin();}else if(xa26Eligible())xaTrail.pace.begin(gl,now);drawSky(camera);gl.enable(gl.DEPTH_TEST);r66ActiveLOD=r66ResolveLOD(camera.ey);r68Update(now,r66ActiveLOD);xa25Apply();gl.uniformMatrix4fv(uni.vp,false,camera.mat);gl.uniform3fv(uni.eye,camera.ey);gl.uniform1f(uni.day,[1,.74,.35][S.day]);gl.uniform3fv(uni.fog,dusk);gl.uniform1f(uni.time,S.time);gl.uniform1f(uni.detail,S.visualDetail);gl.uniform1f(uni.wind,x33Test()?-1:S.wind);gl.uniform1f(uni.geo,S.geoMode?1:0);gl.uniform1f(uni.reflection,S.reflection);gl.uniform1f(uni.materialMix,r59MaterialMix);gl.uniform1f(uni.waterStructure,r59WaterStructure);gl.uniform1f(uni.lightModel,r59LightModel);gl.uniform1f(uni.filmic,r61Filmic);gl.uniform1f(uni.atmosphere,r63Atmosphere);gl.uniform1f(uni.shoreFoam,r65ShoreFoam);
+ }if(AP.fit39()||vqDpr!==(window.devicePixelRatio||1))resize();r62TourTick(now);r64CheckReference();if(xaTrail){if(!xaTrailValid())xaLeave();else xaRefresh()}const camera=AP.camera(elapsed);r100bFrame(camera);if(!AP.software(camera,elapsed)){r94cSync(camera);r94cBound=null;const dusk=[[.69,.79,.80],[.81,.77,.67],[.28,.36,.47]][S.day];const [renderW,renderH]=vqBufferSize();if(renderW<1||renderH<1)return;gl.viewport(0,0,renderW,renderH);gl.clearColor(...dusk,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);const r94eGpuActive=r94eGpuGate();if(r94eGpuActive){r90GpuTimer.collect();r90GpuTimer.begin();}else if(xa26Eligible())xaTrail.pace.begin(gl,now);drawSky(camera);gl.enable(gl.DEPTH_TEST);r66ActiveLOD=r66ResolveLOD(camera.ey);r68Update(now,r66ActiveLOD);xa25Apply();gl.uniformMatrix4fv(uni.vp,false,camera.mat);gl.uniform3fv(uni.eye,camera.ey);gl.uniform1f(uni.day,[1,.74,.35][S.day]);gl.uniform3fv(uni.fog,dusk);gl.uniform1f(uni.time,S.time);gl.uniform1f(uni.detail,S.visualDetail);gl.uniform1f(uni.wind,x33Test()?-1:S.wind);gl.uniform1f(uni.geo,S.geoMode?1:0);gl.uniform1f(uni.reflection,S.reflection);gl.uniform1f(uni.materialMix,r59MaterialMix);gl.uniform1f(uni.waterStructure,r59WaterStructure);gl.uniform1f(uni.lightModel,r59LightModel);gl.uniform1f(uni.filmic,r61Filmic);gl.uniform1f(uni.atmosphere,r63Atmosphere);gl.uniform1f(uni.shoreFoam,r65ShoreFoam);
  const materialUniforms=[uni.atlasTexture,uni.atlasGravel,uni.atlasRoof,uni.atlasWall];
  for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+xa17AtlasUnits[i]);gl.bindTexture(gl.TEXTURE_2D,r59AtlasTextures[i]);gl.uniform1i(materialUniforms[i],xa17AtlasUnits[i]);}
  gl.activeTexture(gl.TEXTURE0);
@@ -13937,7 +13937,7 @@ function showRun28(d){
 
 // Intervals between actual animation callbacks. Exclude the first frame after a pause.
 const cadence={all:[],next:0,seconds:0,total:0,changes:0,large:0};
-let pictureURL='',photoSerial=0;
+let pictureURL='',photoSerial=0,resize39=false;
 function percentile(arr,q){return arr[Math.ceil(arr.length*q)-1]}
 function timeSample(ms){
  if(!Number.isFinite(ms)||ms<=0)return;
@@ -13947,14 +13947,16 @@ function timeSample(ms){
  t.all[t.next]=ms;t.next=(t.next+1)%3600;
  track10(ms);
  const next=pace22.add(ms,{q:S.quality,top:top22(),floor:floor22(),soft:autoSlow,res:automatic,cpu:renderer==='auto'&&!cpuOnly&&!cpuFailure});
- if(next?.q!==undefined&&next.q!==S.quality){S.quality=next.q;t.changes++;resize()}
+ // A new size clears the canvas, and this runs after drawing. So the size follows right before the next picture is drawn.
+ if(next?.q!==undefined&&next.q!==S.quality){S.quality=next.q;t.changes++;resize39=true}
  if(next?.soft!==undefined){autoSlow=next.soft;renderSwaps++;updateMode()}
  if(!autoSlow)told22=false;
  else if(!told22&&!pace22.trying){told22=true;tip('CPU-Ansicht aktiv · Grafikmodus im Menü',2.1)}
 }
+function fit39(){const due=resize39;resize39=false;return due}
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
- return {session28:summary28(),cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R38',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
+ return {session28:summary28(),cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R39',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
 }
 function showTimes(){
  const d=reportTimes();showRun28(d);$('apPurge').disabled=!!trial10||!(record10||d.frames);
@@ -13968,7 +13970,7 @@ $('apClearTime').onclick=resetTimes;
 $('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
 function downloadTimes(r,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,r.fullIntervalsMs?0:2)],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download='Aareplay_R38_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ a.href=url;a.download='Aareplay_R39_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
 // A timed run has its own snapshot. It survives reconfiguration and continued play.
 // Keep the ordered samples only for a manual run. The regular JSON stays bounded.
@@ -14183,7 +14185,7 @@ function end20(broken){
 function report20(t,broken){
  const rows=t.list.filter(q=>q.work.length>=3).map(q=>{const a=q.work.slice().sort((x,y)=>x-y);return {...q,n:a.length,mid:percentile(a,.5),slow:percentile(a,.95)}});
  const gaps=t.gaps.sort((a,b)=>a-b),beat=gaps.length>8?percentile(gaps,.5):0;
- const lines=['Aareplay R38 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
+ const lines=['Aareplay R39 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
  lines.push(beat?'Ruhephase rund '+Math.round(1000/beat)+' Animationsaufrufe/s':'Ruhetakt nicht gemessen','Testszene · Zeit in ms inkl. Grafikabfrage, Median / P95 (Anzahl)');
  for(const [mode,name] of modes20){
   const own=t.list.filter(q=>q.mode===mode);if(!own.length)continue;
@@ -14294,7 +14296,7 @@ $('clear30').onclick=()=>{
 $('save30').onclick=()=>{
  if(!latest30||!reference30)return;
  const second=latest30!==reference30?latest30:null;
- downloadTimes({schema:'aareplay.device.v2',version:'R38',first:reference30,second,
+ downloadTimes({schema:'aareplay.device.v2',version:'R39',first:reference30,second,
   comparison:second?compare30(reference30,second):null},'Geraetepruefung')
 };
 
@@ -14757,7 +14759,7 @@ function light(next){
  if(next.sight18){gl.uniform3f(next.sight18,veil18.x,veil18.y,veil18.z);gl.uniform2f(next.veil18,veil18.leaves,veil18.bark)}
  gl.uniform4f(next.apLight,hero.x,hero.z,hero.h,1-.8*clamp((hero.y-shade23(hero))/1.6,0,1))
 }
-return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera,mesh,paused,draw,present}
+return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera,mesh,paused,draw,present,fit39}
 
 })();
 })();</script></body></html>
