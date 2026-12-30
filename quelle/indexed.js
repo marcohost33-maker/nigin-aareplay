@@ -39,19 +39,35 @@ for(let i=0;i<cat.v.length/3;i++){
   if(Number.isInteger(leg)&&leg>=0&&leg<4&&cat.w[j]>.45)soleLists[leg].push(i*9)
  }
 }
+// Only reuse support samples for soles rigidly bound to one foot.
+const rigid37=soleLists.map((ids,i)=>ids.length>0&&ids.every(o=>{
+ const j=o/9*4;
+ let hits=0;
+ for(let k=j;k<j+4;k++)if(cat.w[k]!==0){
+  if(cat.w[k]!==1||cat.j[k]!==6+3*i)return false;
+  hits++
+ }
+ return hits===1
+}));
 const contactReport={shift:0,mins:[],stance:[],raw:[]};
 // Solve only the support vertices before committing a full skin. Match the two
 // float32 roundings in skinApply and in the final world-space output.
-function supportCat(p,refitted,mats,cs,sn,cp,sp){
+function supportCat(p,refitted,mats,cs,sn,cp,sp,reuse37=0){
  const vtx=cat.v, w=cat.w, joints=cat.j;
  const elevated=p.perch||logAt(p.x,p.z);
  const values=contactReport.raw,stance=contactReport.stance;
  let min=Infinity,high=-Infinity;
  for(let i=0;i<4;i++){
   stance[i]=pawStands(p,i);
+  // A local re-solve cannot change a different rigid paw. World space,
+  // surface and orientation are identical within this draw call.
+  if(rigid37[i]&&(reuse37&(1<<i))){
+   if(stance[i]){min=Math.min(min,values[i]);high=Math.max(high,values[i])}
+   continue
+  }
   let v=Infinity;
   // A reach guard for hanging paws is not a collision surface.
-  const guard=!stance[i];
+  const guard=!p.trailSupport;
   for(let o of soleLists[i]){
    const i=o/3,j=o/9*4,x=vtx[i],y=vtx[i+1],z=vtx[i+2];
    let ax=0,ay=0,az=0;
@@ -76,7 +92,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
   // On level ground a sole reads -.0195 here and the shift below makes up for it. Bring every low paw at least
   // there, even if it is the only one down, but never up to one that hangs out of reach.
   contactReport.refit=p.trailSupport&&(high-min>.0055||min<-.025);
-  if(contactReport.refit){const aim=Math.max(-.0195,Math.min(high,.022)-.0015);return values.map((y,i)=>stance[i]?clamp(aim-y,0,.2):0)}
+  if(contactReport.refit){const aim=Math.max(-.0195,Math.min(high,.022)-.0015);return values.map((y,i)=>stance[i]?clamp(aim-y,0,.32):0)}
  }
  let delta=Number.isFinite(min)?clamp(.001-min,-.028,p.trailSupport?.068:.058):0;
  // All paws can be swinging during gallop even while the simulated body is

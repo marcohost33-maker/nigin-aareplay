@@ -10,7 +10,7 @@ import {availableParallelism, tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {GAME, ROOT, inline} from '../tools/pruefen.mjs';
 
-// [Name, Zeuge, Stelle im Spiel, Ersatz]
+// [Name, Zeuge, Stelle im Spiel, Ersatz, Testdatei, [zweite Stelle, Ersatz]]
 const FEHLER = [
   ['Standpfote gleitet mit', 'Pfoten am Boden \\(katze\\)', '}else{foot.x=ox;foot.z=oz}', '}else{pawPlace(p,foot,foot.x,foot.z,cs,sn)}'],
   ['Pfote wird beim Aufkommen mitgenommen', 'Pfoten am Boden \\(katze\\)', 'pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)\n }\n const heading', 'pawPlace(p,foot,foot.x,foot.z,cs,sn);pawPlant(p,foot)\n }\n const heading'],
@@ -21,7 +21,7 @@ const FEHLER = [
   ['Rumpf kippt zur Bergseite', 'Quer am Hang', 'p.roll=ease(over*c-up*n/1.5,bank)', 'p.roll=ease(over*c-up*n/1.5,-bank)'],
   ['Pfoten bleiben am Hang waagrecht', 'Pfoten an zufaelligen Orten \\(fuchs\\)', 'f.gx=lerp(f.gx||0,a,k);f.gz=lerp(f.gz||0,b,k)', 'f.gx=f.gz=0'],
   ['An der Stufe zaehlt nur die Pfotenmitte', 'Pfoten an zufaelligen Orten \\(fuchs\\)', 'target:[foot.x,y+Math.min(clear,.2),foot.z]', 'target:[foot.x,y,foot.z]'],
-  ['Katzenpfote an der Stufe zu wenig gehoben', 'Pfoten an seltenen Orten \\(katze\\)', 'stance[i]?clamp(aim-y,0,.2):0', 'stance[i]?clamp(aim-y,0,.044):0'],
+  ['Katzenpfote an der Stufe zu wenig gehoben', 'Pfoten an seltenen Orten \\(katze\\)', 'stance[i]?clamp(aim-y,0,.32):0', 'stance[i]?clamp(aim-y,0,.044):0'],
   ['Fuchs legt sich nicht hin', 'Ausruhen', 'crouch:.09,lie:.09,', 'crouch:.09,lie:0,'],
   ['Kamera sieht Ballen und Felsen nicht', 'Kamera: Ballen', 'up=Math.max(up,Math.min(over,before,1.2))', ''],
   ['Kamera schlaegt vor dem Ballen nach oben um', 'Kamera: Ballen', 'const up=dt>0?lift25+pitch:lift+pitch', 'const up=lift+pitch'],
@@ -75,7 +75,9 @@ const FEHLER = [
   ['Beschaedigtes Falterbuch wird geladen', 'Schmetterlinge', '!n.falter.every(v=>Number.isInteger(v)&&v>=0&&v<=9999)||', ''],
   ['Boden rechnet wieder mit dem Sinus', 'Himmel und Boden', 'sin(z/95.);}\nfloat hash(vec2 p){', 'sin(z/95.);}\nfloat hash(vec2 p){p=fract(sin(p));'],
   ['Katzenschwanz bleibt geperlt', 'Himmel und Boden', 'v[i*3+c]+=q.off[c]*(k-1)', 'v[i*3+c]+=0'],
-  ['Am Steilhang haengen alle Pfoten mit der einen', 'Pfoten an seltenen Orten \\(katze\\)', 'const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);', 'const more=Math.min(top,.022)-mins[i]-.001;'],
+  ['Am Steilhang haengen alle Pfoten mit der einen', 'Pfoten an seltenen Orten \\(katze\\)', 'const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);', 'const more=Math.min(top,.022)-mins[i]-.001;', 'browser',
+    // Seit R38 neigt sich der Rumpf vor der Landung, diese Stelle wird sonst nicht erreicht. Ohne die Neigung arbeitet sie wieder.
+    ['const approaching=gap<1.35&&', 'const approaching=false&&gap<1.35&&']],
   ['Schwung bleibt beim Hochziehen', 'Umwelt', 'if(p.speed<.5*want){p.mx*=k;p.mz*=k}', ''],
   ['An der Kante rutscht es seitlich weg', 'Umwelt', 'if(edge25(p,dx/far,dz/far))break;', ''],
   ['Oben kein Halt nach dem Loslassen', 'Umwelt', '(p.top?130:38)', '38'],
@@ -109,7 +111,7 @@ const FEHLER = [
   ['R31: Tiere im Messbild','Pruefszene ohne Marker','if(!check20)o=beasts23(o)','o=beasts23(o)','r31'],
   ['R32: Abbruch dreht Kamera','Blickschritte','released&&el.id===\'apCam\'&&stepLook32','el.id===\'apCam\'&&stepLook32','r32'],
   ['R32: Stick wiederholt Drehen','Blickschritte','strength>=.55&&armedLook32','strength>=.55','r32'],
-  ['R32: Pfote dreht mit','Sohlenpunkte','plantYaw32(f,p.h,lead);','void 0;','r32'],
+  ['R32: Pfote dreht mit','Sohlenpunkte','release37(f,p.h,lead,!p.air&&!landing&&!level);','void 0;','r32'],
   ['R32: Unterschenkel zieht Sohle mit','Sohlenpunkte','soleWeights32(cat);','void 0;','r32'],
   ['R33: falscher Radius am Hang','Digi Cat an Hang','g===GAIT18?.055**2:.01','.01','r33'],
   ['R33: Stufenkante in der Luft ignoriert','Digi Cat an Hang','contactReport.raw.some(y=>y<-.0001)','false','r33'],
@@ -117,7 +119,19 @@ const FEHLER = [
   ['R34: Folgetakt der Landung vergessen','Stufenabstieg und vertikale Blickgrenze','foot.catch34&&landed','false','r34'],
   ['R34: Bodenreserve im Flug fehlt','Stufenabstieg und vertikale Blickgrenze','.00035+room34-y','.00035-y','r34'],
   ['R34: Vollwinkel am Anschlag','Stufenabstieg und vertikale Blickgrenze',"el.id==='apCam'?pitch:null",'null','r34'],
-  ['R35: Hilfsfläche als Boden','Pfotenwechsel und reduziertes Blickfeld','const guard=!stance[i];','const guard=true;','r35'],
+  ['R38: Neigung bergauf erst beim Fallen','Landung bergauf und Pfoten im Flug','const approaching=gap<1.35&&','const approaching=false&&gap<1.35&&','r38'],
+  ['R38: Hub im Flug fest begrenzt','Landung bergauf und Pfoten im Flug','Math.min(.4,.22*sc,','Math.min(.2,','r38'],
+  ['R38: Fenster ohne Verzögerung','Freier Schritt am Hang und beim Wiederanlaufen','const slack=.108*ease38','const slack=0*ease38','r38'],
+  ['R38: Kein Einrollen','Freier Schritt am Hang und beim Wiederanlaufen','const limit=.006+.284*ease38((f.u-.024)/.145);','const limit=.29;','r38'],
+  ['R38: Neustart springt','Freier Schritt am Hang und beim Wiederanlaufen','&&f.u===f.prevU38&&!f.paused38','&&false','r38'],
+  ['R37: Ausdrehen fehlt','Sohlenrand beim Drehen und nach Flug','if(enabled&&!f.stance&&!f.catch34&&last!==undefined&&f.u<.36)','if(false)','r37'],
+  ['R37: Schwungreserve fehlt','Sohlenrand beim Drehen und nach Flug','Math.max(travel+angular,approach)/.034','travel/.065','r37'],
+  ['R37: Drehen in der Luft','Sohlenrand beim Drehen und nach Flug','lead,!p.air&&!landing&&!level','lead,!landing&&!level','r37'],
+  ['R37: Fremde Messung','Sohlenrand beim Drehen und nach Flug','if(after[i]===(before?.[i]??0))','if(true)','r37'],
+  ['R36: Schritthöhe ohne Weg und Restphase','Bodenfreiheit beim Auslaufen und an Stufen','const room=swing36(p,i);','const room=clearance35(p,i);','r36'],
+  ['R36: Restschritt fällt aus','Bodenfreiheit beim Auslaufen und an Stufen','||contactReport.stance.includes(false)','||false','r36'],
+  ['R36: Hub am Hang zu kurz','Bodenfreiheit beim Auslaufen und an Stufen','clamp(aim-y,0,.32)','clamp(aim-y,0,.2)','r36'],
+  ['R35: Hilfsfläche als Boden','Pfotenwechsel und reduziertes Blickfeld','const guard=!p.trailSupport;','const guard=true;','r35'],
   ['R35: Stufenkorrektur fehlt','Pfotenwechsel und reduziertes Blickfeld','const edge35=swingPass===2','const edge35=swingPass===5','r35'],
   ['R35: Transfer gesperrt','Pfotenwechsel und reduziertes Blickfeld','n<2||!pick','n<5||!pick','r35'],
   ['R35: Drehreserve ignoriert','Pfotenwechsel und reduziertes Blickfeld','Math.max(0,reserve)+.033','Math.max(0,reserve)+.15','r35'],
@@ -130,14 +144,14 @@ const wort = (process.argv[2] || '').toLowerCase(), wahl = FEHLER.filter((f, i) 
 if (!wahl.length) throw Error('Kein Fehler heisst so.');
 const spiel = readFileSync(join(ROOT, GAME), 'utf8');
 // Zuerst alle Stellen suchen: eine verschobene soll nicht erst nach Minuten auffallen.
-const weg = FEHLER.filter(([, , stelle]) => spiel.split(stelle).length !== 2).map(([name]) => name);
+const weg = FEHLER.filter(([, , stelle, , , dazu]) => [stelle, ...dazu ? [dazu[0]] : []].some(s => spiel.split(s).length !== 2)).map(([name]) => name);
 if (weg.length) throw Error('Stelle nicht genau einmal im Spiel: ' + weg.join(', '));
 console.log('Basis',GAME,createHash('sha256').update(spiel).digest('hex'),'Auswahl',wahl.length,'von',FEHLER.length);
 if(process.env.AARE_LISTE==='1'){for(const f of wahl)console.log(FEHLER.indexOf(f)+1,f[0],f[1]);process.exit(0)}
 const ordner = mkdtempSync(join(tmpdir(), 'aare-'));
 let offen = 0;
-function laufen([name, zeuge, stelle, ersatz, suite='browser'], nr) {
-  let html = spiel.replace(stelle, () => ersatz);
+function laufen([name, zeuge, stelle, ersatz, suite='browser', dazu], nr) {
+  let html = spiel.replace(stelle, () => ersatz); if (dazu) html = html.replace(dazu[0], () => dazu[1]);
   for (const tag of ['script', 'style']) html = html.replace(new RegExp(`${tag}-src '[^;]*'`), `${tag}-src ${inline(html, tag).join(' ')}`);
   const datei = join(ordner, nr + '.html'); writeFileSync(datei, html);
   return new Promise(fertig => {

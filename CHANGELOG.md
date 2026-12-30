@@ -6,7 +6,24 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, lokal inzwischen `NIGIN_Aareplay_R35.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, inzwischen `NIGIN_Aareplay_R38.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R38 · 30.12.2026
+
+Fasst die internen Stände R36, R37 und R38c sowie die Hangkorrektur H3 zusammen. Alle Änderungen am Spiel betreffen die Darstellung von Digi Cat.
+
+**Behoben**
+
+- Sprung bergauf: Der Rumpf stellt sich auf den Hang ein, sobald dieser näher kommt, auch wenn die Katze noch steigt. Die Stützpfote setzt am Boden auf statt darüber. Eine fliegende Pfote, die in den Hang gerät, wird je nach Grösse der Katze um bis zu 40 cm statt 20 cm angehoben.
+- Die freie Sohle behält beim Abbremsen und an Stufen Abstand zum Boden, und ein begonnener Schritt wird auch im Stand sauber beendet. Am Steilhang rechnet die Kollision mit der wirklichen Oberfläche.
+
+**Geändert**
+
+- Beim Abheben dreht die Pfote weich aus dem Weltwinkel des Standes. Kleine freie Schritte gleiten weniger zur Seite. Schritte ab 10 cm bleiben unverändert, damit das Aufsetzen nicht ruckt.
+
+**Prüfungen**
+
+- `r36.test.mjs`, `r37.test.mjs` und `r38.test.mjs`, drei Dateien mit Modultests und zwölf eingebaute Fehler in der Gegenprobe. `messen.mjs` erfasst Schrittwechsel, Eindringtiefe und den stärksten Ausschlag über alle Sohlenpunkte.
 
 ### R35 · lokale Vorschau vom 29.12.2026
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import re,base64,hashlib,json,sys
 if sys.argv[1:] not in ([],['--pruefen']):sys.exit('Aufruf: build.py [--pruefen]')
 D=Path(__file__).resolve().parent
-STAND='R35' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
+STAND='R38' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
 read=lambda f:(D/f).read_text(encoding='utf-8')
 a=read('aarewelt.html')
 cat=read('katze.js')

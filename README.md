@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="https://nigin-aareplay.pages.dev/">Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="NIGIN_Aareplay_R35.html">Offline-Spiel öffnen</a></b> &nbsp;·&nbsp; Version R35 · Lokale Vorschau</p>
+<p align="center"><b><a href="https://nigin-aareplay.pages.dev/">Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="NIGIN_Aareplay_R38.html">Offline-Spiel öffnen</a></b> &nbsp;·&nbsp; Version R38 · Lokale Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
@@ -82,6 +82,16 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 | Digi Cat: Samtpfoten | Balance 10 | geht lautlos, sprintet halb so laut |
 | Digi Cat: Doppelsprung | Sprungkraft 10 | springt in der Luft nochmals |
 | Digi Cat: Neun Leben | Gesundheit 7 | verliert das letzte Herz höchstens alle 90 Sekunden |
+
+## Neu in R38
+
+Diese Fassung verbessert die Pfoten von Digi Cat. Nigin, Karte, Steuerung und Spielstände bleiben gleich, der Laufweg der Katze auch.
+
+- **Sprung bergauf:** Die Katze neigt den Rumpf jetzt schon, wenn ihr der Hang entgegenkommt, und nicht erst im Fallen. Vorher konnte eine stützende Pfote beim Aufsetzen für einen Augenblick rund 12 cm über dem Boden stehen, und fliegende Pfoten steckten manchmal im Hang.
+- **Schritte:** Die freie Pfote hebt sich beim Auslaufen und an Stufen genug, statt über den Boden zu schleifen. Beim Abheben dreht sie sich weich aus, kleine Schritte gleiten weniger zur Seite.
+- **Noch zu sehen:** Im freien Schwung kann eine Pfote bei schnellen Wenden weiterhin ruckartig versetzen. Wie das auf einem echten Bildschirm wirkt, ist noch nicht beurteilt.
+
+Die Fassung fasst die internen Stände R36, R37 und R38c zusammen und enthält zusätzlich die Hangkorrektur H3. Ein Zwischenstand, der ebenfalls R38 hiess, wurde verworfen; massgebend ist die Prüfsumme unten. Die Tests stehen in `tests/r36.test.mjs` bis `tests/r38.test.mjs`.
 
 ## Neu in R35
 
@@ -205,7 +215,7 @@ Unter **Uferpause → Talente** kannst du zwischen Nigin und Digi Cat umschalten
 ## Was es ist und was (noch) nicht
 
 - Die Landschaft ist an die Aare angelehnt, aber frei modelliert. Es sind keine Geodaten, Fotos oder fremden Bilder eingebaut.
-- **Keine Gerätetests auf echter Hardware.** R34 ist in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt; die automatische Auflösung ist an nachgebildeten Geräten erprobt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
+- **Keine Gerätetests auf echter Hardware.** Die Spieldatei wird in Chromium, Firefox und WebKit mit Software-Rendering und simulierten Berührungen geprüft, noch nicht auf echten Telefonen oder Tablets und nicht mit einem echten Gamepad. Bildrate, Wärme und Akkuverbrauch auf Geräten sind unbekannt; die automatische Auflösung ist an nachgebildeten Geräten erprobt. Hilfreich ist der Text aus *Uferpause → Bild & Ton → Gerät prüfen*.
 - **Pfoten:** Beide Tiere benutzen denselben Schrittplaner. Eine tragende Pfote bleibt liegen, bis das Bein zu kurz wird; die Zahlen stehen unten. Dafür hebt die Katze ihre Pfoten früher als in R17: Beim Wenden stehen etwa 11 % weniger Pfoten am Boden. Im Sprint galoppieren beide Tiere: Zusammen mit Gehen und Wenden berührt in 5 bis 10 % der Bilder keine Pfote den Boden (R22: 2 bis 7 %).
 - **Hang:** Der Rumpf neigt sich in Laufrichtung zu drei Vierteln (am Steilhang fast ganz) und quer dazu zur Hälfte mit, den Rest gleichen die Beine aus. Ab etwa 17° ducken sich beide Tiere etwas. Die Pfoten legen sich an den Boden, bei Digi Cat bleibt am Steilhang ein Winkel von rund 10°. Beim Stehenbleiben hängt dort vereinzelt eine Pfote bis 3 cm über dem Boden (Nigin: in 1 von 1000 Fällen, wie in R24), und eine tragende Katzenpfote rückt in 15 von 1000 Takten um 10 bis 13 mm (R24: in 5 von 1000), weil Digi Cat schneller rennt. An einer senkrechten Stufe kann eine Sohle seitlich hineinragen.
 - **Sicht:** Laub zwischen Kamera und Tier wird durchscheinend, am Hochsitz auch der Stamm. Das gilt auch für Hecken und Blumen am Atelierhaus. Über Gelände, Ballen, Felsen und Holz steigt die Kamera hinweg. Dicht an Häusern verdecken Hausteile das Tier noch selten: in 2 von 12 000 zufälligen Lagen zu mehr als der Hälfte.
@@ -223,7 +233,7 @@ Unter **Uferpause → Talente** kannst du zwischen Nigin und Digi Cat umschalten
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-ff22ab245329e31f990753ec2686c25f88d547e9c39d46aff02b3d0f6a6f9fe0  NIGIN_Aareplay_R35.html
+c7807e990c812e0bc30bf2994cab57b0ee84ecad51a01ddf86437c578f146b04  NIGIN_Aareplay_R38.html
 ```
 
 ## Bauen und prüfen
@@ -234,13 +244,14 @@ Die Spieldatei entsteht aus den Quellen in `quelle/`. Der Bau braucht nur Python
 python quelle/build.py --pruefen          # Neubau ist Byte für Byte gleich, schreibt nichts
 node tools/pruefen.mjs                    # Content-Security-Policy, Prüfsumme und die Angaben in dieser Datei
 node --test "tests/module/test_*.mjs"     # Rechenmodule, ohne Browser
-node --test --test-concurrency=1 tests/browser.test.mjs tests/r28.test.mjs tests/r29.test.mjs tests/r30.test.mjs tests/r31.test.mjs tests/r32.test.mjs  # Browser mit Playwright und axe-core
+node --test --test-concurrency=1 tests/browser.test.mjs tests/r28.test.mjs tests/r29.test.mjs tests/r30.test.mjs tests/r31.test.mjs tests/r32.test.mjs tests/r33.test.mjs tests/r34.test.mjs tests/r35.test.mjs tests/r36.test.mjs tests/r37.test.mjs tests/r38.test.mjs  # Browser mit Playwright und axe-core
 node tests/vergleich26.mjs                # zwei Startfolgen mit 96 Begegnungen pro Reihe
 node tests/sicht26.mjs messbilder          # fünf Ansichten, Ausgabeordner lokal
-node tests/gegenprobe.mjs                 # 99 vorbereitete Fälle
+node tests/gegenprobe.mjs                 # alle vorbereiteten Fälle
 node tests/gegenprobe.mjs R28:            # sechs Fälle aus R28
 node tests/gegenprobe.mjs R29:            # vier Fälle aus R29
 node tests/gegenprobe.mjs R30:            # drei Fälle aus R30
+node tests/gegenprobe.mjs R38:            # fünf Fälle aus R38
 node tests/mehrfinger30.mjs              # Chromium mit simulierten Berührungen
 AARE_LISTE=1 node tests/gegenprobe.mjs    # nur Einbaustellen und Auswahl prüfen
 ```

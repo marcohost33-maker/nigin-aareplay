@@ -41,9 +41,10 @@ export function vorbereiten() {
 // [Folge, Takt, Pfote, mm, x, z]. `kippGrad` ist der Winkel zwischen Sohle und Boden: eine waagrechte Pfote am Hang beruehrt
 // ihn mit einer Kante und faellt sonst nicht auf. `ruck` ist die Aenderung des senkrechten Rumpfausgleichs je Takt (nur Katze), `bahn` eine
 // Pruefzahl des Laufwegs: zwei Fassungen mit gleicher Zahl unterscheiden sich nur im Bild, nicht in der Bewegung.
-export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', nahpunkt=false, detail33=false, trace34=false}) {
+export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', nahpunkt=false, detail33=false, trace34=false, wide37=false, norm37=false, scan38=false}) {
   const frames=[];
-  const movement35={status:"",yaw:[],idle:0,limited:0,maxRun:0,nearPairs:0,nearOver:0,maxNear:0,freeOver:0,maxFree:0,slip:0,stanceSteps:0,stops:0,noSupport:0};
+  const range37=[],pass38=[],wide38=[];
+  const movement35={samples36:0,weighted36:0,vertical36:0,peakY36:0,allUnder36:[],under36:[],events:[],phases:Array.from({length:4},()=>Array(10).fill(0)),status:"",yaw:[],idle:0,limited:0,maxRun:0,nearPairs:0,nearOver:0,maxNear:0,freeOver:0,maxFree:0,slip:0,stanceSteps:0,stops:0,noSupport:0};
   let streak35=0;
   const zufall = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), felder = [];
@@ -69,7 +70,10 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', n
   });
   qa.dogMode?.('keine'); if (probe().isCat !== (tier === 'katze')) qa.act('x');
   // Vorderster, hinterster, linkster und rechtester Punkt jeder Sohle, einmal im Stand auf ebenem Boden bestimmt.
-  qa.keys.clear(); qa.here(orte[0].x, orte[0].z); qa.run(30);
+  qa.keys.clear(); qa.here(orte[0].x, orte[0].z);
+  // Optional canonical pose for the angle estimate. Preserve historical mode for archived runs.
+  if(norm37)probe().hero.h=0;
+  qa.run(30);
   const kanten = (netz => { const w = probe().hero.h, c = Math.cos(w), s = Math.sin(w); return sohlen(netz).map(l => [q => netz[q] * s - netz[q + 2] * c, q => netz[q] * c + netz[q + 2] * s].map(f => [l.reduce((a, b) => f(b) > f(a) ? b : a), l.reduce((a, b) => f(b) < f(a) ? b : a)])); })(qa.mesh());
   const kippung = (netz, i) => Math.atan(Math.hypot(...kanten[i].map(([a, b]) => (netz[a + 1] - hoch(netz[a], netz[a + 2]) - netz[b + 1] + hoch(netz[b], netz[b + 2])) / Math.max(.02, Math.hypot(netz[a] - netz[b], netz[a + 2] - netz[b + 2]))))) * 180 / Math.PI;
   const kipp = [], spalt = [], ruck = [], landung = [], anflug = []; let vorher = null, zuletzt = null;
@@ -108,7 +112,7 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', n
           if(!liste.length)throw Error('Leere Sohle');
           points=liste.map(o=>[netz[o],netz[o+2],1000*(netz[o+1]-qa.height(netz[o],netz[o+2]))]);
         }
-        return {angle33:detail33?h.h+(h.paws?.[i]?.twist32||0):0,points,x: x / liste.length, z: z / liste.length, hoch: spalt, steht: !h.air && !stamm && (h.paws ? h.paws[i].stance : spalt < .004)};
+        return {ys:detail33||trace34?liste.map(o=>netz[o+1]):null,u:h.paws?.[i]?.u??0,angle33:detail33?h.h+(h.paws?.[i]?.twist32||0):0,points,x: x / liste.length, z: z / liste.length, hoch: spalt, steht: !h.air && !stamm && (h.paws ? h.paws[i].stance : spalt < .004)};
       });
       jetzt.forEach((p, i) => { if (!p.steht) return; const mm = p.hoch * 1000; spalt.push(mm); kipp.push(kippung(netz, i)); if (Math.abs(mm) > 15) daneben.push([folge, n, i, +mm.toFixed(1), +h.x.toFixed(2), +h.z.toFixed(2)]); });
       if (tier === 'katze') { if (h.air) vorher = null; else { if (vorher !== null) ruck.push(Math.abs(bericht.shift - vorher) * 1000); vorher = bericht.shift; } }
@@ -146,14 +150,63 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', n
           if(!jetzt.some(p=>p.steht))m.noSupport++;
           if(speed<.05)m.idle++;
         }
+        if(!stamm&&!h.air)jetzt.forEach((p,i)=>{
+          m.samples36++;
+          if(p.hoch<-.0001)m.allUnder36.push([folge,n,i,p.steht,1000*p.hoch,h.speed,bericht.swingPass,bericht.shift])
+        });
         if(alt&&!h.air&&!alt.luft)jetzt.forEach((p,i)=>{
           const last=alt[i];
           if(!last.points||!p.points)return;
-          let peak=-1;
+          const phase=(last.steht?2:0)+(p.steht?1:0),counts=m.phases[phase];
+          const u=h.paws?.[i]?.u??0;
+          let heightScore=0,peak=-1,d10=-1,d15=-1,all=0,vertex=-1,dy=0;
+          let dy38=0,id38=0;
+          counts[0]++;
           for(let j=0;j<p.points.length;j++){
             const a=last.points[j],b=p.points[j];
-            if(Math.abs(a[2])<=5&&Math.abs(b[2])<=5)peak=Math.max(peak,1000*Math.hypot(a[0]-b[0],a[1]-b[1]))
+            const hh=Math.max(Math.abs(a[2]),Math.abs(b[2])),dr=1000*Math.hypot(a[0]-b[0],a[1]-b[1]);
+            if(!Number.isFinite(dr+hh))throw Error('Punktweg');
+            all=Math.max(dr,all);
+            if(scan38){
+              const v=1000*(p.ys[j]-last.ys[j]);
+              if(Math.abs(v)>Math.abs(dy38)){dy38=v;id38=j}
+            }
+            // Exponential weighting without a hard contact threshold.
+            if(dr>heightScore)heightScore=Math.max(heightScore,dr*Math.exp(-hh/20));
+            if(hh<=15)d15=Math.max(d15,dr);
+            if(hh<=10)d10=Math.max(d10,dr);
+            if(hh<=5&&dr>peak){peak=dr;vertex=j;dy=1000*(p.ys[j]-last.ys[j])}
           }
+          if(scan38){
+            // Micrometres, paired by position in the non-flight stream.
+            pass38.push(Math.round(all*1000),Math.round(dy38*1000),id38);
+            if(d15>10)wide38.push([folge,n,i,phase,d10,d15,all,dy38,id38])
+          }
+          const vy=Math.abs(p.ys[0]-last.ys[0])*1000;
+          m.weighted36+=heightScore;m.vertical36+=vy;m.peakY36=Math.max(m.peakY36,vy);
+          if(wide37&&(d10>10||vy>302)){
+            let point=-1,offset=null;
+            const along=p.points.map(([x,z,h],k)=>{
+              const [a,b,y]=last.points[k];
+              return Math.max(Math.abs(h),Math.abs(y))<=10?1000*Math.hypot(x-a,z-b):-1
+            });
+            if(d10>10){
+              point=along.indexOf(d10);
+              if(point<0)throw Error('Randpunkt fehlt');
+              offset=[last.points[point][2],p.points[point][2]]
+            }
+            range37.push([folge,n,i,phase,d10,point,offset,vy,all,u])
+          }
+          if(d10>10)counts[1]++;
+          if(d15>10)counts[2]++;
+          if(peak>=0)counts[3]++;
+          if(peak>10)counts[4]++;
+          if(all>10)counts[5]++;
+          counts[6]=Math.max(counts[6],all);
+          counts[7]+=all;
+          if(p.hoch<-.0001){counts[8]++;m.under36.push([folge,n,i,phase,p.hoch*1000,h.speed,bericht.swingPass,bericht.shift])}
+          counts[9]=Math.min(counts[9],1000*p.hoch);
+          if(peak>10)m.events.push([folge,n,i,phase,peak,vertex,last.points[vertex][2],p.points[vertex][2],dy,last.u,u,h.speed,!!h.paws?.[i]?.catch34]);
           if(peak<0)return;
           m.nearPairs++;m.maxNear=Math.max(m.maxNear,peak);m.slip+=peak;
           if(peak>10)m.nearOver++;
@@ -163,6 +216,8 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', n
       if(trace34)frames.push({folge,n,air:h.air,heading:h.h,turn:h.turn,speed:h.speed,xyz:[h.x,h.y,h.z],
         paws:jetzt.map((p,i)=>({x:p.x,z:p.z,gap:p.hoch*1000,stance:p.steht,
           twist:h.paws?.[i]?.twist32??0,u:h.paws?.[i]?.u??0,
+          ...(scan38?{y:p.ys[0],goal:[h.paws[i].wx,h.paws[i].wz],width:h.paws[i].off,lift:h.paws[i].lift,shift:bericht.shift}:{}),
+          maxVertical37:alt&&p.ys?Math.max(...p.ys.map((y,j)=>1000*Math.abs(y-alt[i].ys[j]))):null,
           maxPoint:alt&&p.points?Math.max(...p.points.map(([x,z],j)=>1000*Math.hypot(x-alt[i].points[j][0],z-alt[i].points[j][1]))):null,
           nearPoint:alt&&p.points?p.points.reduce((v,[x,z,y],j)=>{
             const [a,b,c]=alt[i].points[j];return Math.abs(y)<=5&&Math.abs(c)<=5?Math.max(v||0,1000*Math.hypot(x-a,z-b)):v
@@ -207,7 +262,7 @@ export function gang({art = 'wenden', von, bis, tier = 'katze', wo = 'felder', n
   qa.keys.clear();
   const zahl = a => ({paare: a.length, ueber10mm: a.filter(v => v > 10).length, ueber100mm: a.filter(v => v > 100).length, maxMm: +a.reduce((m, v) => Math.max(m, v), 0).toFixed(1), summeMm: Math.round(a.reduce((m, v) => m + v, 0))});
   const lage = (a, ...q) => { a.sort((x, y) => x - y); return q.map(v => +(a[Math.floor((a.length - 1) * v)] ?? 0).toFixed(1)); };
-  return {...(trace34?{frames}:{}),...(detail33?{flight33,movement35}:{}),...(sole32?{sole32}:{}),rig:rig.samples?rig:null,takte, tier, wo, bahn: (bahn >>> 0).toString(16), aufStamm, kontakt: zahl(kontakt), nah: zahl(nah), landung: zahl(landung), anflugMm: lage(anflug, .5, .9), spaltMm: lage(spalt, 0, .01, .5, .99, 1), daneben: daneben.length, schlimmste: daneben.sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).slice(0, 5), kippGrad: lage(kipp, .5, .9, .99), ruckMm: lage(ruck, .5, .95, .99, 1), tragendePfoten: stand, laengsteLuftphase: laengste, standbeine: beine, ueberstreckt: gestreckt, laengstesBein: +bein.toFixed(3)};
+  return {...(scan38?{pass38,wide38}:{}),...(norm37?{edges37:kanten}:{}),...(wide37?{range37}:{}),...(trace34?{frames}:{}),...(detail33?{flight33,movement35}:{}),...(sole32?{sole32}:{}),rig:rig.samples?rig:null,takte, tier, wo, bahn: (bahn >>> 0).toString(16), aufStamm, kontakt: zahl(kontakt), nah: zahl(nah), landung: zahl(landung), anflugMm: lage(anflug, .5, .9), spaltMm: lage(spalt, 0, .01, .5, .99, 1), daneben: daneben.length, schlimmste: daneben.sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).slice(0, 5), kippGrad: lage(kipp, .5, .9, .99), ruckMm: lage(ruck, .5, .95, .99, 1), tragendePfoten: stand, laengsteLuftphase: laengste, standbeine: beine, ueberstreckt: gestreckt, laengstesBein: +bein.toFixed(3)};
 }
 
 // Laeuft im Browser. Strahlen vom Auge zu 24 Netzpunkten des Tiers gegen Laub, Holz, Haeuser und Gelaende der Welt.
