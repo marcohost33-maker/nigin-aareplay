@@ -47,7 +47,7 @@ def series(run,v2):
 
 def verify(d):
     keys(d,['schema','version','first','second','comparison'])
-    v2=d['schema']=='aareplay.device.v2' and d['version'] in ('R31','R32','R33','R34','R35')
+    v2=d['schema']=='aareplay.device.v2' and d['version'] in ('R31','R32','R33','R34','R35','R36','R37','R38')
     require(v2 or d['schema']=='aareplay.device.v1' and d['version']=='R30','Format')
     a,b,c=d['first'],d['second'],d['comparison']
     x=series(a,v2)

@@ -3,7 +3,7 @@ import sys,math,hashlib,csv
 from pathlib import Path
 from collections import Counter
 from bilanz33 import load,plans,tally,require,base,R34,num
-R35=hashlib.sha256((base/'NIGIN_Aareplay_R35.html').read_bytes()).hexdigest()
+R35='ff22ab245329e31f990753ec2686c25f88d547e9c39d46aff02b3d0f6a6f9fe0'
 challenge=[('steil','wenden',7341,7353),('stufe','halten',7881,7893),('alle','springen',8311,8323)]
 def rows(root):
     for name,suffix,plan,levels in plans(True)+[('Neu','test',challenge,[4,7,10])]:

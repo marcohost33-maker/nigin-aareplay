@@ -105,9 +105,18 @@ function pawGround(p,i,foot){return Number.isFinite(foot.wy)?pawRise(p,i,foot.wy
 // the legs do the rest, bent uphill and stretched downhill. Without it they run out of reach at about 25 degrees.
 const aloft21=p=>p.air&&!(p.vy<0&&p.y-deep23(p.x,p.z)<.7);
 function leanBody19(p){
- const g=gaitOf(p),flat=aloft21(p)||p.perch||p.climbing||logAt(p.x,p.z),at=z=>sole23(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
- const rise=flat?0:(at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc),lean=p.pull?.6:aloft21(p)&&!p.perch?clamp(p.vy*.045,-.26,.3):clamp((.75+.2*clamp((Math.abs(rise)-.3)/.3,0,1))*Math.atan(rise),-.62,.62);
- const side=(s,z)=>sole23(p.x+(s*Math.cos(p.h)-z*Math.sin(p.h))*g.sc,p.z+(s*Math.sin(p.h)+z*Math.cos(p.h))*g.sc),w=g.half;
+ const g=gaitOf(p);
+ // An uphill jump can touch down while world vy is still positive.
+ // Measure approach relative to terrain. Use the actual slope, not the
+ // hanging-paw guard, only for this advance estimate of trunk attitude.
+ const jumping=g===GAIT18&&p.air&&!p.perch&&!p.climbing&&!p.trunk&&!logAt(p.x,p.z);
+ const gap=jumping?p.y-deep23(p.x,p.z):Infinity;
+ const approaching=gap<1.35&&(p.vy<0||(gap<.45&&
+   p.y+p.vy/60-deep23(p.x+p.vx/60,p.z+p.vz/60)<gap));
+ const sample=(x,z)=>sole23(x,z,!approaching);
+ const flat=(!approaching&&aloft21(p))||p.perch||p.climbing||logAt(p.x,p.z),at=z=>sample(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
+ const rise=flat?0:(at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc),lean=p.pull?.6:!approaching&&aloft21(p)&&!p.perch?clamp(p.vy*.045,-.26,.3):clamp((.75+.2*clamp((Math.abs(rise)-.3)/.3,0,1))*Math.atan(rise),-.62,.62);
+ const side=(s,z)=>sample(p.x+(s*Math.cos(p.h)-z*Math.sin(p.h))*g.sc,p.z+(s*Math.sin(p.h)+z*Math.cos(p.h))*g.sc),w=g.half;
  const over21=flat?0:(side(w,g.front)+side(w,g.hind)-side(-w,g.front)-side(-w,g.hind))/(4*w*g.sc),bank=clamp(.5*Math.atan(over21),-.35,.35);
  // Crouch: fully when sneaking (and for the resting fox), growing from 17 to 35 degrees of slope otherwise. Never a jump of the trunk.
  const low=Math.max(p.sneak?g.crouch:0,.9*g.crouch*(p.dip||0),p.rest?g.lie:0,g.crouch*clamp((Math.hypot(rise,over21)-.3)/.4,0,1)),was=p.low??low;
@@ -150,6 +159,8 @@ function planPaws(p){
   }
  }
  if(p.air){tuckPaws(p,feet,cs,sn);tiltPaws21(p,feet);return}
+ // Remember world positions before this step, including a final settling step.
+ if(g===GAIT18)for(const f of feet){f.startX36=f.wx;f.startZ36=f.wz}
  const landing33=feet[0].air!==undefined;
  if(landing33)for(let i=0;i<4;i++){
   // Keep the point the paw came down on, the body has moved on by one tick since.
@@ -267,7 +278,11 @@ function tiltPaws21(p,feet,landing=false){
  const level=aloft21(p)||logAt(p.x,p.z),lead=!landing&&gaitOf(p)===GAIT18?lead33(p):0;
  for(const f of feet){
   // A standing paw keeps the slope it came down on, otherwise turning it would drag the sole along.
-  if(gaitOf(p)===GAIT18)plantYaw32(f,p.h,lead);
+  if(gaitOf(p)===GAIT18){
+   const enabled=!p.air&&!landing&&!level&&!p.trunk&&!p.perch&&!p.climbing;
+   release37(f,p.h,lead,!p.air&&!landing&&!level);
+   sweep38(f,enabled)
+  }
   if(f.stance&&f.flat)continue;
   const [a,b]=level?[0,0]:pawSlope21(f.wx,f.wz).map(v=>clamp(v,-.9,.9)),k=f.stance||f.gx===undefined?1:Math.max(.3,2*f.u-1);
   f.gx=lerp(f.gx||0,a,k);f.gz=lerp(f.gz||0,b,k);f.flat=f.stance

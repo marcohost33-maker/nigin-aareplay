@@ -9,7 +9,7 @@ cat.out=new Float32Array(cat.v.length);cat.normal=new Float32Array(cat.v.length)
 const catBase=Math.ceil(cat.v.length/9)*3,catOut=new Float32Array(catBase*9);let sc=1.63;
 /*INDEXED*/
 /*BEIN31*/
-function drawCat(p,raise=null,gpu=false,swingPass=0){
+function drawCat(p,raise=null,gpu=false,swingPass=0,reuse37=0){
  const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=lowOf21(p)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
  tilt=p.climbing?-.33:p.air?-.14:.06*Math.sin(p.time*1.7);
  // Lean the whole trunk about its middle. The legs below keep their planted paws.
@@ -22,6 +22,11 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
   let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,paw=p.paws?.[i],stance=paw?paw.stance:t<duty,r=paw?paw.u:stance?t/duty:(t-duty)/(1-duty);
   let hip=bent(.4+bias,.30*f,side*.145),stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);
   let px=paw?.x??side*.16;if(paw)z=paw.z;
+  if(p.trailSupport&&!stance&&paw&&(paw.lagX38||paw.lagZ38)){
+   const c=Math.cos(p.h),s=Math.sin(p.h);
+   px+=(paw.lagX38*c+paw.lagZ38*s)/sc;
+   z+=(paw.lagZ38*c-paw.lagX38*s)/sc
+  }
   // A step begun at speed keeps its arc when the animal stops, otherwise the paw drops and slides home.
   const swing=Math.max(p.speed<.05&&paw?.lift===1?paw.pace||0:m,paw?.lift===.55?.55:0);
   let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*swing*Math.sin(PI*r);
@@ -41,13 +46,13 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  }
  const mats=skinMatrices(fr);
  let cs=Math.cos(p.heading),sn=Math.sin(p.heading),o=0,v=cat.out,n=cat.normal,co=cat.c,cp=Math.cos(1.18*(p.up||0)),sp=Math.sin(1.18*(p.up||0));
- const lift=supportCat(p,!!raise,mats,cs,sn,cp,sp);
- if(lift)return drawCat(p,lift,gpu);
+ const lift=supportCat(p,!!raise,mats,cs,sn,cp,sp,reuse37);
+ if(lift)return drawCat(p,lift,gpu,0,same37(null,lift));
  // Keep support targets and root shift intact. Rebuild only when a swinging
  // sole actually penetrates. Never use this for a jump, ladder, log or perch.
  // One extra solve only if a planted foot still misses the surface at a step.
  const edge35=swingPass===2&&contactReport.refit&&contactReport.mins.some((v,i)=>contactReport.stance[i]&&v>.015);
- if(p.trailSupport&&(swingPass<2||edge35)&&(p.speed>=.05||contactReport.refit)){
+ if(p.trailSupport&&(swingPass<2||edge35)&&(p.speed>=.05||contactReport.refit||contactReport.stance.includes(false))){
   let adjust=null,top=0;
   const {mins,raw,stance,refit}=contactReport;
   if(raise&&refit)for(let i=0;i<4;i++)if(stance[i])top=Math.max(top,mins[i]);
@@ -58,15 +63,15 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
     const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);
     if(top>.006&&mins[i]<top-.002&&more>0&&raise[i]<.2){adjust??=raise.slice();adjust[i]=Math.min(.2,raise[i]+more)}
    }else{
-    // Reserve clearance on the swing arc. It vanishes at both ends.
-    const room=clearance35(p,i);
+    // Use the swept free-paw interval up to the next plant.
+    const room=swing36(p,i);
     if(mins[i]<room){
      adjust??=raise?raise.slice():[0,0,0,0];
      adjust[i]=clamp(adjust[i]+room+.00035-mins[i],0,.2)
     }
    }
   }
-  if(adjust)return drawCat(p,adjust,gpu,swingPass+1)
+  if(adjust)return drawCat(p,adjust,gpu,swingPass+1,same37(raise,adjust))
  }
  contactReport.swingPass=swingPass;
  // Correct only real intersections in flight. No change to the trajectory,
@@ -76,7 +81,7 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
   // Leave room above the upper edge while descending. The allowance
   // falls continuously to zero as the body reaches the lower plane.
   const room34=p.vy<0?clamp((p.y-deep23(p.x,p.z))*.2,0,.018):0;
-  return drawCat(p,contactReport.raw.map(y=>y<-.0001?Math.min(.2,.00035+room34-y):0),gpu,swingPass+1)
+  return drawCat(p,contactReport.raw.map(y=>y<-.0001?Math.min(.4,.22*sc,.00035+room34-y):0),gpu,swingPass+1)
  }
  // Copy the final local joint centres only for an explicitly instrumented run.
  if(window.__AP_TEST__)contactReport.joints31=fr.slice(4,16).map(f=>f.origin.slice());

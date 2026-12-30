@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-c/kFJNUOvEX8SkPtB7GjIsy22E1NcKEHd+x+knDx/W4='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R35 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-sNnCuYrcmQLjF3vmlCP7CNpAuBeslcKADx/QVU979T0='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R38 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -963,7 +963,7 @@ i.anderes::after{content:"";position:absolute;right:-3px;top:-4px;width:3px;heig
 
 <h2>Falterbuch</h2><p id="buchZahl23"></p><ul id="buch23"></ul>
 <h2>Neue Runde</h2><p>Beim Neustart geht der ungesicherte Fortschritt verloren.</p><button id="apRestart">Neu beginnen</button>
-<small>AAREPLAY &nbsp; R35 &nbsp; / &nbsp; OFFLINE</small></section>
+<small>AAREPLAY &nbsp; R38 &nbsp; / &nbsp; OFFLINE</small></section>
 <footer><button id="apGo"><svg aria-hidden="true" class="ico play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg> Weiterspielen</button></footer></dialog><div id="apProblem" hidden role="alert">Die 3D-Welt konnte nicht starten. WebGL prüfen und Datei neu öffnen.</div><noscript><p class="noScript">Diese Ansicht führt kein JavaScript aus, zum Beispiel eine Dateivorschau. Öffne die Datei in Safari, Chrome, Firefox oder Edge.</p></noscript><script>window.apFail=()=>{document.getElementById('apProblem').hidden=false};window.addEventListener('error',()=>{if(!window.apReady)window.apFail()});for(let name of ['keydown','keyup'])addEventListener(name,e=>{if(!window.apKey)return;e.stopImmediatePropagation();window.apKey(e)},true);
 'use strict';
 // NIGIN portable 2D fallback: explicitly an orientation aid, not a 3D or GIS renderer.
@@ -10088,19 +10088,35 @@ for(let i=0;i<cat.v.length/3;i++){
   if(Number.isInteger(leg)&&leg>=0&&leg<4&&cat.w[j]>.45)soleLists[leg].push(i*9)
  }
 }
+// Only reuse support samples for soles rigidly bound to one foot.
+const rigid37=soleLists.map((ids,i)=>ids.length>0&&ids.every(o=>{
+ const j=o/9*4;
+ let hits=0;
+ for(let k=j;k<j+4;k++)if(cat.w[k]!==0){
+  if(cat.w[k]!==1||cat.j[k]!==6+3*i)return false;
+  hits++
+ }
+ return hits===1
+}));
 const contactReport={shift:0,mins:[],stance:[],raw:[]};
 // Solve only the support vertices before committing a full skin. Match the two
 // float32 roundings in skinApply and in the final world-space output.
-function supportCat(p,refitted,mats,cs,sn,cp,sp){
+function supportCat(p,refitted,mats,cs,sn,cp,sp,reuse37=0){
  const vtx=cat.v, w=cat.w, joints=cat.j;
  const elevated=p.perch||logAt(p.x,p.z);
  const values=contactReport.raw,stance=contactReport.stance;
  let min=Infinity,high=-Infinity;
  for(let i=0;i<4;i++){
   stance[i]=pawStands(p,i);
+  // A local re-solve cannot change a different rigid paw. World space,
+  // surface and orientation are identical within this draw call.
+  if(rigid37[i]&&(reuse37&(1<<i))){
+   if(stance[i]){min=Math.min(min,values[i]);high=Math.max(high,values[i])}
+   continue
+  }
   let v=Infinity;
   // A reach guard for hanging paws is not a collision surface.
-  const guard=!stance[i];
+  const guard=!p.trailSupport;
   for(let o of soleLists[i]){
    const i=o/3,j=o/9*4,x=vtx[i],y=vtx[i+1],z=vtx[i+2];
    let ax=0,ay=0,az=0;
@@ -10125,7 +10141,7 @@ function supportCat(p,refitted,mats,cs,sn,cp,sp){
   // On level ground a sole reads -.0195 here and the shift below makes up for it. Bring every low paw at least
   // there, even if it is the only one down, but never up to one that hangs out of reach.
   contactReport.refit=p.trailSupport&&(high-min>.0055||min<-.025);
-  if(contactReport.refit){const aim=Math.max(-.0195,Math.min(high,.022)-.0015);return values.map((y,i)=>stance[i]?clamp(aim-y,0,.2):0)}
+  if(contactReport.refit){const aim=Math.max(-.0195,Math.min(high,.022)-.0015);return values.map((y,i)=>stance[i]?clamp(aim-y,0,.32):0)}
  }
  let delta=Number.isFinite(min)?clamp(.001-min,-.028,p.trailSupport?.068:.058):0;
  // All paws can be swinging during gallop even while the simulated body is
@@ -10246,7 +10262,76 @@ function clearance35(p,i){
  return .018*Math.sin(Math.PI*clamp(f.u,0,1))*clamp(p.speed/2,0,1)
 }
 
-function drawCat(p,raise=null,gpu=false,swingPass=0){
+// A sampled swing can end a fraction of a tick before the plant. Reserve
+// the swept arc over a half step, from the estimated remaining gait time.
+// The simulation's stance, body path and planted foot targets are unchanged.
+function swing36(p,i){
+ const f=p.paws?.[i];
+ if(!f||f.stance||f.catch34||p.rest)return 0;
+ const pace=clamp(Math.max(p.speed/2,f.pace||0,f.lift===.55?.55:0),0,1);
+ const u=clamp(f.u,0,1);
+ const step=p.speed<.05?1/8:clamp((Math.min(4.9,p.speed/1.12)/60)*(1+.5*(p.cut||0))/Math.max(.1,1-(f.off??0)),0,.45);
+ const half=Math.min(.5,Math.min(u,1-u)+step*.5);
+ // Ground clearance follows actual paw displacement even during deceleration.
+ // Smooth, bounded, with zero derivative at the start and end of the blend.
+ const travel=Math.hypot(f.wx-(f.startX36??f.wx),f.wz-(f.startZ36??f.wz));
+ // Include the arc covered by the outer edge and the approach speed.
+ const angular=.105*Math.min(Math.abs(p.turn||0),.2);
+ const approach=clamp((u-.72)/.28,0,1)*Math.min(p.speed/60,.035);
+ const t=clamp(Math.max(travel+angular,approach)/.034,0,1);
+ const moving=.022*t*t*(3-2*t);
+ const arc=.052*Math.sin(Math.PI*half)*Math.sqrt(pace);
+ return Math.max(clearance35(p,i),arc,moving)
+}
+
+// Blend a newly released paw in world coordinates. The stored angle is
+// from the previous simulation tick, never from a frame of the renderer.
+function release37(f,h,lead,enabled){
+ const last=f.heading37;
+ plantYaw32(f,h,lead);
+ if(enabled&&!f.stance&&!f.catch34&&last!==undefined&&f.u<.36){
+  const u=clamp(f.u/.36,0,1),k=u*u*(3-2*u);
+  const from=wrap(last-h);
+  f.twist32=clamp(from+wrap(f.twist32-from)*k,-Math.PI/4,Math.PI/4)
+ }
+ // A settling paw can resume with its phase clock paused. Avoid a
+ // one-tick snap to the new direction when lead is restored.
+ if(enabled&&!f.stance&&!f.catch34&&last!==undefined&&f.u>.85&&f.u===f.prevU38&&!f.paused38){
+  const from=wrap(last-h);
+  f.twist32=clamp(from+clamp(wrap(f.twist32-from),-.12,.12),-Math.PI/4,Math.PI/4)
+ }
+ f.paused38=enabled&&!f.stance&&!f.catch34&&f.u>.85&&f.u===f.prevU38;
+ f.prevU38=f.u;
+ f.heading37=h+f.twist32
+}
+
+// Only the synchronous recursive pass may use this mask.
+function same37(before,after){
+ let mask=0;
+ for(let i=0;i<4;i++)if(after[i]===(before?.[i]??0))mask|=1<<i;
+ return mask
+}
+
+// Draw a bounded offset from the simulated target. Never feed a render
+// sample back into gait selection. World metres, fixed 60 Hz simulation.
+function ease38(t){
+ t=clamp(t,0,1);
+ return t*t*t*(10+t*(6*t-15))
+}
+function sweep38(f,enabled){
+ const sx=f.lagX38||0,sz=f.lagZ38||0;
+ f.lagX38=f.lagZ38=0;
+ if(!enabled||f.stance||f.catch34||f.u>=1||f.startX36===undefined)return;
+ const x=f.startX36+sx-f.wx,z=f.startZ36+sz-f.wz,d=x*x+z*z;
+ const limit=.006+.284*ease38((f.u-.024)/.145);
+ if(d<=limit*limit)return;
+ const len=Math.sqrt(d);
+ const slack=.108*ease38((.10-len)/.060)*ease38((.36-f.u)/.19);
+ const k=Math.min(slack,len-limit)/len;
+ f.lagX38=x*k;f.lagZ38=z*k
+}
+
+function drawCat(p,raise=null,gpu=false,swingPass=0,reuse37=0){
  const m=clamp(p.speed/2,0,1),wave=Math.sin(p.phase*2),down=lowOf21(p)+(p.rest?.046:0),bias=(p.air?0:wave*.009*m)-down,
  tilt=p.climbing?-.33:p.air?-.14:.06*Math.sin(p.time*1.7);
  // Lean the whole trunk about its middle. The legs below keep their planted paws.
@@ -10259,6 +10344,11 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
   let side=i%2?1:-1,f=i<2?-1:1,t=pawPhase(p,i),duty=p.duty??.56,paw=p.paws?.[i],stance=paw?paw.stance:t<duty,r=paw?paw.u:stance?t/duty:(t-duty)/(1-duty);
   let hip=bent(.4+bias,.30*f,side*.145),stride=.166*m*(stance?2*r-1:Math.cos(Math.PI*r)),z=.3*f+(p.air&&!p.climbing?f*.087:stride);
   let px=paw?.x??side*.16;if(paw)z=paw.z;
+  if(p.trailSupport&&!stance&&paw&&(paw.lagX38||paw.lagZ38)){
+   const c=Math.cos(p.h),s=Math.sin(p.h);
+   px+=(paw.lagX38*c+paw.lagZ38*s)/sc;
+   z+=(paw.lagZ38*c-paw.lagX38*s)/sc
+  }
   // A step begun at speed keeps its arc when the animal stops, otherwise the paw drops and slides home.
   const swing=Math.max(p.speed<.05&&paw?.lift===1?paw.pace||0:m,paw?.lift===.55?.55:0);
   let lift=p.air&&!p.climbing?.092*(paw?.air??1):stance?0:(.095-.044*(p.trailSupport?p.bend||0:0))*swing*Math.sin(PI*r);
@@ -10278,13 +10368,13 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
  }
  const mats=skinMatrices(fr);
  let cs=Math.cos(p.heading),sn=Math.sin(p.heading),o=0,v=cat.out,n=cat.normal,co=cat.c,cp=Math.cos(1.18*(p.up||0)),sp=Math.sin(1.18*(p.up||0));
- const lift=supportCat(p,!!raise,mats,cs,sn,cp,sp);
- if(lift)return drawCat(p,lift,gpu);
+ const lift=supportCat(p,!!raise,mats,cs,sn,cp,sp,reuse37);
+ if(lift)return drawCat(p,lift,gpu,0,same37(null,lift));
  // Keep support targets and root shift intact. Rebuild only when a swinging
  // sole actually penetrates. Never use this for a jump, ladder, log or perch.
  // One extra solve only if a planted foot still misses the surface at a step.
  const edge35=swingPass===2&&contactReport.refit&&contactReport.mins.some((v,i)=>contactReport.stance[i]&&v>.015);
- if(p.trailSupport&&(swingPass<2||edge35)&&(p.speed>=.05||contactReport.refit)){
+ if(p.trailSupport&&(swingPass<2||edge35)&&(p.speed>=.05||contactReport.refit||contactReport.stance.includes(false))){
   let adjust=null,top=0;
   const {mins,raw,stance,refit}=contactReport;
   if(raise&&refit)for(let i=0;i<4;i++)if(stance[i])top=Math.max(top,mins[i]);
@@ -10295,15 +10385,15 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
     const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);
     if(top>.006&&mins[i]<top-.002&&more>0&&raise[i]<.2){adjust??=raise.slice();adjust[i]=Math.min(.2,raise[i]+more)}
    }else{
-    // Reserve clearance on the swing arc. It vanishes at both ends.
-    const room=clearance35(p,i);
+    // Use the swept free-paw interval up to the next plant.
+    const room=swing36(p,i);
     if(mins[i]<room){
      adjust??=raise?raise.slice():[0,0,0,0];
      adjust[i]=clamp(adjust[i]+room+.00035-mins[i],0,.2)
     }
    }
   }
-  if(adjust)return drawCat(p,adjust,gpu,swingPass+1)
+  if(adjust)return drawCat(p,adjust,gpu,swingPass+1,same37(raise,adjust))
  }
  contactReport.swingPass=swingPass;
  // Correct only real intersections in flight. No change to the trajectory,
@@ -10313,7 +10403,7 @@ function drawCat(p,raise=null,gpu=false,swingPass=0){
   // Leave room above the upper edge while descending. The allowance
   // falls continuously to zero as the body reaches the lower plane.
   const room34=p.vy<0?clamp((p.y-deep23(p.x,p.z))*.2,0,.018):0;
-  return drawCat(p,contactReport.raw.map(y=>y<-.0001?Math.min(.2,.00035+room34-y):0),gpu,swingPass+1)
+  return drawCat(p,contactReport.raw.map(y=>y<-.0001?Math.min(.4,.22*sc,.00035+room34-y):0),gpu,swingPass+1)
  }
  // Copy the final local joint centres only for an explicitly instrumented run.
  if(window.__AP_TEST__)contactReport.joints31=fr.slice(4,16).map(f=>f.origin.slice());
@@ -10508,9 +10598,18 @@ function pawGround(p,i,foot){return Number.isFinite(foot.wy)?pawRise(p,i,foot.wy
 // the legs do the rest, bent uphill and stretched downhill. Without it they run out of reach at about 25 degrees.
 const aloft21=p=>p.air&&!(p.vy<0&&p.y-deep23(p.x,p.z)<.7);
 function leanBody19(p){
- const g=gaitOf(p),flat=aloft21(p)||p.perch||p.climbing||logAt(p.x,p.z),at=z=>sole23(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
- const rise=flat?0:(at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc),lean=p.pull?.6:aloft21(p)&&!p.perch?clamp(p.vy*.045,-.26,.3):clamp((.75+.2*clamp((Math.abs(rise)-.3)/.3,0,1))*Math.atan(rise),-.62,.62);
- const side=(s,z)=>sole23(p.x+(s*Math.cos(p.h)-z*Math.sin(p.h))*g.sc,p.z+(s*Math.sin(p.h)+z*Math.cos(p.h))*g.sc),w=g.half;
+ const g=gaitOf(p);
+ // An uphill jump can touch down while world vy is still positive.
+ // Measure approach relative to terrain. Use the actual slope, not the
+ // hanging-paw guard, only for this advance estimate of trunk attitude.
+ const jumping=g===GAIT18&&p.air&&!p.perch&&!p.climbing&&!p.trunk&&!logAt(p.x,p.z);
+ const gap=jumping?p.y-deep23(p.x,p.z):Infinity;
+ const approaching=gap<1.35&&(p.vy<0||(gap<.45&&
+   p.y+p.vy/60-deep23(p.x+p.vx/60,p.z+p.vz/60)<gap));
+ const sample=(x,z)=>sole23(x,z,!approaching);
+ const flat=(!approaching&&aloft21(p))||p.perch||p.climbing||logAt(p.x,p.z),at=z=>sample(p.x-z*g.sc*Math.sin(p.h),p.z+z*g.sc*Math.cos(p.h));
+ const rise=flat?0:(at(g.front)-at(g.hind))/((g.hind-g.front)*g.sc),lean=p.pull?.6:!approaching&&aloft21(p)&&!p.perch?clamp(p.vy*.045,-.26,.3):clamp((.75+.2*clamp((Math.abs(rise)-.3)/.3,0,1))*Math.atan(rise),-.62,.62);
+ const side=(s,z)=>sample(p.x+(s*Math.cos(p.h)-z*Math.sin(p.h))*g.sc,p.z+(s*Math.sin(p.h)+z*Math.cos(p.h))*g.sc),w=g.half;
  const over21=flat?0:(side(w,g.front)+side(w,g.hind)-side(-w,g.front)-side(-w,g.hind))/(4*w*g.sc),bank=clamp(.5*Math.atan(over21),-.35,.35);
  // Crouch: fully when sneaking (and for the resting fox), growing from 17 to 35 degrees of slope otherwise. Never a jump of the trunk.
  const low=Math.max(p.sneak?g.crouch:0,.9*g.crouch*(p.dip||0),p.rest?g.lie:0,g.crouch*clamp((Math.hypot(rise,over21)-.3)/.4,0,1)),was=p.low??low;
@@ -10553,6 +10652,8 @@ function planPaws(p){
   }
  }
  if(p.air){tuckPaws(p,feet,cs,sn);tiltPaws21(p,feet);return}
+ // Remember world positions before this step, including a final settling step.
+ if(g===GAIT18)for(const f of feet){f.startX36=f.wx;f.startZ36=f.wz}
  const landing33=feet[0].air!==undefined;
  if(landing33)for(let i=0;i<4;i++){
   // Keep the point the paw came down on, the body has moved on by one tick since.
@@ -10670,7 +10771,11 @@ function tiltPaws21(p,feet,landing=false){
  const level=aloft21(p)||logAt(p.x,p.z),lead=!landing&&gaitOf(p)===GAIT18?lead33(p):0;
  for(const f of feet){
   // A standing paw keeps the slope it came down on, otherwise turning it would drag the sole along.
-  if(gaitOf(p)===GAIT18)plantYaw32(f,p.h,lead);
+  if(gaitOf(p)===GAIT18){
+   const enabled=!p.air&&!landing&&!level&&!p.trunk&&!p.perch&&!p.climbing;
+   release37(f,p.h,lead,!p.air&&!landing&&!level);
+   sweep38(f,enabled)
+  }
   if(f.stance&&f.flat)continue;
   const [a,b]=level?[0,0]:pawSlope21(f.wx,f.wz).map(v=>clamp(v,-.9,.9)),k=f.stance||f.gx===undefined?1:Math.max(.3,2*f.u-1);
   f.gx=lerp(f.gx||0,a,k);f.gz=lerp(f.gz||0,b,k);f.flat=f.stance
@@ -13849,7 +13954,7 @@ function timeSample(ms){
 }
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
- return {session28:summary28(),cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R35',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
+ return {session28:summary28(),cpuOnly,cpuLifetime:{...cpuStats},skinContext:{...skinStats},stream:streamInfo(),over20Window:a.filter(v=>v>20).length,over50Window:a.filter(v=>v>50).length,renderer:renderStatus(),softFaces:lastSoftFaces,requested:renderer,changes:renderSwaps,version:'Aareplay-R38',mode:automatic?'auto':'fixed',width:softOn?softCanvas.width:c.width,height:softOn?softCanvas.height:c.height,quality:S.quality,activeSeconds:+t.seconds.toFixed(2),frames:t.total,windowSize:a.length,medianMs:percentile(a,.5)??null,p95Ms:percentile(a,.95)??null,p99Ms:percentile(a,.99)??null,over100Window:a.filter(v=>v>100).length,intervalsMs:t.all.length<3600?t.all.slice():t.all.slice(t.next).concat(t.all.slice(0,t.next)),over250ms:t.large,autoChanges:t.changes,discardedMs:Math.round(dropped*1000)}
 }
 function showTimes(){
  const d=reportTimes();showRun28(d);$('apPurge').disabled=!!trial10||!(record10||d.frames);
@@ -13863,7 +13968,7 @@ $('apClearTime').onclick=resetTimes;
 $('apTimeSave').onclick=()=>{const r=reportTimes();if(r.frames)downloadTimes(r,'Bildzeiten');else $('apTimes').textContent='Noch keine Messwerte. Spiele kurz weiter.'};
 function downloadTimes(r,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,r.fullIntervalsMs?0:2)],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download='Aareplay_R35_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ a.href=url;a.download='Aareplay_R38_'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 };
 // A timed run has its own snapshot. It survives reconfiguration and continued play.
 // Keep the ordered samples only for a manual run. The regular JSON stays bounded.
@@ -14078,7 +14183,7 @@ function end20(broken){
 function report20(t,broken){
  const rows=t.list.filter(q=>q.work.length>=3).map(q=>{const a=q.work.slice().sort((x,y)=>x-y);return {...q,n:a.length,mid:percentile(a,.5),slow:percentile(a,.95)}});
  const gaps=t.gaps.sort((a,b)=>a-b),beat=gaps.length>8?percentile(gaps,.5):0;
- const lines=['Aareplay R35 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
+ const lines=['Aareplay R38 · Gerät prüfen'+(broken?' · unvollständig: '+broken:'')],best=[];
  lines.push(beat?'Ruhephase rund '+Math.round(1000/beat)+' Animationsaufrufe/s':'Ruhetakt nicht gemessen','Testszene · Zeit in ms inkl. Grafikabfrage, Median / P95 (Anzahl)');
  for(const [mode,name] of modes20){
   const own=t.list.filter(q=>q.mode===mode);if(!own.length)continue;
@@ -14189,7 +14294,7 @@ $('clear30').onclick=()=>{
 $('save30').onclick=()=>{
  if(!latest30||!reference30)return;
  const second=latest30!==reference30?latest30:null;
- downloadTimes({schema:'aareplay.device.v2',version:'R35',first:reference30,second,
+ downloadTimes({schema:'aareplay.device.v2',version:'R38',first:reference30,second,
   comparison:second?compare30(reference30,second):null},'Geraetepruefung')
 };
 
