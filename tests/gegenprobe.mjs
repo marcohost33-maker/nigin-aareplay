@@ -10,7 +10,7 @@ import {availableParallelism, tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {GAME, ROOT, inline} from '../tools/pruefen.mjs';
 
-// [Name, Zeuge, Stelle im Spiel, Ersatz]
+// [Name, Zeuge, Stelle im Spiel, Ersatz, Testdatei, [zweite Stelle, Ersatz]]
 const FEHLER = [
   ['Standpfote gleitet mit', 'Pfoten am Boden \\(katze\\)', '}else{foot.x=ox;foot.z=oz}', '}else{pawPlace(p,foot,foot.x,foot.z,cs,sn)}'],
   ['Pfote wird beim Aufkommen mitgenommen', 'Pfoten am Boden \\(katze\\)', 'pawPlace(p,foot,...pawBound(p,i,...pawLocal(p,foot,p.x,p.z,cs,sn),pawRise(p,i,sole23(foot.wx,foot.wz))),cs,sn);pawPlant(p,foot)\n }\n const heading', 'pawPlace(p,foot,foot.x,foot.z,cs,sn);pawPlant(p,foot)\n }\n const heading'],
@@ -75,7 +75,9 @@ const FEHLER = [
   ['Beschaedigtes Falterbuch wird geladen', 'Schmetterlinge', '!n.falter.every(v=>Number.isInteger(v)&&v>=0&&v<=9999)||', ''],
   ['Boden rechnet wieder mit dem Sinus', 'Himmel und Boden', 'sin(z/95.);}\nfloat hash(vec2 p){', 'sin(z/95.);}\nfloat hash(vec2 p){p=fract(sin(p));'],
   ['Katzenschwanz bleibt geperlt', 'Himmel und Boden', 'v[i*3+c]+=q.off[c]*(k-1)', 'v[i*3+c]+=0'],
-  ['Am Steilhang haengen alle Pfoten mit der einen', 'Pfoten an seltenen Orten \\(katze\\)', 'const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);', 'const more=Math.min(top,.022)-mins[i]-.001;'],
+  ['Am Steilhang haengen alle Pfoten mit der einen', 'Pfoten an seltenen Orten \\(katze\\)', 'const more=Math.min(Math.min(top,.022)-mins[i]-.001,.029-raw[i]);', 'const more=Math.min(top,.022)-mins[i]-.001;', 'browser',
+    // Seit R38 neigt sich der Rumpf vor der Landung, diese Stelle wird sonst nicht erreicht. Ohne die Neigung arbeitet sie wieder.
+    ['const approaching=gap<1.35&&', 'const approaching=false&&gap<1.35&&']],
   ['Schwung bleibt beim Hochziehen', 'Umwelt', 'if(p.speed<.5*want){p.mx*=k;p.mz*=k}', ''],
   ['An der Kante rutscht es seitlich weg', 'Umwelt', 'if(edge25(p,dx/far,dz/far))break;', ''],
   ['Oben kein Halt nach dem Loslassen', 'Umwelt', '(p.top?130:38)', '38'],
@@ -142,14 +144,14 @@ const wort = (process.argv[2] || '').toLowerCase(), wahl = FEHLER.filter((f, i) 
 if (!wahl.length) throw Error('Kein Fehler heisst so.');
 const spiel = readFileSync(join(ROOT, GAME), 'utf8');
 // Zuerst alle Stellen suchen: eine verschobene soll nicht erst nach Minuten auffallen.
-const weg = FEHLER.filter(([, , stelle]) => spiel.split(stelle).length !== 2).map(([name]) => name);
+const weg = FEHLER.filter(([, , stelle, , , dazu]) => [stelle, ...dazu ? [dazu[0]] : []].some(s => spiel.split(s).length !== 2)).map(([name]) => name);
 if (weg.length) throw Error('Stelle nicht genau einmal im Spiel: ' + weg.join(', '));
 console.log('Basis',GAME,createHash('sha256').update(spiel).digest('hex'),'Auswahl',wahl.length,'von',FEHLER.length);
 if(process.env.AARE_LISTE==='1'){for(const f of wahl)console.log(FEHLER.indexOf(f)+1,f[0],f[1]);process.exit(0)}
 const ordner = mkdtempSync(join(tmpdir(), 'aare-'));
 let offen = 0;
-function laufen([name, zeuge, stelle, ersatz, suite='browser'], nr) {
-  let html = spiel.replace(stelle, () => ersatz);
+function laufen([name, zeuge, stelle, ersatz, suite='browser', dazu], nr) {
+  let html = spiel.replace(stelle, () => ersatz); if (dazu) html = html.replace(dazu[0], () => dazu[1]);
   for (const tag of ['script', 'style']) html = html.replace(new RegExp(`${tag}-src '[^;]*'`), `${tag}-src ${inline(html, tag).join(' ')}`);
   const datei = join(ordner, nr + '.html'); writeFileSync(datei, html);
   return new Promise(fertig => {
