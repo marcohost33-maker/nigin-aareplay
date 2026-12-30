@@ -22,8 +22,8 @@ test('Automatische Auflösung zeigt nie ein leeres Bild',{timeout:240000},async 
    const bild=ms=>{tick(zeit+=ms);const n=farben();out.bilder++;out.wenig=Math.min(out.wenig,n);const g=c.width+'x'+c.height;if(out.wechsel.at(-1)!==g)out.wechsel.push(g);if(n<20)out.leer.push([out.bilder,n,g])};
    // 60 ms je Bild: Die Automatik senkt die Aufloesung. Nach zwei Wechseln noch drei Bilder, dann genuegt es.
    for(let k=0,rest=3;k<110&&rest;k++){bild(60);if(out.wechsel.length>2)rest--}
-   // Positivkontrolle: Eine Zuweisung der Breite nach dem Zeichnen muss auffallen.
-   tick(zeit+=16.6);c.width=c.width;out.kontrolle=farben();return out
+   // Positivkontrolle: Eine andere Breite nach dem Zeichnen muss auffallen. Dieselbe Breite laesst Chromium bei WebGL stehen.
+   tick(zeit+=16.6);c.width--;out.kontrolle=farben();return out
   });
   t.diagnostic(JSON.stringify(r));
   assert.equal(r.kontrolle,1,'Pruefung erkennt kein leeres Bild');
