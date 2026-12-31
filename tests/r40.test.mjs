@@ -7,7 +7,8 @@ import {FILE,vorbereiten,starten,BROWSER} from './messen.mjs';
 test('Neue Fenstergrösse in der Pause lässt das Bild stehen',{timeout:240000},async t=>{
  const b=await starten(createRequire(import.meta.url)('playwright')),errors=[];
  try{
-  const page=await b.newPage({viewport:{width:320,height:240},reducedMotion:'reduce'});
+  // Ohne reduzierte Bewegung: Sonst steht die Uhr von Wasser und Wind ohnehin, und eine in der Pause laufende Uhr fiele nicht auf.
+  const page=await b.newPage({viewport:{width:320,height:240},reducedMotion:'no-preference'});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(!/^(file|data|blob):/.test(r.url()))errors.push(r.url())});
   await page.addInitScript(vorbereiten);
