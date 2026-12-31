@@ -1,6 +1,6 @@
 <h1 align="center">NIGIN · Aareplay</h1>
 
-<p align="center"><b><a href="https://nigin-aareplay.pages.dev/">Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="NIGIN_Aareplay_R39.html">Offline-Spiel öffnen</a></b> &nbsp;·&nbsp; Version R39 · Lokale Vorschau</p>
+<p align="center"><b><a href="https://nigin-aareplay.pages.dev/">Im Browser spielen</a></b> &nbsp;·&nbsp; <b><a href="NIGIN_Aareplay_R40.html">Offline-Spiel öffnen</a></b> &nbsp;·&nbsp; Version R40 · Lokale Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · die Welt sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Bildschirmfoto aus Aareplay: Der Fuchs Nigin steht von hinten gesehen auf einem Kieselweg zwischen Bäumen, rechts liegt der türkisblaue Fluss, dahinter Häuser und Berge. Oben links das Tierbild zum Wechseln, oben in der Mitte die Flusskarte, unten zwei runde Steuerfelder für Laufen und Blick sowie Knöpfe für Ruf, Schleichen, Karte, Blick, Spur und Sprung."></p>
@@ -82,6 +82,10 @@ Unter *Uferpause → Steuerung* stellst du ausserdem ein, wie gross die Ruhezone
 | Digi Cat: Samtpfoten | Balance 10 | geht lautlos, sprintet halb so laut |
 | Digi Cat: Doppelsprung | Sprungkraft 10 | springt in der Luft nochmals |
 | Digi Cat: Neun Leben | Gesundheit 7 | verliert das letzte Herz höchstens alle 90 Sekunden |
+
+## Neu in R40
+
+Dreht man das Gerät oder ändert man das Fenster, während Menü oder Karte offen sind, bleibt der Hintergrund stehen. Bisher wurde er schwarz, bis das Spiel weiterlief. Sonst bleibt alles wie in R39.
 
 ## Neu in R39
 
@@ -237,7 +241,7 @@ Unter **Uferpause → Talente** kannst du zwischen Nigin und Digi Cat umschalten
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-904ae6223c955e4b1af720797f9cdf9ee82ae3000b6c8fd37a46a8f7b06b79c9  NIGIN_Aareplay_R39.html
+a056b9d6914caf495af094c7da07bfe2272adef26b77a5d582f2e3f57417ba0a  NIGIN_Aareplay_R40.html
 ```
 
 ## Bauen und prüfen
@@ -248,7 +252,7 @@ Die Spieldatei entsteht aus den Quellen in `quelle/`. Der Bau braucht nur Python
 python quelle/build.py --pruefen          # Neubau ist Byte für Byte gleich, schreibt nichts
 node tools/pruefen.mjs                    # Content-Security-Policy, Prüfsumme und die Angaben in dieser Datei
 node --test "tests/module/test_*.mjs"     # Rechenmodule, ohne Browser
-node --test --test-concurrency=1 tests/browser.test.mjs tests/r28.test.mjs tests/r29.test.mjs tests/r30.test.mjs tests/r31.test.mjs tests/r32.test.mjs tests/r33.test.mjs tests/r34.test.mjs tests/r35.test.mjs tests/r36.test.mjs tests/r37.test.mjs tests/r38.test.mjs tests/r39.test.mjs  # Browser mit Playwright und axe-core
+node --test --test-concurrency=1 tests/browser.test.mjs tests/r28.test.mjs tests/r29.test.mjs tests/r30.test.mjs tests/r31.test.mjs tests/r32.test.mjs tests/r33.test.mjs tests/r34.test.mjs tests/r35.test.mjs tests/r36.test.mjs tests/r37.test.mjs tests/r38.test.mjs tests/r39.test.mjs tests/r40.test.mjs  # Browser mit Playwright und axe-core
 node tests/vergleich26.mjs                # zwei Startfolgen mit 96 Begegnungen pro Reihe
 node tests/sicht26.mjs messbilder          # fünf Ansichten, Ausgabeordner lokal
 node tests/gegenprobe.mjs                 # alle vorbereiteten Fälle
@@ -257,6 +261,7 @@ node tests/gegenprobe.mjs R29:            # vier Fälle aus R29
 node tests/gegenprobe.mjs R30:            # drei Fälle aus R30
 node tests/gegenprobe.mjs R38:            # fünf Fälle aus R38
 node tests/gegenprobe.mjs R39:            # ein Fall aus R39
+node tests/gegenprobe.mjs R40:            # zwei Fälle aus R40
 node tests/mehrfinger30.mjs              # Chromium mit simulierten Berührungen
 AARE_LISTE=1 node tests/gegenprobe.mjs    # nur Einbaustellen und Auswahl prüfen
 ```

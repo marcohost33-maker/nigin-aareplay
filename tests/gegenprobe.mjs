@@ -119,6 +119,8 @@ const FEHLER = [
   ['R34: Folgetakt der Landung vergessen','Stufenabstieg und vertikale Blickgrenze','foot.catch34&&landed','false','r34'],
   ['R34: Bodenreserve im Flug fehlt','Stufenabstieg und vertikale Blickgrenze','.00035+room34-y','.00035-y','r34'],
   ['R34: Vollwinkel am Anschlag','Stufenabstieg und vertikale Blickgrenze',"el.id==='apCam'?pitch:null",'null','r34'],
+  ['R40: Neue Grösse in der Pause löscht das Bild','Neue Fenstergrösse in der Pause','return !stale40()','return true','r40'],
+  ['R40: Zeit läuft beim Nachzeichnen','Neue Fenstergrösse in der Pause','if(photo||still40)return 0;','if(photo)return 0;','r40'],
   ['R39: Bildgrösse wechselt nach dem Zeichnen','Automatische Auflösung zeigt nie ein leeres Bild','t.changes++;resize39=true}','t.changes++;resize()}','r39'],
   ['R38: Neigung bergauf erst beim Fallen','Landung bergauf und Pfoten im Flug','const approaching=gap<1.35&&','const approaching=false&&gap<1.35&&','r38'],
   ['R38: Hub im Flug fest begrenzt','Landung bergauf und Pfoten im Flug','Math.min(.4,.22*sc,','Math.min(.2,','r38'],
