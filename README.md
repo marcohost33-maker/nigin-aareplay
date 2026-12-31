@@ -241,7 +241,7 @@ Unter **Uferpause → Talente** kannst du zwischen Nigin und Digi Cat umschalten
 SHA-256 (auch in `SHA256SUMS.txt`):
 
 ```
-a01b0479136d538de5255894c5e8febdc865f8d9b92bb45b85ec31ebbeccf267  NIGIN_Aareplay_R40.html
+b11ffdb0f88c88d789981eedcdd2b5c7d575241ec5542c93a2caba23c2eaf501  NIGIN_Aareplay_R40.html
 ```
 
 ## Bauen und prüfen

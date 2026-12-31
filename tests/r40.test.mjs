@@ -32,10 +32,10 @@ test('Neue Fenstergrösse in der Pause lässt das Bild stehen',{timeout:240000},
   };
   const drehen=async(...lagen)=>{
    for(const [w,h] of lagen)await groesse(w,h);
-   return page.evaluate(()=>{const start=bilder40,c=document.getElementById('view');let farben=0,anders=null,wann=null;
+   return page.evaluate(()=>{const start=bilder40,c=document.getElementById('view');let farben=0,anders=null,wann=null,weit=0,wo=null;
     // 48 Takte sind 0,8 Sekunden: Auch ein Bild, das erst spaeter kaeme, zaehlt.
-    for(let k=0;k<48;k++){const n=bilder40;frame();if(bilder40===n||wann!==null)continue;wann=k;farben=farben40();const q=punkte40();if(q.length===vorher40.length){anders=0;for(let i=0;i<q.length;i++)anders+=q[i]!==vorher40[i]}}
-    return {farben,anders,bilder:bilder40-start,wann,quer:c.width>c.height}});
+    for(let k=0;k<48;k++){const n=bilder40;frame();if(bilder40===n||wann!==null)continue;wann=k;farben=farben40();const q=punkte40();if(q.length===vorher40.length){anders=0;for(let i=0;i<q.length;i++){const d=Math.abs(q[i]-vorher40[i]);if(d){anders++;const x=(i>>2)%c.width,y=(i>>2)/c.width|0;wo=wo?[Math.min(wo[0],x),Math.min(wo[1],y),Math.max(wo[2],x),Math.max(wo[3],y)]:[x,y,x,y];if(d>weit)weit=d}}}}
+    return {farben,anders,weit,wo:wo&&wo.join(),bilder:bilder40-start,wann,quer:c.width>c.height}});
   };
   const out={};
   // Mitten in der Bewegung anhalten, auch mit eigener Kameradrehung.

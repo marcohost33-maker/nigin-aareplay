@@ -22,7 +22,7 @@ function stale40(){return still40=dlg.open&&!lost&&drawn40&&c.empty40===true}
 // The other format may pull the camera in or fade a tree. Put its springs back afterwards, so turning back shows the old view.
 function camera40(){
  keep40=[lift25,rise25,settle18,reach18,pace19,veil18.leaves,veil18.bark];
- return camera(1e-6)
+ return camera(1e-9)
 }
 function restore40(){[lift25,rise25,settle18,reach18,pace19,veil18.leaves,veil18.bark]=keep40}
 function fit39(){const due=resize39;resize39=false;return due}
