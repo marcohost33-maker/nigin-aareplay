@@ -27,7 +27,7 @@ test('Neue Fenstergrösse in der Pause lässt das Bild stehen',{timeout:240000},
    window.bilder40=0;const gl=document.getElementById('view').getContext('webgl'),alt=gl.clear;gl.clear=function(m){if(m&gl.COLOR_BUFFER_BIT&&!gl.getParameter(gl.FRAMEBUFFER_BINDING))bilder40++;return alt.call(this,m)};
   });
   // Ein Bild wird nach dem Zeigen verworfen. Gelesen wird darum im selben Schritt wie gezeichnet; das Foto des Fensters zeigt, was man sieht.
-  const lage=()=>page.evaluate(()=>{const p=probe();return JSON.stringify([p.x,p.z,p.y,p.yaw,p.pitch,p.clock,p.time])});
+  const lage=()=>page.evaluate(()=>{const p=probe(),werte=[p.hero.x,p.hero.z,p.hero.y,p.yaw,p.pitch,p.clock,p.time];if(!werte.every(Number.isFinite))throw Error('Messwert fehlt: '+JSON.stringify(werte));return JSON.stringify(werte)});
   const groesse=async(w,h)=>{
    await page.setViewportSize({width:w,height:h});await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[w,h],{polling:50});
    // Erst messen, wenn die Seite die neue Groesse uebernommen hat: Auf einem vollen Rechner kommt die Meldung spaet.
@@ -55,5 +55,26 @@ test('Neue Fenstergrösse in der Pause lässt das Bild stehen',{timeout:240000},
    assert.deepEqual(r.map(x=>[x.bilder,x.wann]),[[1,0],[1,0],[1,0]],name+': zeichnet nicht genau einmal');assert.ok(r.steht,name+': Zeit läuft in der Pause');assert.deepEqual([r[1].anders,r[2].anders],[0,0],name+': Das Bild hat sich in der Pause verändert');assert.ok(r.weiter,name+': läuft nach der Pause nicht weiter');
   }
   assert.deepEqual(errors,[])
+ }finally{await b.close()}
+});
+// Verliert der Browser die Grafik und bekommt sie in der Pause zurueck, bleibt die Groesse gleich. Die Flaeche ist trotzdem leer.
+test('Grafik in der Pause verloren und zurück: das Bild steht wieder',{timeout:180000},async t=>{
+ const b=await starten(createRequire(import.meta.url)('playwright')),errors=[];
+ try{
+  const page=await b.newPage({viewport:{width:320,height:240},reducedMotion:'no-preference'});page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(vorbereiten);await page.addInitScript(()=>{let uhr=2000;window.frame=()=>window.tick(uhr+=16.667)});page.setDefaultTimeout(120000);await page.goto(FILE);
+  if(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl')?.getExtension('WEBGL_lose_context'))){assert.notEqual(BROWSER,'chromium','Chromium ohne WebGL');t.skip('WebGL oder Verlustprobe fehlt');return}
+  const r=await page.evaluate(async()=>{
+   const wahl=document.getElementById('apRenderer');wahl.value='light';wahl.dispatchEvent(new Event('change'));document.getElementById('apClose').click();for(let i=0;i<8;i++)frame();
+   const c=document.getElementById('view'),gl=c.getContext('webgl'),verlust=gl.getExtension('WEBGL_lose_context');
+   const farben=()=>{const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*4),s=new Set;for(let y=2;y<h;y+=4){gl.readPixels(0,y,w,1,gl.RGBA,gl.UNSIGNED_BYTE,p);for(let i=0;i<p.length;i+=28)s.add(p[i]<<16|p[i+1]<<8|p[i+2])}return s.size};
+   const lage=()=>{const p=probe();return [p.hero.x,p.hero.z,p.hero.y,p.yaw,p.pitch,p.clock,p.time]},ereignis=(name,tun)=>new Promise(ok=>{c.addEventListener(name,()=>setTimeout(ok,60),{once:true});tun()});
+   frame();const vorher=farben(),lauf=lage();frame();const bewegt=lage()[6]>lauf[6];document.getElementById('apMenu').click();for(let i=0;i<4;i++)frame();
+   const groesse=[c.width,c.height],still=lage();await ereignis('webglcontextlost',()=>verlust.loseContext());await ereignis('webglcontextrestored',()=>verlust.restoreContext());
+   let nachher=0;for(let i=0;i<12;i++){frame();nachher=Math.max(nachher,farben())}
+   return {vorher,nachher,bewegt,offen:document.getElementById('apDialog').open,groesse,danach:[c.width,c.height],verloren:probe().glLost,still,ende:lage()}
+  });
+  t.diagnostic(JSON.stringify(r));assert.ok(r.vorher>20&&r.bewegt,'Messweg: vor der Pause kein Bild oder keine Zeit');assert.ok(r.still.every(Number.isFinite),'Messwert fehlt');
+  assert.ok(r.offen);assert.equal(r.verloren,false);assert.deepEqual(r.danach,r.groesse);assert.ok(r.nachher>20,'Bild nach der Rückkehr leer: '+r.nachher+' Farben');assert.deepEqual(r.ende,r.still,'Zeit oder Lage läuft in der Pause');assert.deepEqual(errors,[])
  }finally{await b.close()}
 });

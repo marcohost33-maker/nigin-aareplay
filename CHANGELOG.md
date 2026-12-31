@@ -13,10 +13,12 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 **Behoben**
 
 - Neue Fenstergrösse bei offenem Menü oder offener Karte: Der Hintergrund wird nicht mehr schwarz. Die neue Grösse löscht die Zeichenfläche, und in der Pause wurde danach nicht mehr gezeichnet. Jetzt entsteht genau ein neues Bild in der neuen Grösse, ohne dass Zeit vergeht oder sich die Kamera bewegt. Betroffen waren die Grafikmodi mit WebGL.
+- Verliert der Browser in der Pause die Grafik und bekommt sie zurück, wird das Bild einmal neu gezeichnet. Bisher blieb der Hintergrund bis zum Weiterspielen leer, weil sich die Fenstergrösse dabei nicht ändert.
 
 **Prüfungen**
 
 - `r40.test.mjs` dreht das Fenster bei offenem Menü und offener Karte hin und zurück. Gezeichnet wird je einmal, und am Schluss muss jeder Bildpunkt gleich sein wie vor der Pause. Dazu drei eingebaute Fehler in der Gegenprobe.
+- Der Test misst jetzt Ort, Höhe, Blick und Spielzeit wirklich: Vier der sieben Werte fehlten in der Messung und waren deshalb immer gleich. Neu ist ein Test, der die Grafik in der Pause verliert und zurückholt, dazu ein eingebauter Fehler in der Gegenprobe.
 
 ### R39 · 30.12.2026
 

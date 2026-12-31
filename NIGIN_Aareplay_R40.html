@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-0ibIpz3CK64ZbT8P+8zN/pK17G9u8OYXaWMmMrR8NKc='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R40 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-ESZLfb1Z4CsCpbB7ZjKrx+/jjtIm8R63jG8cu9by2g0='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R40 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -13876,7 +13876,7 @@ addEventListener('pageshow',e=>{if(e.persisted){zero();menu();resize()}});
 addEventListener('pagehide',()=>{zero();if(!dlg.open)menu()});
 addEventListener('blur',()=>{zero();if(!dlg.open)menu()});document.addEventListener('visibilitychange',()=>{zero();if(document.hidden){if(!dlg.open)menu();sound?.suspend().catch(()=>{})}});
 if(!cpuOnly)c.addEventListener('webglcontextlost',()=>{indexBuffer=foxBuffer=null;resetSkin9();forgetPhoto();zero();menu();panel10();$('apPerf').textContent='Grafik unterbrochen. Warte auf Wiederherstellung.'});
-if(!cpuOnly)c.addEventListener('webglcontextrestored',()=>{$('apPerf').textContent=lost?'Grafikfehler. Stand sichern und Datei neu öffnen.':'Grafik wieder verfügbar.';zero();panel10()});
+if(!cpuOnly)c.addEventListener('webglcontextrestored',()=>{if(!lost)c.empty40=true;$('apPerf').textContent=lost?'Grafikfehler. Stand sichern und Datei neu öffnen.':'Grafik wieder verfügbar.';zero();panel10()});
 const root8=document.documentElement;
 function applyType(){
  const big=parseFloat(getComputedStyle($('apVoice')).fontSize)>=18||root8.classList.contains('doubleType');
@@ -13888,7 +13888,7 @@ if(window.ResizeObserver)new ResizeObserver(applyType).observe($('apTypeProbe'))
 applyType();
 $('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;badge25();window.apReady=true;
 if(window.__AP_TEST__===true){
- window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
+ window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,time:S.time,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
  // Dedicated disposable test page. Keep the map and simulation, isolate one pursuit.
  const homes27=dogs23.map(d=>[d.hx,d.hz]);
  function trial27({hund,seed,katze,x,z,X,Z}){

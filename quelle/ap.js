@@ -489,7 +489,7 @@ addEventListener('pageshow',e=>{if(e.persisted){zero();menu();resize()}});
 addEventListener('pagehide',()=>{zero();if(!dlg.open)menu()});
 addEventListener('blur',()=>{zero();if(!dlg.open)menu()});document.addEventListener('visibilitychange',()=>{zero();if(document.hidden){if(!dlg.open)menu();sound?.suspend().catch(()=>{})}});
 if(!cpuOnly)c.addEventListener('webglcontextlost',()=>{indexBuffer=foxBuffer=null;resetSkin9();forgetPhoto();zero();menu();panel10();$('apPerf').textContent='Grafik unterbrochen. Warte auf Wiederherstellung.'});
-if(!cpuOnly)c.addEventListener('webglcontextrestored',()=>{$('apPerf').textContent=lost?'Grafikfehler. Stand sichern und Datei neu öffnen.':'Grafik wieder verfügbar.';zero();panel10()});
+if(!cpuOnly)c.addEventListener('webglcontextrestored',()=>{if(!lost)c.empty40=true;$('apPerf').textContent=lost?'Grafikfehler. Stand sichern und Datei neu öffnen.':'Grafik wieder verfügbar.';zero();panel10()});
 const root8=document.documentElement;
 function applyType(){
  const big=parseFloat(getComputedStyle($('apVoice')).fontSize)>=18||root8.classList.contains('doubleType');
@@ -501,7 +501,7 @@ if(window.ResizeObserver)new ResizeObserver(applyType).observe($('apTypeProbe'))
 applyType();
 $('start').click();S.mode='follow';S.autoQuality=false;automatic=true;S.quality=top22();$('apRes').value='auto';S.p=[hero.x,hero.y,hero.z];S.day=0;S.showMap=false;resize();touch(matchMedia('(pointer:coarse)').matches||innerWidth<730);refresh();hud.hidden=false;$('apLoading').hidden=true;badge25();window.apReady=true;
 if(window.__AP_TEST__===true){
- window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
+ window.probe=()=>({renderer:renderStatus(),faces:lastSoftFaces,detour:waypoint?.bonus??-1,ready:!!ready(),assisted,cleared:[...logsCleared],frame:S.frame,hero,sticks:[sx,sy,cx,cy],held:[walkStick.active,cameraStick.active],isCat,stage,clock,time:S.time,yaw,pitch,zoom,dlg:dlg.open,air:hero.air,sound:sound?.state,glLost:lost,bytes:isCat?catOut.byteLength:r95FoxRig.byteLength,following,contactReport});
  // Dedicated disposable test page. Keep the map and simulation, isolate one pursuit.
  const homes27=dogs23.map(d=>[d.hx,d.hz]);
  function trial27({hund,seed,katze,x,z,X,Z}){
