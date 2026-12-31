@@ -16,6 +16,15 @@ function timeSample(ms){
  if(!autoSlow)told22=false;
  else if(!told22&&!pace22.trying){told22=true;tip('CPU-Ansicht aktiv · Grafikmodus im Menü',2.1)}
 }
+// Behind an open menu nothing is drawn. A new size empties the canvas, so the same view is painted once more: no step, no time, no camera move.
+let drawn40=false,still40=false,keep40=null;
+function stale40(){return still40=dlg.open&&!lost&&drawn40&&c.empty40===true}
+// The other format may pull the camera in or fade a tree. Put its springs back afterwards, so turning back shows the old view.
+function camera40(){
+ keep40=[lift25,rise25,settle18,reach18,pace19,veil18.leaves,veil18.bark];
+ return camera(1e-9)
+}
+function restore40(){[lift25,rise25,settle18,reach18,pace19,veil18.leaves,veil18.bark]=keep40}
 function fit39(){const due=resize39;resize39=false;return due}
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
@@ -49,6 +58,8 @@ $('apTake').onclick=()=>{
  photo=true;$('apTake').disabled=true;$('apCameraInfo').textContent='Foto entsteht …'
 };
 function present(now,hadLast,elapsed){
+ drawn40=true;c.empty40=false;
+ if(still40){still40=false;restore40();last=null;accumulator=0;return}
  if(check20){shown20();return}
  if(photo){
   photo=false;last=null;accumulator=0;

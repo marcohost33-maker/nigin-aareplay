@@ -368,10 +368,11 @@ $('apFile').onchange=async e=>{
 dlg.addEventListener('close',()=>{if(!dlg.open)forget()});
 let activePad=null,oldButtons=[],padReady=false;
 function paused(){
+ still40=false;
  if(photo&&dlg.open&&!lost)return false;
  if(dlg.open){
   const pad=padNow21();if(pad)menuPad21(pad);
-  return true
+  return !stale40()
  }
  if(check20){
   const pad=padNow21();if(pad&&pressed21(pad).some(i=>i===1||i===9)){end20('Abgebrochen.');return true}
@@ -521,7 +522,7 @@ let dropped=0;
 /*DISPLAY*/
 // Round absolute timestamps once per boundary. Same first step and catch-up cap as before.
 function cap(previous,now){
- if(photo)return 0;
+ if(photo||still40)return 0;
  if(previous===null)return 1000000;
  const us=Math.round(now*1000)-Math.round(previous*1000);
  if(us>116666){dropped+=us/1000000-7*FIXED;return 7000000}
@@ -535,4 +536,4 @@ function light(next){
  if(next.sight18){gl.uniform3f(next.sight18,veil18.x,veil18.y,veil18.z);gl.uniform2f(next.veil18,veil18.leaves,veil18.bark)}
  gl.uniform4f(next.apLight,hero.x,hero.z,hero.h,1-.8*clamp((hero.y-shade23(hero))/1.6,0,1))
 }
-return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera,mesh,paused,draw,present,fit39}
+return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera:dt=>still40?camera40():camera(dt),mesh,paused,draw,present,fit39}

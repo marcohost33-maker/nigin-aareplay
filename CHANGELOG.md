@@ -6,7 +6,17 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 ### Hinzugefügt
 
-- Erste öffentliche Fassung: die Spieldatei (R17, inzwischen `NIGIN_Aareplay_R39.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+- Erste öffentliche Fassung: die Spieldatei (R17, inzwischen `NIGIN_Aareplay_R40.html`), die Quellen für ihren Neubau, Prüfungen und ein Prüflauf bei jedem Pull Request. Die Stände R1 bis R16 wurden hier nicht veröffentlicht.
+
+### R40 · 31.12.2026
+
+**Behoben**
+
+- Neue Fenstergrösse bei offenem Menü oder offener Karte: Der Hintergrund wird nicht mehr schwarz. Die neue Grösse löscht die Zeichenfläche, und in der Pause wurde danach nicht mehr gezeichnet. Jetzt entsteht genau ein neues Bild in der neuen Grösse, ohne dass Zeit vergeht oder sich die Kamera bewegt. Betroffen waren die Grafikmodi mit WebGL.
+
+**Prüfungen**
+
+- `r40.test.mjs` dreht das Fenster bei offenem Menü und offener Karte hin und zurück. Gezeichnet wird je einmal, und am Schluss muss jeder Bildpunkt gleich sein wie vor der Pause. Dazu drei eingebaute Fehler in der Gegenprobe.
 
 ### R39 · 30.12.2026
 

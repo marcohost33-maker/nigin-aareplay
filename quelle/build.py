@@ -6,7 +6,7 @@ from pathlib import Path
 import re,base64,hashlib,json,sys
 if sys.argv[1:] not in ([],['--pruefen']):sys.exit('Aufruf: build.py [--pruefen]')
 D=Path(__file__).resolve().parent
-STAND='R39' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
+STAND='R40' # einzige Stelle: Dateiname, Titel und die Texte im Spiel folgen daraus
 read=lambda f:(D/f).read_text(encoding='utf-8')
 a=read('aarewelt.html')
 cat=read('katze.js')
@@ -26,6 +26,8 @@ js=edit(js,'try{update(FIXED)}','try{AP.step(FIXED)}')
 js=edit(js,"if($('xa30Finish').open||$('xa28Book').open||$('xa29Panel').open||!xa26Pass(now))return;","if(AP.paused()){last=0;accumulator=0;return;}")
 js=edit(js,'const camera=perspectiveCam(elapsed);','const camera=AP.camera(elapsed);')
 js=edit(js,'if(vqDpr!==(window.devicePixelRatio||1))resize();','if(AP.fit39()||vqDpr!==(window.devicePixelRatio||1))resize();')
+# Setting a size clears the canvas, even when it returns to the old one before the next frame.
+js=edit(js,'if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;','if(c.width!==w){c.width=w;c.empty40=true}if(c.height!==h){c.height=h;c.empty40=true}')
 i=js.index('const fox31=x33Test()');j=js.index('if(ch){',i)
 js=js[:i]+'''let ch=r100LifeCombine(AP.mesh(true),camera);'''+js[j:]
 js=js.replace("niginStart2DFallback('aare','view'", "window.apFail('aare','view'")
