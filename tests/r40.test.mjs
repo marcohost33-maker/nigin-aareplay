@@ -16,7 +16,9 @@ test('Neue Fenstergrösse in der Pause lässt das Bild stehen',{timeout:240000},
   if(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'))){assert.notEqual(BROWSER,'chromium','Chromium ohne WebGL');t.skip('WebGL fehlt');return}
   await page.evaluate(()=>{
    const wahl=document.getElementById('apRenderer');wahl.value='light';wahl.dispatchEvent(new Event('change'));
-   document.getElementById('apClose').click();for(let i=0;i<4;i++)frame();
+   document.getElementById('apClose').click();
+   // Kurz nach dem Start aendern sich von Bild zu Bild noch einzelne Bildpunkte, auch ohne Drehen (nach 4 Bildern 643 Bytes, nach 24 keine).
+   for(let i=0;i<24;i++)frame();
    // Alle Bildpunkte: Nach Hin- und Zurueckdrehen muss dasselbe Bild stehen wie vor der Pause. Liefe Zeit, waere das Wasser weiter.
    window.punkte40=()=>{const c=document.getElementById('view'),gl=c.getContext('webgl'),p=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,p);return p};
    window.farben40=()=>{const c=document.getElementById('view'),gl=c.getContext('webgl'),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*4),s=new Set;for(let y=2;y<h;y+=4){gl.readPixels(0,y,w,1,gl.RGBA,gl.UNSIGNED_BYTE,p);for(let i=0;i<p.length;i+=28)s.add(p[i]<<16|p[i+1]<<8|p[i+2])}return s.size};
