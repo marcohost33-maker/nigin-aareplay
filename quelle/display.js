@@ -17,9 +17,8 @@ function timeSample(ms){
  else if(!told22&&!pace22.trying){told22=true;tip('CPU-Ansicht aktiv · Grafikmodus im Menü',2.1)}
 }
 // Behind an open menu nothing is drawn. A new size empties the canvas, so the same view is painted once more: no step, no time, no camera move.
-let drawn40='',still40=false;
-const size40=()=>c.width+'x'+c.height;
-function stale40(){return still40=dlg.open&&!lost&&drawn40!==''&&drawn40!==size40()}
+let drawn40=false,still40=false;
+function stale40(){return still40=dlg.open&&!lost&&drawn40&&c.empty40===true}
 function fit39(){const due=resize39;resize39=false;return due}
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
@@ -53,7 +52,7 @@ $('apTake').onclick=()=>{
  photo=true;$('apTake').disabled=true;$('apCameraInfo').textContent='Foto entsteht …'
 };
 function present(now,hadLast,elapsed){
- drawn40=size40();
+ drawn40=true;c.empty40=false;
  if(still40){still40=false;last=null;accumulator=0;return}
  if(check20){shown20();return}
  if(photo){
