@@ -5,7 +5,7 @@ const game=readFileSync(ROOT+'/'+GAME,'utf8');
 const cap=game.match(/function cap\(previous,now\)\{[^}]+\}[^}]+\}/)[0];
 const code=game.split('if(!S.started){accumulator=0;return}accumulator+=')[1].split('if(!S.motionPaused)')[0];
 function model(){
- return new Function('let accumulator=0,dropped=0,photo=false,FIXED=1/60;'+cap+
+ return new Function('let accumulator=0,dropped=0,photo=false,still40=false,FIXED=1/60;'+cap+
  ';const AP={cap};return (previous28,now)=>{let n=0;accumulator+='+code+
  'if(++n>7)throw Error("Mehr als sieben Schritte")}return [n,accumulator,dropped]}')()
 }
