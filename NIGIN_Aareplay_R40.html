@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-BnYo+ICdws8kxd0tibVtN0DYcqVPhTEEXlp50L+a+nY='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R40 · Freies Aaretal</title><style>*{box-sizing:border-box}
+<html lang="de"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#081c24" name="theme-color"/><meta content="default-src 'none'; connect-src 'none'; script-src 'sha256-fD2JT4bjGJNWWCOMgkXtmUzKr5E0W0POqBA4junINFo='; style-src 'sha256-CEbTx1nRHzCuEF+emM3bIVTDtKyLS/lEE9yd0ZZhvAE='; img-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/><title>NIGIN Aareplay R40 · Freies Aaretal</title><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fff9e8;--ink:#102f30;--gold:#ffda88;--mint:#a9e6cc;--line:#d6ffed30;--deep:#102c2cf5;--glass:linear-gradient(135deg,#123b37f7,#102b2def);--shadow:0 4px 18px #08232338;--space:clamp(12px,2vw,28px)}
 body{margin:0;overflow:hidden;background:#103936;color:var(--paper);font:0.9375rem/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -13955,8 +13955,14 @@ function timeSample(ms){
  else if(!told22&&!pace22.trying){told22=true;tip('CPU-Ansicht aktiv · Grafikmodus im Menü',2.1)}
 }
 // Behind an open menu nothing is drawn. A new size empties the canvas, so the same view is painted once more: no step, no time, no camera move.
-let drawn40=false,still40=false;
+let drawn40=false,still40=false,keep40=null;
 function stale40(){return still40=dlg.open&&!lost&&drawn40&&c.empty40===true}
+// The other format may pull the camera in or fade a tree. Put its springs back afterwards, so turning back shows the old view.
+function camera40(){
+ keep40=[lift25,rise25,settle18,reach18,pace19,veil18.leaves,veil18.bark];
+ return camera(1e-6)
+}
+function restore40(){[lift25,rise25,settle18,reach18,pace19,veil18.leaves,veil18.bark]=keep40}
 function fit39(){const due=resize39;resize39=false;return due}
 function reportTimes(){
  const t=cadence,a=t.all.slice().sort((x,y)=>x-y);
@@ -14317,7 +14323,7 @@ $('apTake').onclick=()=>{
 };
 function present(now,hadLast,elapsed){
  drawn40=true;c.empty40=false;
- if(still40){still40=false;last=null;accumulator=0;return}
+ if(still40){still40=false;restore40();last=null;accumulator=0;return}
  if(check20){shown20();return}
  if(photo){
   photo=false;last=null;accumulator=0;
@@ -14765,7 +14771,7 @@ function light(next){
  if(next.sight18){gl.uniform3f(next.sight18,veil18.x,veil18.y,veil18.z);gl.uniform2f(next.veil18,veil18.leaves,veil18.bark)}
  gl.uniform4f(next.apLight,hero.x,hero.z,hero.h,1-.8*clamp((hero.y-shade23(hero))/1.6,0,1))
 }
-return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera:dt=>camera(still40?1e-6:dt),mesh,paused,draw,present,fit39}
+return {prepare9,software,veiled:()=>veil18.leaves>0||veil18.bark>0,compact:preferLight,position:()=>[hero.x,hero.z],cap,light,step,camera:dt=>still40?camera40():camera(dt),mesh,paused,draw,present,fit39}
 
 })();
 })();</script></body></html>

@@ -16,7 +16,7 @@ Alle nennenswerten Änderungen an diesem Repository stehen hier. Die Form folgt 
 
 **Prüfungen**
 
-- `r40.test.mjs` dreht das Fenster bei offenem Menü und offener Karte hin und zurück. Gezeichnet wird je einmal, und am Schluss muss jeder Bildpunkt gleich sein wie vor der Pause. Dazu zwei eingebaute Fehler in der Gegenprobe.
+- `r40.test.mjs` dreht das Fenster bei offenem Menü und offener Karte hin und zurück. Gezeichnet wird je einmal, und am Schluss muss jeder Bildpunkt gleich sein wie vor der Pause. Dazu drei eingebaute Fehler in der Gegenprobe.
 
 ### R39 · 30.12.2026
 
