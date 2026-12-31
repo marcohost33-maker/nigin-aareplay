@@ -13,7 +13,7 @@ function model(s){
  const time=frame.split('if(AP.paused()){')[1].split('return;}')[1].split('if(r59Benchmark&&')[0];
  const loop=frame.split('if(!S.started){accumulator=0;return}')[1].split('if(!S.motionPaused)')[0];
  const post=frame.slice(frame.lastIndexOf('}}')+2);
- return new Function('let dropped=0,photo=false,FIXED=1/60,accumulator=0,n=0,last='+(s===old?'0':'null')+
+ return new Function('let dropped=0,photo=false,still40=false,FIXED=1/60,accumulator=0,n=0,last='+(s===old?'0':'null')+
  ';'+cap+';const AP={cap};return now=>{const xa25HadLast=last!==null;'+time+loop+'n++}'+post+'return n}')()
 }
 console.log('Basis',hash(old),'Neubau',hash(next));

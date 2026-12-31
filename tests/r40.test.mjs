@@ -30,7 +30,7 @@ test('Neue Fenstergrösse in der Pause lässt das Bild stehen',{timeout:240000},
   const out={};
   // Mitten in der Bewegung anhalten, auch mit eigener Kameradrehung.
   for(const [name,knopf] of [['menue','apMenu'],['karte','apMission']]){
-   await page.evaluate(id=>{for(const type of ['keydown','keyup']){for(const key of ['w','ArrowRight'])document.body.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true}));for(let i=0;i<20;i++)frame()}window.vorher40=punkte40();document.getElementById(id).click()},knopf);assert.ok(await page.evaluate(()=>document.getElementById('apDialog').open),name+' ist nicht offen');
+   await page.evaluate(id=>{for(const type of ['keydown','keyup']){for(const key of ['w','ArrowRight'])document.body.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true}));for(let i=0;i<4;i++)frame()}window.vorher40=punkte40();document.getElementById(id).click()},knopf);assert.ok(await page.evaluate(()=>document.getElementById('apDialog').open),name+' ist nicht offen');
    await page.evaluate(()=>{for(let i=0;i<3;i++)frame()});const vor=await lage();
    out[name]=[await drehen(240,320),await drehen(320,240)];out[name].steht=await lage()===vor;
    await page.evaluate(()=>{document.getElementById('apClose').click()});assert.ok(!await page.evaluate(()=>document.getElementById('apDialog').open));
